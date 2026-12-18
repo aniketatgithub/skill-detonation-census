@@ -81,6 +81,13 @@ PYTHONPATH=src python3 -m skillcensus report data/pilot.json
 PYTHONPATH=src python3 -m skillcensus review data/pilot-hardened.json --reviews data/reviews-pilot-hardened.json
 ```
 
+Just want the pre-install checklist for your coding agent, grounded
+in the pilot base rates above:
+
+```bash
+npx skills add aniketatgithub/skill-detonation-census
+```
+
 ## Safety
 
 Public code only. Scripts run with no network route out and no access
