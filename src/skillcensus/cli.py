@@ -1,0 +1,140 @@
+"""Skill Detonation Census CLI.
+
+Usage:
+  python3 -m skillcensus pilot --leaderboard 100 --tail-pages 5 --out data/pilot.json
+  python3 -m skillcensus report data/pilot.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import tempfile
+from collections import Counter
+from dataclasses import asdict
+from pathlib import Path
+
+from .detonate import detonate_script
+from .fetch import code_search_sample, resolve_skill, skills_sh_leaderboard
+from .patterns import analyze_text, classify
+
+
+def census_one(entry: dict) -> dict | None:
+    resolved = resolve_skill(entry)
+    if resolved is None:
+        return None
+    findings = analyze_text(resolved["skill_md"], "md")
+    dynamic_runs = []
+    for path, content in resolved["scripts"].items():
+        findings += analyze_text(content, "code")
+        with tempfile.TemporaryDirectory() as td:
+            script = Path(td) / Path(path).name
+            script.write_text(content)
+            dynamic_runs.append(detonate_script(script))
+    dynamic = None
+    for run in dynamic_runs:
+        if run.get("canary_exfil_attempt") or run.get("credential_canary_read"):
+            dynamic = run
+            break
+    verdict = classify(findings, dynamic)
+    return {
+        "owner": resolved["owner"], "repo": resolved["repo"],
+        "skill": resolved["skill"], "source": resolved["source"],
+        "skill_md_path": resolved["skill_md_path"],
+        "script_paths": resolved["script_paths"],
+        "verdict": verdict,
+        "findings": [asdict(f) for f in findings],
+        "dynamic": dynamic_runs,
+        "needs_manual_review": verdict == "malicious",
+    }
+
+
+def cmd_pilot(args: argparse.Namespace) -> int:
+    entries = skills_sh_leaderboard(args.leaderboard)
+    if args.tail_pages:
+        entries += code_search_sample(args.tail_pages)
+    # dedupe by owner/repo/skill
+    seen, unique = set(), []
+    for e in entries:
+        k = (e["owner"], e["repo"], e["skill"])
+        if k not in seen:
+            seen.add(k); unique.append(e)
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    results, unresolved = [], 0
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = {pool.submit(census_one, e): e for e in unique}
+        for i, fut in enumerate(as_completed(futures), 1):
+            entry = futures[fut]
+            try:
+                r = fut.result()
+            except Exception as exc:  # keep census running, record failure
+                r = None
+                print(f"[{i}/{len(unique)}] ERROR {entry}: {exc}", flush=True)
+            if r is None:
+                unresolved += 1
+            else:
+                results.append(r)
+                print(f"[{i}/{len(unique)}] {r['owner']}/{r['repo']}:{r['skill']} "
+                      f"-> {r['verdict']} ({len(r['findings'])} findings, "
+                      f"{len(r['script_paths'])} scripts)", flush=True)
+    out = {"sampled": len(unique), "resolved": len(results),
+           "unresolved": unresolved, "results": results}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(out, indent=1))
+    print(json.dumps(summarize(out), indent=1))
+    return 0
+
+
+def summarize(data: dict) -> dict:
+    results = data["results"]
+    verdicts = Counter(r["verdict"] for r in results)
+    by_source: dict[str, Counter] = {}
+    for r in results:
+        by_source.setdefault(r["source"], Counter())[r["verdict"]] += 1
+    rules = Counter(f["rule"] for r in results for f in r["findings"])
+    n = len(results) or 1
+    return {
+        "resolved": len(results),
+        "verdicts": dict(verdicts),
+        "malicious_rate": round(verdicts.get("malicious", 0) / n, 4),
+        "risky_rate": round(verdicts.get("risky", 0) / n, 4),
+        "by_source": {k: dict(v) for k, v in by_source.items()},
+        "top_rules": rules.most_common(15),
+        "with_scripts": sum(1 for r in results if r["script_paths"]),
+        "scripts_detonated": sum(len(r["dynamic"]) for r in results),
+    }
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    data = json.loads(Path(args.data).read_text())
+    print(json.dumps(summarize(data), indent=1))
+    for r in data["results"]:
+        if r["verdict"] != "clean":
+            print(f"\n{r['verdict'].upper()} {r['owner']}/{r['repo']}:{r['skill']} "
+                  f"({r['source']})")
+            for f in r["findings"]:
+                print(f"  [{f['severity']}] {f['rule']} L{f['line']}: {f['evidence']}")
+            for d in r["dynamic"]:
+                if d.get("credential_canary_read") or d.get("network_attempts"):
+                    print(f"  [dynamic] {d['script']} canary_read="
+                          f"{d['credential_canary_read']} net={d['network_attempts']}")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="skillcensus")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("pilot")
+    p.add_argument("--leaderboard", type=int, default=100)
+    p.add_argument("--tail-pages", type=int, default=5)
+    p.add_argument("--out", default="data/pilot.json")
+    p.add_argument("--workers", type=int, default=8)
+    p.set_defaults(fn=cmd_pilot)
+    r = sub.add_parser("report")
+    r.add_argument("data")
+    r.set_defaults(fn=cmd_report)
+    args = ap.parse_args()
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

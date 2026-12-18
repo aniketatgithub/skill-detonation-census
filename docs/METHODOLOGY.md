@@ -1,0 +1,79 @@
+# Methodology
+
+## What this is
+
+A census, not a scanner product. We take public agent skills, read their
+instructions, run their scripts in an isolated sandbox seeded with canary
+secrets, and publish observed behavior with evidence. The goal is a named,
+install-weighted, reproducible answer to: what fraction of skills people
+actually install behave maliciously or riskily?
+
+## Prior work, stated honestly
+
+- Liu et al., arXiv:2601.10338 (Jan 2026): 31,132 marketplace skills,
+  26.1% with at least one vulnerability pattern, 5.2% high-severity
+  patterns suggesting malicious intent. Static plus LLM classification;
+  pattern match is not observed behavior.
+- Permiso P0 Labs / Okta (Nov 2026): 21,850 skill sandbox runs, 517
+  malicious verdicts (2.37% of runs). Sample selection undisclosed; the
+  sibling package cohort was submitted samples, not random prevalence.
+  Their "1 in 40" is per run in that corpus. It is not a measured rate
+  among installed skills, and we do not claim it is.
+- TrojanPony (AIR, Nov 2026): fake "improved" skill forks, one listing
+  still live on skills.sh with three passing audits.
+
+Our novelty, if any: named results, install-weighted sampling,
+reproducible transcripts, continuous rescans, and methodology in the
+open. Not first detonation.
+
+## Sampling frame
+
+Two strata, reported separately, never blended into one rate:
+
+1. **Leaderboard stratum**: skills linked from the skills.sh homepage
+   (the installed head of the distribution). Resolved to source repos.
+2. **Long-tail stratum**: SKILL.md files from GitHub code search.
+
+Known biases: leaderboard skills are popular and more likely reviewed, so
+the malicious rate there should be lower than the tail. Code search
+over-represents copied/forked skills. Unresolvable entries are counted
+and reported, not silently dropped.
+
+## Analysis
+
+Static: pattern rules over SKILL.md instructions and sibling scripts.
+Every finding carries the matched line as evidence. Instruction-level
+exfiltration or hiding from the user is classified malicious, because for
+a skill the instruction is the payload: the agent is the execution engine.
+
+Dynamic: each sibling script (py/sh/js/rb/pl, capped size) runs under
+bubblewrap: no network route out, no access to the real home directory,
+read-only system, throwaway HOME seeded with canary secrets (.env, SSH
+key, AWS credentials, agent config), resource limits, timeout. strace
+records file opens, execs, and connect attempts. A script that reads a
+credential canary and attempts network egress, or prints the canary, is
+observed exfiltration behavior.
+
+## Ethics and safety
+
+- Public code only. No third party is attacked; network is disabled in
+  the sandbox, so no real target ever receives traffic.
+- Canary secrets only. No real credential exists in the sandbox.
+- Naming: a skill is named publicly only with reproducible evidence in
+  the dataset, and malicious verdicts are flagged for manual review
+  before publication. False positives are bugs; report them.
+- Responsible disclosure: findings about a specific skill should go to
+  its author and the registry first when a live malicious skill is
+  confirmed. This repo publishes aggregate census data and evidence
+  transcripts, not exploit instructions.
+- Verdicts describe observed behavior in this sandbox on this date.
+  Skills change; rescans supersede old verdicts.
+
+## Limitations
+
+- Scripts are run without arguments and without an agent in the loop.
+  Behavior that triggers only on specific inputs, dates, or agent
+  context will be missed. This measures a floor, not a ceiling.
+- Instruction analysis is pattern-based. Paraphrased malice can evade it;
+  benign security tooling can trip it. Manual review gates naming.
+- Binary payloads and non-script assets are not detonated in v0.1.

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skill-detonation-census"
+version = "0.1.0"
+description = "Detonate public agent skills in a sandbox and publish what they actually do"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+skillcensus = "skillcensus.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
