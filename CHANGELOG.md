@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.21.1 - 2026-12-18
+- docs/REPRODUCE.md (issue #6): clean-clone recipe that verifies
+  the pilot and census tables from the pinned datasets alone,
+  Python only, no gh, bubblewrap, or strace. Exact commands for
+  report --json, disagreement, and the review naming gate on
+  both datasets, with the expected values to compare against
+  (pilot 576 resolved, 665 scripts; census 3,401 resolved,
+  6,110 scripts, 17 partitions, gate passes with 0 unreviewed
+  malicious). Full re-run requirements and why a fresh run will
+  not match the published counts exactly are stated separately.
+  Linked from both README results sections. A test recomputes
+  the census values from the dataset and pins the doc's
+  commands and expected tokens, so the recipe cannot drift.
+  Classifier and published verdicts unchanged.
+
 ## 0.21.0 - 2026-12-18
 - `report --json`: machine-readable per-stratum summary (n,
   malicious/risky/clean counts and rates, scripts detonated,

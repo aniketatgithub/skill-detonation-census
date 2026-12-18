@@ -932,3 +932,41 @@ def test_report_json_per_stratum_pilot_numbers():
          "partition": "size:<250", "dynamic": []}]})
     assert part["by_partition"]["size:<250"]["risky"] == 1
     assert "by_partition" not in s
+
+
+def test_reproduce_doc_numbers_match_datasets():
+    # Issue #6: every expected value in docs/REPRODUCE.md is
+    # recomputed from the pinned datasets, so the doc cannot
+    # drift from the data it claims to verify.
+    import json
+    from skillcensus import cli
+    root = Path(__file__).parent.parent
+    doc = (root / "docs" / "REPRODUCE.md").read_text()
+    for cmd in ("report --json data/pilot-hardened.json",
+                "disagreement data/pilot-hardened.json",
+                "review data/pilot-hardened.json "
+                "--reviews data/reviews-pilot-hardened.json",
+                "report --json data/census-2026-12-18.json",
+                "review data/census-2026-12-18.json "
+                "--reviews data/reviews-census-2026-12-18.json"):
+        assert cmd in doc, cmd
+    census = json.loads(
+        (root / "data" / "census-2026-12-18.json").read_text())
+    s = cli.report_summary(census)
+    assert (s["sampled"], s["unresolved"], s["resolved"]) == (
+        3553, 152, 3401)
+    lead = s["strata"]["skills.sh-leaderboard"]
+    tail = s["strata"]["github-code-search"]
+    assert (lead["n"], lead["malicious"], lead["risky"]) == (136, 0, 5)
+    assert (tail["n"], tail["malicious"], tail["risky"]) == (
+        3265, 7, 323)
+    assert s["total"]["scripts_detonated"] == 6110
+    assert s["total"]["canary_read_skills"] == 7
+    assert s["total"]["canary_exfil_attempt_skills"] == 1
+    assert s["total"]["egress_attempt_skills"] == 117
+    assert len(s["by_partition"]) == 17
+    for token in ('"resolved": 576', '"resolved": 3401',
+                  '"scripts_detonated": 665',
+                  '"scripts_detonated": 6110',
+                  '"naming_gate_pass": true'):
+        assert token in doc, token

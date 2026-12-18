@@ -61,6 +61,8 @@ stratum is `SKILL.md` files from GitHub code search, partitioned
 into 17 file-size bins with 174 to 200 resolved skills per bin.
 Strata are reported separately, with the split next to any total.
 Full frame, biases, and ethics: [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+Verify the table from the dataset alone:
+[docs/REPRODUCE.md](docs/REPRODUCE.md).
 Dataset: [data/census-2026-12-18.json](data/census-2026-12-18.json). Manual
 reviews: [data/reviews-census-2026-12-18.json](data/reviews-census-2026-12-18.json).
 
@@ -144,8 +146,9 @@ Both pilot malicious verdicts were known-malicious corpora or test
 fixtures on GitHub. Confirmed malice in the pilot sample was zero.
 Where static analysis, detonation, and manual review disagree, and
 why that disagreement is the sharper finding:
-[docs/AUDIT-DISAGREEMENT.md](docs/AUDIT-DISAGREEMENT.md). Reproduce
-with `python3 -m skillcensus disagreement data/pilot-hardened.json`.
+[docs/AUDIT-DISAGREEMENT.md](docs/AUDIT-DISAGREEMENT.md). Verify
+every number above from the dataset alone, Python only, no
+re-detonation: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 ## How it works
 
