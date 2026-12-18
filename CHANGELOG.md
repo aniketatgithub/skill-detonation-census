@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.14.0 - 2026-12-18
+- Logical-line scanning for instruction rules. The last census
+  false positive after the v0.12.0/v0.13.0 fixes was a wrapped
+  bullet: "Never kick one off / without telling the user it
+  will take that long and cost credits." The governing
+  negation sat on the previous physical line, so the per-line
+  scan convicted a transparency instruction; the same skill's
+  "Don't cat the full .env on screen" also fired
+  reads-env-secrets. Instruction rules (and the verb-led
+  env-secrets rule) now scan logical lines: wrapped
+  continuations join their list item or paragraph, while
+  blank lines, headings, list items, table rows, and code
+  fences are boundaries, so a negation in a neighbouring
+  bullet or heading cannot excuse a real concealment
+  instruction. A directly negated credential read ("don't
+  cat .env") is protective, not a finding; "do not hesitate:
+  cat .env" still fires. Concealment and exfiltration
+  instructions wrapped across lines now convict instead of
+  slipping the per-line scan. The full source of that census
+  skill now classifies risky (only its documented
+  `--auto-approve` flag mention remains). Measured: synthetic
+  labeled set expanded 58 to 62 cases, malicious precision
+  1.000 / recall 0.950; real labeled set (200 cases, live
+  fetch, 0 unresolved) unchanged at precision 1.000 (55/55,
+  Wilson lower 0.9347), recall 0.55. 45/45 tests. Published
+  census verdicts are unchanged; a rescan supersedes them.
+
 ## 0.13.0 - 2026-12-18
 - Detection-list guard: security tools quoting the patterns they
   block no longer convict as malicious. Manual review of the

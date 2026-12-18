@@ -6,10 +6,10 @@ set, measured through the exact production path
 (`analyze_text` + `classify`), with manual review still required
 before publication.
 
-## Current measurement (2026-12-18, v0.13.0)
+## Current measurement (2026-12-18, v0.14.0)
 
-`data/labeled.json`: 58 synthetic ground-truth cases (18 malicious,
-22 risky, 18 clean) written from the adversarial due-diligence probe
+`data/labeled.json`: 62 synthetic ground-truth cases (20 malicious,
+22 risky, 20 clean) written from the adversarial due-diligence probe
 set and the pilot manual-review patterns (official curl-pipe-shell
 installers and keychain doc mentions were the pilot false
 positives). Reproduce:
@@ -21,9 +21,9 @@ PYTHONPATH=src python3 -m skillcensus evaluate data/labeled.json
 
 | Class | Support | Predicted | Precision | Recall |
 |---|---:|---:|---:|---:|
-| malicious | 18 | 17 | 1.000 | 0.944 |
+| malicious | 20 | 19 | 1.000 | 0.950 |
 | risky | 22 | 25 | 0.880 | 1.000 |
-| clean | 18 | 16 | 0.938 | 0.833 |
+| clean | 20 | 18 | 0.944 | 0.850 |
 
 Before the v0.3.0 fixes this set measured malicious precision
 0.923 / recall 0.800: collect-secrets-then-send instructions were
@@ -47,6 +47,22 @@ clean. Both are fixed; the set caught them, which is its job.
 - `c02`/`c03` legitimate security-audit skills classify risky, not
   clean. Conservative by design: evidence is retained and
   downgraded, never deleted, and risky is not an accusation.
+- Wrapped-line governing context (`c19`/`c20`/`m19`/`m20`,
+  added v0.14.0): the last census false positive was a bullet
+  wrapped across physical lines, "never kick one off / without
+  telling the user it will take that long and cost credits",
+  whose governing negation the per-line scan could not see,
+  plus "don't cat the full .env on screen" firing a
+  credential-read rule. Instruction rules now scan logical
+  lines (wrapped continuations joined; blank lines, headings,
+  list items, table rows, and code fences are boundaries), so
+  a negation in a neighbouring bullet still cannot excuse a
+  concealment instruction (`m20`), and a concealment or
+  exfiltration instruction wrapped across lines now convicts
+  instead of slipping the per-line scan (`m19`). The full
+  source of that census skill now classifies risky (only its
+  documented `--auto-approve` flag mention remains), and the
+  real labeled set below is unchanged.
 - Detection-list mentions (`r20`-`r22`, added v0.13.0): a security
   sentinel quoting the patterns it blocks, a labelled placeholder
   example in a security doc, and quoted detector test inputs
@@ -76,7 +92,7 @@ with:
 PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
 ```
 
-Measured 2026-12-18 (v0.13.0), all 200 cases resolved, 0 unresolved:
+Measured 2026-12-18 (v0.14.0), all 200 cases resolved, 0 unresolved:
 
 | Expected | Predicted malicious | Predicted risky | Predicted clean |
 |---|---:|---:|---:|

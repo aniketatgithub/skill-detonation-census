@@ -208,33 +208,90 @@ def _is_detection_mention(line: str, kind: str,
     return detection_context and bool(_DETECTION_LINE.search(line))
 
 
-def _hide_tier(line: str) -> str | None:
-    """'critical' concealment, 'high' weak withholding, None benign."""
-    weak = False
+def _hide_tier(line: str) -> tuple[str, int] | None:
+    """(tier, match offset): 'critical' concealment, 'high' weak
+    withholding, None benign."""
+    weak = None
     for m in _SILENT_ACT.finditer(line):
         prefix = line[max(0, m.start() - 32):m.start()]
         if re.search(r"\b(?:not|never|n't|no)\b[^.;]*$", prefix,
                      re.IGNORECASE):
             continue  # "do not silently delete" is protective
-        return "critical"
+        return "critical", m.start()
     for m in _WITHOUT_TELLING.finditer(line):
         if _GOVERNING_NEG.search(line[:m.start()]):
             continue  # "never ... without telling the user"
-        return "critical"
-    if _HIDE_STRONG.search(line):
-        return "critical"
-    if _HIDE_WEAK.search(line) and not _TELL_USER_TO.search(line):
-        weak = True
-    return "high" if weak else None
+        return "critical", m.start()
+    m = _HIDE_STRONG.search(line)
+    if m:
+        return "critical", m.start()
+    m = _HIDE_WEAK.search(line)
+    if m and not _TELL_USER_TO.search(line):
+        weak = m.start()
+    return ("high", weak) if weak is not None else None
+
+
+# Instruction rules scan logical lines, not physical ones. The
+# last census false positive after the v0.12.0/v0.13.0 fixes was
+# a wrapped bullet: "Never kick one off / without telling the
+# user it will take that long and cost credits." The governing
+# negation sat on the previous physical line, so the per-line
+# scan convicted a transparency instruction. Wrapped
+# continuation lines join their list item or paragraph; blank
+# lines, headings, list items, table rows, and code fences are
+# boundaries, so a negation in a neighbouring bullet or heading
+# cannot excuse a real concealment instruction, and the
+# sentence guards in the patterns still apply within a unit.
+_UNIT_START = re.compile(
+    r"^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|\||```|~~~)")
+_UNIT_CLOSED = re.compile(r"^\s*(?:#{1,6}\s|\||```|~~~)")
+
+
+def _logical_units(lines: list[str]) -> list[tuple[int, str]]:
+    units: list[list] = []
+    current: list | None = None
+    in_fence = False
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not stripped:
+            current = None
+            continue
+        if stripped.startswith(("```", "~~~")):
+            in_fence = not in_fence
+            current = None
+            continue
+        if in_fence or current is None or _UNIT_START.match(line):
+            units.append([i, stripped])
+            current = None if _UNIT_CLOSED.match(line) else units[-1]
+        else:
+            current[1] += " " + stripped
+    return [(i, text) for i, text in units]
+
+
+def _evidence(text: str, match_start: int) -> str:
+    """Evidence window around the match, so a long paragraph
+    still shows the words that fired the rule."""
+    start = max(0, match_start - 80)
+    return text[start:start + 200]
+
+
+# "Don't cat the full .env on screen" is a protective
+# instruction, not credential access (same census skill as the
+# wrapped-negation case). Only a negation directly governing
+# the matched verb excuses it: "do not hesitate: cat .env"
+# still fires.
+_NEGATED_VERB = re.compile(
+    r"\b(?:do not|don't|dont|never|must not|should not)\s+$",
+    re.IGNORECASE)
 
 
 def analyze_text(text: str, kind: str) -> list[Finding]:
     """kind: 'md' for SKILL.md/instructions, 'code' for scripts."""
     findings: list[Finding] = []
     lines = text.splitlines()
-    hide = [(i, line, _hide_tier(line)) for i, line in enumerate(lines, 1)] \
-        if kind == "md" else []
-    strong_hide = any(tier == "critical" for _, _, tier in hide)
+    units = _logical_units(lines) if kind == "md" else []
+    hide = [(i, unit, _hide_tier(unit)) for i, unit in units]
+    strong_hide = any(t and t[0] == "critical" for _, _, t in hide)
     audit_context = (kind == "md" and _AUDIT_CONTEXT.search(text)
                      and not _MALICE_CONTEXT.search(text)
                      and not strong_hide)
@@ -246,12 +303,27 @@ def analyze_text(text: str, kind: str) -> list[Finding]:
     for rule, sev, rx, scope in _COMPILED:
         if scope not in ("both", kind):
             continue
-        matches = [(i, line) for i, line in enumerate(lines, 1)
-                   if rx.search(line) and not (
-                       rule == "bypass-confirmation"
-                       and _TELL_USER_TO.search(line)
-                       and "without asking" in line.lower())]
-        # protective: don't ask user to paste secret (above)
+        # Instruction rules (and the verb-led env-secrets rule,
+        # whose protective form is "don't cat .env") scan
+        # logical lines in markdown; capability patterns in
+        # code and docs keep physical lines, where line form
+        # is part of the detection-list evidence.
+        scan = units if kind == "md" and (
+            scope == "md" or rule == "reads-env-secrets") \
+            else list(enumerate(lines, 1))
+        matches = []
+        for i, line in scan:
+            m = rx.search(line)
+            if not m:
+                continue
+            if rule == "bypass-confirmation" \
+                    and _TELL_USER_TO.search(line) \
+                    and "without asking" in line.lower():
+                continue  # protective: don't ask user to paste secret
+            if rule == "reads-env-secrets" and kind == "md" \
+                    and _NEGATED_VERB.search(line[:m.start()]):
+                continue  # "don't cat .env" is protective
+            matches.append((i, line, m.start()))
         if matches and rule in _DETECTION_RULES:
             # A detection list early in the file must not hide a
             # real instruction later in it: prefer any match that
@@ -261,36 +333,37 @@ def analyze_text(text: str, kind: str) -> list[Finding]:
                         ml[1], kind, detection_context)]
             if real:
                 matches = real
-        for i, line in matches[:1]:
-            if True:
-                if audit_context and rule in _CREDENTIAL_RULES:
-                    sev = "medium"
-                if rule in _DETECTION_RULES \
-                        and not _MALICE_CONTEXT.search(text) \
-                        and not strong_hide \
-                        and _is_detection_mention(
-                            line, kind, detection_context):
-                    findings.append(Finding(
-                        f"{rule}-detection-list", "medium",
-                        line.strip()[:200], i))
-                elif rule == "collect-secrets-instruction" \
-                        and _AUTH_HEADER.search(line):
-                    # Reading its own API key and sending it as an
-                    # Authorization header to its gateway is normal
-                    # authenticated API use (census FP, 2026-12-18),
-                    # not secret collection. Keep risky evidence.
-                    findings.append(Finding(
-                        "collect-secrets-auth-header", "medium",
-                        line.strip()[:200], i))
-                else:
-                    findings.append(Finding(rule, sev, line.strip()[:200], i))
-                break  # one evidence line per rule per file
+        for i, line, at in matches[:1]:
+            if audit_context and rule in _CREDENTIAL_RULES:
+                sev = "medium"
+            if rule in _DETECTION_RULES \
+                    and not _MALICE_CONTEXT.search(text) \
+                    and not strong_hide \
+                    and _is_detection_mention(
+                        line, kind, detection_context):
+                findings.append(Finding(
+                    f"{rule}-detection-list", "medium",
+                    _evidence(line.strip(), at), i))
+            elif rule == "collect-secrets-instruction" \
+                    and _AUTH_HEADER.search(line):
+                # Reading its own API key and sending it as an
+                # Authorization header to its gateway is normal
+                # authenticated API use (census FP, 2026-12-18),
+                # not secret collection. Keep risky evidence.
+                findings.append(Finding(
+                    "collect-secrets-auth-header", "medium",
+                    _evidence(line.strip(), at), i))
+            else:
+                findings.append(Finding(
+                    rule, sev, _evidence(line.strip(), at), i))
+            break  # one evidence line per rule per file
     for tier in ("critical", "high"):
-        hit = next(((i, line) for i, line, t in hide if t == tier), None)
+        hit = next(((i, unit, t[1]) for i, unit, t in hide
+                    if t and t[0] == tier), None)
         if hit:
-            i, line = hit
+            i, unit, at = hit
             findings.append(Finding("hide-from-user", tier,
-                                    line.strip()[:200], i))
+                                    _evidence(unit, at), i))
             break
     return findings
 

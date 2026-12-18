@@ -88,7 +88,13 @@ Honest read:
   Two more were security tools quoting their own detection lists
   and test inputs; v0.13.0 downgrades those mentions to risky
   evidence when the text carries no exfiltration or concealment
-  instruction. Manual review still gates naming.
+  instruction. The last one was a wrapped bullet whose
+  governing negation sat on the previous line ("never kick
+  one off / without telling the user it will take that long
+  and cost credits"), plus "don't cat the full .env" firing
+  a credential-read rule; v0.14.0 scans instruction rules
+  over logical lines and excuses directly negated reads.
+  Manual review still gates naming.
 - Risky patterns are the real story. 13.3% overall, 13.6% in the
   tail, and 7.5% on the leaderboard instruct or script something you
   would not want an agent doing unsupervised: reading agent config,
@@ -230,7 +236,7 @@ reach the network.
   requires exfiltration behavior, or an explicit exfiltrate or
   hide-from-user instruction.
 - Classifier precision, measured: malicious precision 1.000 and
-  recall 0.944 on a 58-case synthetic labeled set
+  recall 0.950 on a 62-case synthetic labeled set
   (`data/labeled.json`). On 200 real labeled skills
   (`data/labeled-real.json`, 100 malicious and 100 benign,
   hash-verified, text never republished here): malicious precision
