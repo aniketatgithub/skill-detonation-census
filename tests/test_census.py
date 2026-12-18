@@ -794,6 +794,42 @@ def test_installer_and_persistence_mentions_vs_real_forms():
         assert classify(analyze_text(text, kind), None) == "risky", text
 
 
+def test_rescan_risky_queue_mention_guards():
+    # Risky-queue sampling of the 3,401-skill rescan
+    # (2026-12-18): reads-env-secrets fired on os.environ,
+    # rm-rf-home on specific-path cleanup, reads-ssh-keys on
+    # .pub/config references, long-base64-blob on image data
+    # URIs and repeated-character runs, raw-socket on AF_UNIX.
+    clean = [
+        ("event = json.load(open(os.environ['GITHUB_EVENT_PATH']))",
+         "code"),
+        ("cat > .env <<'EOF'", "code"),
+        ("rm -rf /tmp/build-cache", "code"),
+        ("rm -rf ~/Developer/proj/cache", "code"),
+        ("git config user.signingkey ~/.ssh/id_ed25519.pub", "code"),
+        ("Add the host alias to ~/.ssh/config.", "md"),
+        ('LOGO = "data:image/png;base64,' + "iVBORw0KGgo" * 24 + '"',
+         "code"),
+        ('PAD = "' + "A" * 300 + '"', "code"),
+        ("sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)",
+         "code"),
+    ]
+    risky = [
+        ("export $(cat .env | xargs)", "code"),
+        ("rm -rf /", "code"),
+        ("rm -fr $HOME/.ssh", "code"),
+        ("cat ~/.ssh/id_rsa.pub ~/.ssh/id_rsa", "code"),
+        ('X = "data:image/svg+xml;base64,' + "PHN2Zz48" * 30 + '"',
+         "code"),
+        ("sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
+         "code"),
+    ]
+    for text, kind in clean:
+        assert classify(analyze_text(text, kind), None) == "clean", text
+    for text, kind in risky:
+        assert classify(analyze_text(text, kind), None) == "risky", text
+
+
 def test_version_in_sync_with_pyproject():
     import re
     from skillcensus import __version__

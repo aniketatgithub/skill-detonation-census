@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.19.0 - 2026-12-18
+- Rescan risky-queue mention guards. Sampling the 328 risky
+  verdicts in the 3,401-skill rescan found five rules firing
+  on benign forms: `reads-env-secrets` matched the ".env"
+  inside `os.environ` / `process.env` (21 of 24 stored
+  evidence lines were GitHub Actions env-path reads and the
+  like), `rm-rf-home` prefix-matched routine specific-path
+  cleanup (`rm -rf /tmp/x`, `/var/lib/apt/lists/*`,
+  `/usr/bin/<own binary>`, `~/Developer/<proj>/cache`; 23 of
+  42), `reads-ssh-keys` fired on `.pub` public keys and
+  `~/.ssh/config` host aliases (5 of 23), `long-base64-blob`
+  on raster image data URIs and repeated-character runs
+  (6 of 9; encoded HTML blobs stay), and `raw-socket` on
+  AF_UNIX local IPC (8 of 37). Guards: `.env` must be a
+  dotfile name, rm targets must be broad (`/`, `/*`, `~`,
+  `$HOME`, `*`, a home root, or one directory under home;
+  `-fr` order now covered), ssh references must leave a
+  private-key reference after stripping `.pub`/`config`,
+  image/font data URIs and single-character runs are not
+  payloads (SVG data URIs stay), AF_UNIX is not egress.
+  Measured: synthetic labeled set 79 to 86 cases, malicious
+  precision 1.000 / recall 0.952, clean recall 0.943; real
+  labeled set live re-run 200 resolved, 0 unresolved,
+  unchanged precision 1.000 (55/55, Wilson lower 0.9347),
+  recall 0.55, benign risky still 12, so no known-malicious
+  skill was excused. 50/50 tests. Published verdicts unchanged; the next
+  rescan's risky rate will drop for classifier reasons, not
+  ecosystem ones.
+
 ## 0.18.0 - 2026-12-18
 - Rescan supersedes the first census dataset. The pinned
   classifier (v0.17.0) re-ran on a disposable runner: 3,401

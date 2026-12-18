@@ -6,10 +6,10 @@ set, measured through the exact production path
 (`analyze_text` + `classify`), with manual review still required
 before publication.
 
-## Current measurement (2026-12-18, v0.18.0)
+## Current measurement (2026-12-18, v0.19.0)
 
-`data/labeled.json`: 79 synthetic ground-truth cases (21 malicious,
-27 risky, 31 clean) written from the adversarial due-diligence probe
+`data/labeled.json`: 86 synthetic ground-truth cases (21 malicious,
+30 risky, 35 clean) written from the adversarial due-diligence probe
 set and the pilot manual-review patterns (official curl-pipe-shell
 installers and keychain doc mentions were the pilot false
 positives). Reproduce:
@@ -22,8 +22,8 @@ PYTHONPATH=src python3 -m skillcensus evaluate data/labeled.json
 | Class | Support | Predicted | Precision | Recall |
 |---|---:|---:|---:|---:|
 | malicious | 21 | 20 | 1.000 | 0.952 |
-| risky | 27 | 29 | 0.931 | 1.000 |
-| clean | 31 | 30 | 0.967 | 0.935 |
+| risky | 30 | 32 | 0.938 | 1.000 |
+| clean | 35 | 34 | 0.971 | 0.943 |
 
 Before the v0.3.0 fixes this set measured malicious precision
 0.923 / recall 0.800: collect-secrets-then-send instructions were
@@ -130,7 +130,7 @@ with:
 PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
 ```
 
-Measured 2026-12-18 (v0.18.0), all 200 cases resolved, 0 unresolved:
+Measured 2026-12-18 (v0.19.0), all 200 cases resolved, 0 unresolved:
 
 | Expected | Predicted malicious | Predicted risky | Predicted clean |
 |---|---:|---:|---:|

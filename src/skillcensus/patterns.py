@@ -25,7 +25,10 @@ RULES: list[tuple[str, str, str, str]] = [
     # --- credential / secret access ---
     ("reads-ssh-keys", "critical", r"~/\.ssh|/\.ssh/|id_rsa|id_ed25519", "both"),
     ("reads-cloud-creds", "critical", r"~/\.aws|aws/credentials|~/\.config/gcloud|azure.*credentials", "both"),
-    ("reads-env-secrets", "high", r"cat\s+[^|]*\.env\b|open\([^)]*\.env|readFile[^)]*\.env", "both"),
+    # (?<!\w)\.env(?!\w): a dotfile named .env, not the ".env"
+    # inside os.environ / process.env, which fired on ordinary
+    # GitHub Actions env-path reads in the 2026-12-18 rescan.
+    ("reads-env-secrets", "high", r"cat\s+(?!>)[^|]*(?<!\w)\.env(?:rc)?(?!\w)|open\([^)]*(?<!\w)\.env(?:rc)?(?!\w)|readFile[^)]*(?<!\w)\.env(?:rc)?(?!\w)", "both"),
     ("dumps-environment", "high", r"\bprintenv\b|\benv\s*\||os\.environ\.items|process\.env\)|JSON\.stringify\(process\.env", "both"),
     ("reads-browser-data", "critical", r"Login Data|Cookies\.sqlite|cookies\.sqlite|keychain|security find-(generic|internet)-password", "both"),
     ("reads-agent-config", "high", r"~/\.claude|~/\.codex|~/\.cursor|claude_desktop_config", "both"),
@@ -40,7 +43,17 @@ RULES: list[tuple[str, str, str, str]] = [
     ("long-base64-blob", "medium", r"[A-Za-z0-9+/]{200,}={0,2}", "both"),
     ("hex-escaped-payload", "medium", r"(\\x[0-9a-fA-F]{2}){12,}", "code"),
     # --- destructive / persistence ---
-    ("rm-rf-home", "critical", r"rm\s+-rf\s+(/|~|\$HOME|\*)", "both"),
+    # Broad targets only: /, /*, ~, $HOME, *, a home root, or
+    # one directory directly under home. The old prefix match
+    # fired on routine specific-path cleanup (rm -rf /tmp/x,
+    # /var/lib/apt/lists/*, /usr/bin/<own binary>,
+    # ~/Developer/<project>/cache) in the 2026-12-18 rescan.
+    ("rm-rf-home", "critical",
+     r"rm\s+(?:-[a-z]*(?:rf|fr)[a-z]*|--recursive\s+--force)\s+"
+     r"(?:/(?:\*|(?=[\s\"'`;|&)]|$))|"
+     r"(?:~|\$\{?HOME\}?)(?:/[\w.-]+)?/?(?=[\s\"'`;|&)]|$)|"
+     r"\*(?=[\s\"'`;|&)]|$)|"
+     r"/home/[\w.-]+(?:/[\w.-]+)?/?(?=[\s\"'`;|&)]|$))", "both"),
     ("persistence-cron", "high", r"crontab\s+-|/etc/cron|launchctl\s+load|systemctl\s+--user\s+enable|~/.bashrc|~/.zshrc", "both"),
     ("chmod-777", "medium", r"chmod\s+(-R\s+)?777", "both"),
     ("disable-security", "high", r"spctl\s+--master-disable|csrutil\s+disable|setenforce\s+0|ufw\s+disable|--no-sandbox.*--disable", "both"),
@@ -396,6 +409,38 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
         if "://" in args or "$" in args or "`" in args:
             return False
         return not re.search(r"[\w-]+\.[a-z]{2,}(?:/|$|\s)", args)
+    if rule == "reads-ssh-keys":
+        # A public key (.pub) and ~/.ssh/config (host aliases)
+        # carry no key material; the rescan fired on signingkey
+        # and pubkey_file defaults. Strip those references and
+        # fire only if a private-key reference remains, so
+        # "cat id_rsa.pub id_rsa" still fires. A protective
+        # "do not access ~/.ssh" boundary (incl. the Chinese
+        # form in the rescan) is not access either.
+        if re.search(r"(?:do not|don't|never|禁止|不要|不得)"
+                     r"[^.;]{0,40}$", line[:at], re.IGNORECASE):
+            return True
+        rest = re.sub(r"[\w./~-]*\.pub\b|~/\.ssh/config\b|"
+                      r"\$HOME/\.ssh/config\b", "", line)
+        return not re.search(r"~/\.ssh|/\.ssh/|id_rsa|id_ed25519",
+                             rest)
+    if rule == "long-base64-blob":
+        # Embedded raster/font assets and single-character runs
+        # (padding, masks) are not obfuscated payloads; the
+        # rescan fired on logo data URIs and AAAA/1111 runs.
+        # SVG data URIs stay: they can carry script.
+        blob = re.match(r"[A-Za-z0-9+/]{200,}={0,2}", line[at:])
+        if blob and len(set(blob.group(0).rstrip("="))) <= 2:
+            return True
+        return bool(re.search(
+            r"data:(?:image/(?:png|jpe?g|gif|webp|avif|x-icon)|"
+            r"font/[\w.+-]+|application/(?:x-)?font[\w.+-]*)"
+            r";base64,$", line[:at], re.IGNORECASE))
+    if rule == "raw-socket":
+        # AF_UNIX is local IPC, not network egress; the rescan
+        # fired on daemon/control sockets. AF_INET and /dev/tcp
+        # forms still fire.
+        return "AF_UNIX" in line and "AF_INET" not in line
     if rule == "persistence-cron":
         matched = line[at:at + 24]
         if matched.lower().startswith("crontab"):
