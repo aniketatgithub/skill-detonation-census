@@ -85,34 +85,35 @@ verdict is unreviewed too.
 Same three commands against the census dataset:
 
 ```bash
-PYTHONPATH=src python3 -m skillcensus report --json data/census-2026-12-18.json
-PYTHONPATH=src python3 -m skillcensus review data/census-2026-12-18.json --reviews data/reviews-census-2026-12-18.json
+PYTHONPATH=src python3 -m skillcensus report --json data/census-2026-12-18-v020.json
+PYTHONPATH=src python3 -m skillcensus review data/census-2026-12-18-v020.json --reviews data/reviews-census-2026-12-18-v020.json
 echo $?
 ```
 
 Expected report values:
 
-- `metadata`: `"skillcensus_version": "0.17.0"` (the classifier
+- `metadata`: `"skillcensus_version": "0.20.0"` (the classifier
   version that generated this dataset; later guard fixes do not
   rewrite published verdicts)
-- `"sampled": 3553`, `"unresolved": 152`, `"resolved": 3401`
-- `skills.sh-leaderboard`: `"n": 136`, `"malicious": 0`,
-  `"risky": 5`, `"clean": 131`, `"risky_rate": 0.0368`
-- `github-code-search`: `"n": 3265`, `"malicious": 7`,
-  `"risky": 323`, `"clean": 2935`, `"malicious_rate": 0.0021`,
-  `"risky_rate": 0.0989`
-- `total`: `"n": 3401`, `"malicious": 7`, `"risky": 328`,
-  `"clean": 3066`, `"scripts_detonated": 6110`,
+- `"sampled": 3352`, `"unresolved": 148`, `"resolved": 3204`
+- `skills.sh-leaderboard`: `"n": 134`, `"malicious": 0`,
+  `"risky": 4`, `"clean": 130`, `"risky_rate": 0.0299`
+- `github-code-search`: `"n": 3070`, `"malicious": 4`,
+  `"risky": 272`, `"clean": 2794`, `"malicious_rate": 0.0013`,
+  `"risky_rate": 0.0886`
+- `total`: `"n": 3204`, `"malicious": 4`, `"risky": 276`,
+  `"clean": 2924`, `"scripts_detonated": 5737`,
   `"canary_read_skills": 7`, `"canary_exfil_attempt_skills": 1`,
-  `"egress_attempt_skills": 117`
-- `by_partition`: 17 size bins, 174 to 200 resolved skills each
+  `"egress_attempt_skills": 111`
+- `by_partition`: 17 size bins; two resolved at half depth
+  (97 and 99), the other 15 resolved 173 to 200 each
 
 Expected review outcome: exit code `0`, `"unreviewed_malicious":
-0`, `"naming_gate_pass": true`, with 328 unreviewed risky
-verdicts listed after the summary. All 7 malicious flags carry a
-recorded manual review (5 false positive, 1 known-malicious
+0`, `"naming_gate_pass": true`, with 276 unreviewed risky
+verdicts listed after the summary. All 4 malicious flags carry a
+recorded manual review (2 false positive, 1 known-malicious
 corpus entry, 1 inconclusive), which is why confirmed organic
-malice is zero even though the classifier count is 7.
+malice is zero even though the classifier count is 4.
 
 If any number above differs on your clone, that is a bug worth
 an issue: the datasets are pinned in the repo, so verification is

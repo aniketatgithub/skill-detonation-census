@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.22.0 - 2026-12-18
+- Rescan under the v0.18.0-v0.20.0 classifier guards supersedes
+  the v0.17.0 census dataset. Fresh relevance-ranked draw on a
+  disposable runner: 3,204 resolved of 3,352 sampled (134
+  skills.sh leaderboard, 3,070 GitHub long tail across 17 size
+  bins; two bins at half depth, 97 and 99, the rest 173-200),
+  148 unresolved, 5,737 scripts detonated, every verdict pinned
+  to repo commit and blob OIDs (3,204/3,204). 3,086 resolved
+  skills overlap the earlier dataset, so rate movement mixes
+  guard effects with sampling variance.
+- Classifier: 4 malicious flags (0.12%, all tail, all entries
+  already reviewed in the earlier dataset; the three contracted-
+  negation false positives are gone and no new flag appeared),
+  276 risky (8.6%; leaderboard 3.0%, tail 8.9%), 2,924 clean.
+  Manual review of all 4: 2 false positives, 1 known-malicious
+  corpus entry, 1 inconclusive, zero confirmed organic malice.
+  Dynamic: 146 egress-attempt scripts including 56 clean-verdict
+  skills, 9 canary reads, the only exfiltration attempt the
+  fixture-like skill, 952 of 5,737 scripts exited zero.
+  Dataset: data/census-2026-12-18-v020.json; reviews:
+  data/reviews-census-2026-12-18-v020.json. Earlier datasets stay
+  in data/ for the record. README, REPRODUCE, CITATION, llms.txt,
+  and the vet-agent-skill base rates updated to the new numbers.
+
 ## 0.21.1 - 2026-12-18
 - docs/REPRODUCE.md (issue #6): clean-clone recipe that verifies
   the pilot and census tables from the pinned datasets alone,

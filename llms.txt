@@ -1,16 +1,16 @@
 # Skill Detonation Census
 
-> Agent skill security audit with sandbox detonation. We audited 3,401
+> Agent skill security audit with sandbox detonation. We audited 3,204
 > public Claude Code skills and agent skills from skills.sh and GitHub
 > for supply chain security risk, measured 2026-12-18. Static pattern
 > analysis of SKILL.md instructions and bundled scripts, plus detonation
-> of 6,110 sibling scripts in a bubblewrap sandbox with no network, no
+> of 5,737 sibling scripts in a bubblewrap sandbox with no network, no
 > real home directory, and canary secrets only. Headline: zero confirmed
-> organic malice after manual review of all 7 malicious classifier
-> flags (5 false positives, 1 known-malicious corpus entry, 1
-> inconclusive). Risky patterns: 9.6% overall, 3.7% on the skills.sh
-> leaderboard (136 skills, 0 malicious), 9.9% in the GitHub long tail
-> (3,265 skills). Rates are per stratum with a stated sampling frame.
+> organic malice after manual review of all 4 malicious classifier
+> flags (2 false positives, 1 known-malicious corpus entry, 1
+> inconclusive). Risky patterns: 8.6% overall, 3.0% on the skills.sh
+> leaderboard (134 skills, 0 malicious), 8.9% in the GitHub long tail
+> (3,070 skills). Rates are per stratum with a stated sampling frame.
 > A clean verdict is not a safety claim. Classifier recall on the real
 > labeled set is 0.55, so these rates are a floor.
 
@@ -26,7 +26,7 @@ Install the pre-install checklist skill: `npx skills add aniketatgithub/skill-de
 
 ## Data
 
-- [Census dataset](https://github.com/aniketatgithub/skill-detonation-census/blob/main/data/census-2026-12-18.json): 3,401 resolved skills, per-skill verdicts, evidence lines, detonation transcripts.
-- [Manual reviews](https://github.com/aniketatgithub/skill-detonation-census/blob/main/data/reviews-census-2026-12-18.json): review state for every malicious classifier flag.
+- [Census dataset](https://github.com/aniketatgithub/skill-detonation-census/blob/main/data/census-2026-12-18-v020.json): 3,204 resolved skills, per-skill verdicts, evidence lines, detonation transcripts.
+- [Manual reviews](https://github.com/aniketatgithub/skill-detonation-census/blob/main/data/reviews-census-2026-12-18-v020.json): review state for every malicious classifier flag.
 - [Pilot dataset](https://github.com/aniketatgithub/skill-detonation-census/blob/main/data/pilot-hardened.json): 576 resolved skills, 2026-12-17, superseded as headline.
 - [Citation](https://github.com/aniketatgithub/skill-detonation-census/blob/main/CITATION.cff): citation metadata. Cite census date and stratum with any rate.

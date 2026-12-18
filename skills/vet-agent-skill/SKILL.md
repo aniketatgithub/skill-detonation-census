@@ -16,14 +16,14 @@ sandbox and published what they actually do. Author's own project;
 dataset, methodology, and limits:
 https://github.com/aniketatgithub/skill-detonation-census
 
-Measured base rates from the census (3,401 skills resolved,
-2026-12-18; 6,110 scripts detonated): zero malicious verdicts among
-136 skills.sh leaderboard skills, with 3.7% risky patterns. The
-GitHub long tail (3,265 skills) had 9.9% risky patterns and 7
-malicious classifier flags. Manual review of all 7 found 5 false
+Measured base rates from the census (3,204 skills resolved,
+2026-12-18; 5,737 scripts detonated): zero malicious verdicts among
+134 skills.sh leaderboard skills, with 3.0% risky patterns. The
+GitHub long tail (3,070 skills) had 8.9% risky patterns and 4
+malicious classifier flags. Manual review of all 4 found 2 false
 positives, 1 known-malicious corpus entry, 1 inconclusive, and zero
-confirmed organic malice. The real story is risky patterns: 328 of
-3,401 (9.6%, about 1 in 10) instruct or script something you would
+confirmed organic malice. The real story is risky patterns: 276 of
+3,204 (8.6%, about 1 in 12) instruct or script something you would
 not want an agent doing unsupervised. Vet for those.
 
 ## The checklist

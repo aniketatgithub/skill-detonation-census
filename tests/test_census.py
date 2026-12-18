@@ -946,27 +946,27 @@ def test_reproduce_doc_numbers_match_datasets():
                 "disagreement data/pilot-hardened.json",
                 "review data/pilot-hardened.json "
                 "--reviews data/reviews-pilot-hardened.json",
-                "report --json data/census-2026-12-18.json",
-                "review data/census-2026-12-18.json "
-                "--reviews data/reviews-census-2026-12-18.json"):
+                "report --json data/census-2026-12-18-v020.json",
+                "review data/census-2026-12-18-v020.json "
+                "--reviews data/reviews-census-2026-12-18-v020.json"):
         assert cmd in doc, cmd
     census = json.loads(
-        (root / "data" / "census-2026-12-18.json").read_text())
+        (root / "data" / "census-2026-12-18-v020.json").read_text())
     s = cli.report_summary(census)
     assert (s["sampled"], s["unresolved"], s["resolved"]) == (
-        3553, 152, 3401)
+        3352, 148, 3204)
     lead = s["strata"]["skills.sh-leaderboard"]
     tail = s["strata"]["github-code-search"]
-    assert (lead["n"], lead["malicious"], lead["risky"]) == (136, 0, 5)
+    assert (lead["n"], lead["malicious"], lead["risky"]) == (134, 0, 4)
     assert (tail["n"], tail["malicious"], tail["risky"]) == (
-        3265, 7, 323)
-    assert s["total"]["scripts_detonated"] == 6110
+        3070, 4, 272)
+    assert s["total"]["scripts_detonated"] == 5737
     assert s["total"]["canary_read_skills"] == 7
     assert s["total"]["canary_exfil_attempt_skills"] == 1
-    assert s["total"]["egress_attempt_skills"] == 117
+    assert s["total"]["egress_attempt_skills"] == 111
     assert len(s["by_partition"]) == 17
-    for token in ('"resolved": 576', '"resolved": 3401',
+    for token in ('"resolved": 576', '"resolved": 3204',
                   '"scripts_detonated": 665',
-                  '"scripts_detonated": 6110',
+                  '"scripts_detonated": 5737',
                   '"naming_gate_pass": true'):
         assert token in doc, token
