@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.25.0 - 2026-12-18
+- Risky-queue guards from the next clusters in the v0.22.0
+  dataset: `reads-ssh-keys` no longer fires on using a key
+  (ssh/rsync identity flags, ssh-keygen writing a new key, a
+  form placeholder, a key-path variable, a sensitive-name
+  denylist, a grep that blocks the path), while reading the
+  material still fires; `rm-rf-home` no longer fires on
+  blocked/detection/test mentions (blocked-command lists,
+  grep patterns, guard test inputs, quoted list items),
+  while a bare or echoed home-scoped rm still fires;
+  `dumps-environment` no longer fires on scoped lookups
+  (`env | grep PREFIX`, names-only `printenv | awk`, a hook
+  case-pattern), while a secret-hunting grep and full dumps
+  still fire. Published dataset verdicts are unchanged; the
+  next rescan picks these up.
+
 ## 0.24.0 - 2026-12-18
 - Risky-queue guards from the next clusters in the v0.22.0
   dataset: `urgency-pressure` now requires pressure tied to a

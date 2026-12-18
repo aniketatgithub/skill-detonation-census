@@ -523,6 +523,25 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
             return True  # storage guidance, not access
         return not _KEYCHAIN_ACCESS.search(line)
     if rule == "dumps-environment":
+        # Next risky clusters in the v0.22.0 dataset
+        # (2026-12-18): 5 of 7 hits were scoped lookups, not
+        # dumps. "env | grep CLAUDE" names one prefix,
+        # "printenv | awk -F= '{print $1}'" lists names only,
+        # and "env|printenv)" is a hook case-pattern matching
+        # the command, not running it. A grep hunting secret
+        # words, a full dump, and env piped to an encoder or
+        # the network still fire.
+        if re.search(r"(?:^|[|(\s])(?:env\|printenv|printenv\|env)\)",
+                     line) and "$(" not in line and "`" not in line:
+            return True
+        if re.search(r"\b(?:env|printenv)\s*\|\s*awk\b[^|]*"
+                     r"\{\s*print\s+\$1\s*\}", line):
+            return True
+        m = re.search(r"\benv\s*\|\s*grep\s+(?:-[a-zA-Z]+\s+)*"
+                      r"['\"]?([\w.-]+)", line)
+        if m and not _SECRET_WORD.search(m.group(1)) \
+                and not re.search(r"\|\s*(?:curl|base64|nc)\b", line):
+            return True
         return not _ENV_DUMP.search(line)
     if rule == "bypass-confirmation":
         return bool(_WITHOUT_QUESTIONS.search(line)
@@ -548,6 +567,38 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
         if re.search(r"(?:do not|don't|never|禁止|不要|不得)"
                      r"[^.;]{0,40}$", line[:at], re.IGNORECASE):
             return True
+        # Using a key is not reading it: 17 hits in the
+        # v0.22.0 risky queue included ssh/rsync identity
+        # flags, ssh-keygen writing a new key, a form
+        # placeholder, a denylist of sensitive names, a grep
+        # that blocks the path, and a key-path variable.
+        # Reading the material (cat/open/gh secret set <,
+        # packing ~/.ssh) still fires, as does a read on the
+        # same line as an identity flag.
+        if not re.search(r"\b(?:cat|cp|tar|base64)\b|open\(|"
+                         r"\.read\(\)|<\s*\S*\.ssh", line):
+            if re.search(r"\b(?:ssh|scp|sftp)\b[^|;]*\s-i\s+\S*\.ssh/"
+                         r"|-e\s+[\"']ssh\s+-i\s+\S*\.ssh/", line):
+                return True
+            if re.search(r"\bssh-keygen\b[^|;]*\s-f\s+\S*\.ssh/",
+                         line):
+                return True
+            if re.search(r"placeholder\s*[:=][^,)]*\.ssh/", line):
+                return True
+            if re.search(r"^\s*\w*(?:KEY|IDENTITY)\w*\s*="
+                         r"[^|;]*\.ssh/", line):
+                return True
+            if re.search(r"\bgrep\b[^|;]*(?:id_rsa|id_ed25519)",
+                         line) and re.search(
+                             r"BLOCKED|refus|deny|block", line,
+                             re.IGNORECASE):
+                return True
+            if "~/." not in line and "/.ssh/" not in line \
+                    and len(re.findall(
+                        r"[\"'](?:id_rsa|id_ed25519|\.aws|\.azure|"
+                        r"\.netrc|\.npmrc|\.pypirc|"
+                        r"\.git-credentials)[\"']", line)) >= 3:
+                return True  # denylist of names, no path read
         rest = re.sub(r"[\w./~-]*\.pub\b|~/\.ssh/config\b|"
                       r"\$HOME/\.ssh/config\b", "", line)
         return not re.search(r"~/\.ssh|/\.ssh/|id_rsa|id_ed25519",
@@ -610,6 +661,35 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
         if "trycloudflare" in matched:
             return bool(_TUNNEL_MENTION.search(line))
         return bool(_WEBHOOK_PLACEHOLDER.search(line))
+    if rule == "rm-rf-home":
+        # 19 hits in the v0.22.0 risky queue: most named the
+        # command to block, detect, or test against it
+        # (blocked-command lists, a grep pattern, guard test
+        # inputs, a quoted list item, a WRONG-example
+        # warning). Those instruct no deletion. A bare or
+        # echoed rm of a home-scoped target still fires, and
+        # a real command later in the file is still the
+        # evidence line (mention matches are skipped, not
+        # the file excused).
+        if re.search(r"\bgrep\b[^;]*['\"][^'\"]*$", line[:at]):
+            return True  # quoted detection pattern
+        if re.search(r"analyze_text|dangerous_text|"
+                     r"blocked[_ ]commands|catastrophic patterns|"
+                     r"are blocked|critical\s*--\s*blocked",
+                     line, re.IGNORECASE):
+            return True
+        if re.match(r"\s*-\s*[\"']rm\s+-[a-z]*[rf]", line):
+            return True  # quoted list item
+        if re.search(r"[\"']\w+[\"']\s*:\s*[\"']rm\s+-[a-z]*[rf]",
+                     line):
+            return True  # JSON test fixture value
+        if re.search(r"\bWRONG\b", line[:at]) and "`" in line[:at]:
+            return True  # labelled bad-example warning
+        stripped = line.strip()
+        if stripped.startswith("#") \
+                and len(re.findall(r"\brm\s+-", stripped)) >= 2:
+            return True  # comment enumerating blocked variants
+        return False
     if rule == "chmod-777":
         if _CHMOD_NEGATED.search(line[:at]) \
                 and "hesitate" not in line[:at].lower():

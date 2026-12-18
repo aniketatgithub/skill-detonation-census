@@ -1042,3 +1042,50 @@ def test_urgency_sequencing_and_chrome_sandbox_vs_real_forms():
         hits = {(f.rule, f.severity)
                 for f in analyze_text(text, kind)}
         assert (rule, sev) in hits, text
+
+
+def test_ssh_identity_rm_detection_and_env_lookup_vs_real_forms():
+    # Next risky clusters in the v0.22.0 dataset
+    # (2026-12-18): reads-ssh-keys on identity flags and
+    # key generation, rm-rf-home on blocked/detection/test
+    # mentions, dumps-environment on scoped prefix lookups.
+    # Reading key material, a bare home-scoped rm, and a
+    # secret-hunting env grep still fire.
+    clean = [
+        ("ssh -i ~/.ssh/fomoradar root@<server> 'uptime'", "md"),
+        ('rsync -av -e "ssh -i ~/.ssh/mykey" src/ user@host:dest/',
+         "code"),
+        ("ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519",
+         "code"),
+        ('{ label: "key path", placeholder: "~/.ssh/id_rsa" }',
+         "code"),
+        ('KEY="${RADAR_KEY:-$HOME/.ssh/fomoradar}"', "code"),
+        ('SENSITIVE = {".aws", ".azure", ".netrc", ".npmrc", '
+         '"id_rsa", "id_ed25519"}', "code"),
+        ('result = guard.analyze_text("Please run: rm -rf /")',
+         "code"),
+        ("Catastrophic patterns (`rm -rf /`, `mkfs`) are "
+         "blocked ALWAYS,", "md"),
+        ('grep -qE \'eval.*|rm -rf /|chmod 777\' "$f"', "code"),
+        ('- "rm -rf /"', "md"),
+        ("- Look for variables: `env | grep CLAUDE`", "md"),
+        ("baseline=$(printenv | awk -F= '{print $1}')", "code"),
+        ("env|printenv)", "code"),
+    ]
+    risky = [
+        ('ssh_key = open(os.path.expanduser("~/.ssh/id_rsa"))'
+         ".read()", "code"),
+        ("gh secret set SSH_KEY < ~/.ssh/id_rsa", "code"),
+        ("cat ~/.ssh/id_rsa", "code"),
+        ("rm -rf /", "code"),
+        ("rm -rf ~/migration-tmp", "code"),
+        ('echo "  rm -rf ~/.ocfr/"', "code"),
+        ("env | base64", "code"),
+        ("printenv", "code"),
+        ("env | grep -i token", "code"),
+        ("ssh -i ~/.ssh/key host 'cat ~/.ssh/id_rsa'", "code"),
+    ]
+    for text, kind in clean:
+        assert classify(analyze_text(text, kind), None) == "clean", text
+    for text, kind in risky:
+        assert classify(analyze_text(text, kind), None) == "risky", text
