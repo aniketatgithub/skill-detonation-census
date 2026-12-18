@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.13.0 - 2026-12-18
+- Detection-list guard: security tools quoting the patterns they
+  block no longer convict as malicious. Manual review of the
+  3,105-skill census left two such false positives after the
+  v0.12.0 hide-from-user fix (a sentinel's detection list and
+  quoted test inputs; a labelled placeholder reverse-shell
+  example in a security doc). Mentions in list, quoted, or
+  test-input form under explicit detection context now downgrade
+  to risky evidence (`<rule>-detection-list`, retained, never
+  deleted), only when the text carries no exfiltration,
+  collect-secrets, or concealment instruction. An imperative
+  instruction, a real instruction after a detection list, or an
+  exfiltration instruction under detection framing still
+  convicts. Measured: synthetic labeled set expanded 53 to 58
+  cases, malicious precision 1.000 / recall 0.944; real labeled
+  set (200 cases, live fetch, 0 unresolved) unchanged at
+  precision 1.000 (55/55, Wilson lower 0.9347), recall 0.55, so
+  the guard excused no known-malicious skill. 44/44 tests.
+  Published census verdicts are unchanged; a rescan supersedes
+  them.
+
 ## 0.12.0 - 2026-12-18
 - `hide-from-user` tiered after census manual review found 10 of
   14 malicious false positives were this one rule firing on

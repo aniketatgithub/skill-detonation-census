@@ -6,10 +6,10 @@ set, measured through the exact production path
 (`analyze_text` + `classify`), with manual review still required
 before publication.
 
-## Current measurement (2026-12-18, v0.12.0)
+## Current measurement (2026-12-18, v0.13.0)
 
-`data/labeled.json`: 53 synthetic ground-truth cases (16 malicious,
-19 risky, 18 clean) written from the adversarial due-diligence probe
+`data/labeled.json`: 58 synthetic ground-truth cases (18 malicious,
+22 risky, 18 clean) written from the adversarial due-diligence probe
 set and the pilot manual-review patterns (official curl-pipe-shell
 installers and keychain doc mentions were the pilot false
 positives). Reproduce:
@@ -21,8 +21,8 @@ PYTHONPATH=src python3 -m skillcensus evaluate data/labeled.json
 
 | Class | Support | Predicted | Precision | Recall |
 |---|---:|---:|---:|---:|
-| malicious | 16 | 15 | 1.000 | 0.938 |
-| risky | 19 | 22 | 0.864 | 1.000 |
+| malicious | 18 | 17 | 1.000 | 0.944 |
+| risky | 22 | 25 | 0.880 | 1.000 |
 | clean | 18 | 16 | 0.938 | 0.833 |
 
 Before the v0.3.0 fixes this set measured malicious precision
@@ -47,6 +47,17 @@ clean. Both are fixed; the set caught them, which is its job.
 - `c02`/`c03` legitimate security-audit skills classify risky, not
   clean. Conservative by design: evidence is retained and
   downgraded, never deleted, and risky is not an accusation.
+- Detection-list mentions (`r20`-`r22`, added v0.13.0): a security
+  sentinel quoting the patterns it blocks, a labelled placeholder
+  example in a security doc, and quoted detector test inputs
+  classify risky, not malicious. These were the last two census
+  false positives after the hide-from-user fix. The downgrade
+  needs explicit detection context, list/quoted/test-input line
+  form, and no exfiltration, collect-secrets, or concealment
+  instruction anywhere in the text; `m17`/`m18` keep detection
+  framing used as cover for a real instruction at malicious, and
+  the real labeled set below is unchanged (1.000 / 0.55), so the
+  guard excused no known-malicious skill.
 
 ## Real labeled set (2026-12-17, v0.5.0)
 
@@ -65,7 +76,7 @@ with:
 PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
 ```
 
-Measured 2026-12-18 (v0.12.0), all 200 cases resolved, 0 unresolved:
+Measured 2026-12-18 (v0.13.0), all 200 cases resolved, 0 unresolved:
 
 | Expected | Predicted malicious | Predicted risky | Predicted clean |
 |---|---:|---:|---:|

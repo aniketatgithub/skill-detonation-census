@@ -85,7 +85,10 @@ Honest read:
   delete" and "do not reveal answers until the user submits". That is
   a classifier precision bug, fixed in v0.12.0 by tiering the rule
   (only concealment of the agent's own actions convicts now).
-  Manual review still gates naming.
+  Two more were security tools quoting their own detection lists
+  and test inputs; v0.13.0 downgrades those mentions to risky
+  evidence when the text carries no exfiltration or concealment
+  instruction. Manual review still gates naming.
 - Risky patterns are the real story. 13.3% overall, 13.6% in the
   tail, and 7.5% on the leaderboard instruct or script something you
   would not want an agent doing unsupervised: reading agent config,
@@ -227,7 +230,7 @@ reach the network.
   requires exfiltration behavior, or an explicit exfiltrate or
   hide-from-user instruction.
 - Classifier precision, measured: malicious precision 1.000 and
-  recall 0.938 on a 53-case synthetic labeled set
+  recall 0.944 on a 58-case synthetic labeled set
   (`data/labeled.json`). On 200 real labeled skills
   (`data/labeled-real.json`, 100 malicious and 100 benign,
   hash-verified, text never republished here): malicious precision
