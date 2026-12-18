@@ -359,3 +359,48 @@ def test_code_search_retries_then_succeeds(monkeypatch=None):
         fetch.gh_api, fetch.time.sleep = real_gh, real_sleep
     assert calls["n"] == 3
     assert out[0]["owner"] == "o" and out[0]["skill"] == "demo"
+
+
+def test_code_search_honors_retry_after():
+    from skillcensus import fetch
+    calls = {"n": 0}
+    waits = []
+    real_gh, real_sleep = fetch.gh_api, fetch.time.sleep
+
+    def limited(path):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            fetch._last_gh_error = "gh: try again in 42.5s (HTTP 429)"
+            return None
+        return {"items": []}
+
+    fetch.gh_api, fetch.time.sleep = limited, waits.append
+    try:
+        fetch.code_search_sample(pages=1)
+    finally:
+        fetch.gh_api, fetch.time.sleep = real_gh, real_sleep
+        fetch._last_gh_error = ""
+    assert waits and waits[0] >= 43.5
+
+
+def test_pilot_aborts_on_short_tail_stratum():
+    import argparse
+    import os
+    from skillcensus import cli
+    real_lb, real_tail = cli.skills_sh_leaderboard, cli.code_search_sample
+    old = os.environ.get("SKILLCENSUS_ALLOW_ROOT")
+    os.environ["SKILLCENSUS_ALLOW_ROOT"] = "1"
+    cli.skills_sh_leaderboard = lambda n: [{"owner": "o", "repo": "r",
+                                            "skill": "s"}] * n
+    cli.code_search_sample = lambda pages: [{"owner": "o", "repo": "r",
+                                             "skill": "t"}] * 100
+    try:
+        rc = cli.cmd_pilot(argparse.Namespace(
+            leaderboard=10, tail_pages=5, workers=1, out="/tmp/x.json"))
+    finally:
+        cli.skills_sh_leaderboard, cli.code_search_sample = real_lb, real_tail
+        if old is None:
+            del os.environ["SKILLCENSUS_ALLOW_ROOT"]
+        else:
+            os.environ["SKILLCENSUS_ALLOW_ROOT"] = old
+    assert rc == 2

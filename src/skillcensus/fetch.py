@@ -42,20 +42,27 @@ def valid_name(name: str) -> bool:
     return bool(_NAME_RE.match(name)) and ".." not in name
 
 
+_last_gh_error = ""
+
+
 def gh_api(path: str) -> dict | list | None:
+    global _last_gh_error
     try:
         proc = subprocess.run(["gh", "api", path], capture_output=True,
                               text=True, timeout=60)
     except (subprocess.TimeoutExpired, OSError) as exc:
+        _last_gh_error = str(exc)
         print(f"gh api {path.split('?')[0]} failed: {exc}", file=sys.stderr)
         return None
     if proc.returncode != 0:
         # Never fail silently: a sampling stratum that quietly returns
         # zero entries produces a biased dataset that looks complete.
         detail = (proc.stderr or proc.stdout).strip().splitlines()
+        _last_gh_error = detail[0] if detail else ""
         print(f"gh api {path.split('?')[0]} failed rc={proc.returncode}: "
-              f"{detail[0][:200] if detail else ''}", file=sys.stderr)
+              f"{_last_gh_error[:200]}", file=sys.stderr)
         return None
+    _last_gh_error = ""
     try:
         return json.loads(proc.stdout)
     except json.JSONDecodeError:
@@ -85,14 +92,27 @@ def code_search_sample(pages: int = 5, per_page: int = 100) -> list[dict]:
     """Long-tail sample: SKILL.md files from GitHub code search."""
     out: list[dict] = []
     for page in range(1, pages + 1):
+        if page > 1:
+            # Code search is rate-limited far below the core API.
+            # Second hardened pilot: page 1 returned 100, pages 2-5
+            # all 429'd inside seconds, tail silently shrank to one
+            # page and resolved fell to 230. Pace pages and honor
+            # the server's retry-after instead of hammering.
+            time.sleep(7)
         data = None
-        for attempt in range(3):
+        for attempt in range(8):
             data = gh_api(
                 f"search/code?q=filename:SKILL.md&per_page={per_page}&page={page}")
             if isinstance(data, dict):
                 break
-            if attempt < 2:
-                time.sleep(5 * (attempt + 1))
+            if attempt < 7:
+                wait = min(10 * (attempt + 1), 60)
+                m = re.search(r"try again in ([\d.]+)s", _last_gh_error)
+                if m:
+                    wait = max(wait, min(float(m.group(1)) + 1, 900))
+                print(f"code search page {page} attempt {attempt + 1} "
+                      f"failed; waiting {wait:.0f}s", file=sys.stderr)
+                time.sleep(wait)
         if not isinstance(data, dict):
             print(f"code search page {page} failed after retries; "
                   f"tail stratum has {len(out)} entries so far",

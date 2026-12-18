@@ -108,6 +108,20 @@ def cmd_pilot(args: argparse.Namespace) -> int:
         print("tail stratum returned 0 entries; aborting pilot "
               "(check code-search auth/rate limit in stderr above)")
         return 2
+    # A materially short stratum is the same bias with better PR:
+    # second hardened pilot sampled tail 100/500 after code-search
+    # 429s and resolved only 230, below the 500 gate, yet exited 0.
+    # Abort before detonating; the operator lowers the request or
+    # reruns when the rate limit clears.
+    if args.leaderboard and len(leaderboard) < 0.9 * args.leaderboard:
+        print(f"leaderboard stratum short: {len(leaderboard)}/"
+              f"{args.leaderboard} entries; aborting pilot")
+        return 2
+    if args.tail_pages and len(tail) < 0.9 * args.tail_pages * 100:
+        print(f"tail stratum short: {len(tail)}/"
+              f"{args.tail_pages * 100} entries; aborting pilot "
+              "(check code-search rate limit in stderr above)")
+        return 2
     entries = leaderboard + tail
     # dedupe by owner/repo/skill
     seen, unique = set(), []

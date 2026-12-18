@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.2 - 2026-12-17
+- Second hardened pilot (run 50224411762) also missed the Dec 24
+  gate: sampled 277, resolved 230, zero malicious, risky 18.3%.
+  Cause measured in the run log: code search page 1 returned 100,
+  pages 2-5 all HTTP 429 within seconds (retry-after up to 735s),
+  and the old 3-attempt/5-10s retry gave up, silently shrinking
+  the tail stratum to one page while the run still exited 0.
+  Fixes: code-search pages paced 7s apart, up to 8 attempts
+  honoring the server retry-after (capped 900s), and `pilot`
+  aborts before detonating if either stratum returns under 90%
+  of what was requested. 31/31 tests. Numbers from this run do
+  not supersede the published pilot.
+
 ## 0.6.1 - 2026-12-17
 - First hardened pilot (run 50221543425) failed the Dec 24 gate
   honestly: sampled 177, resolved 73. Two bugs, both fixed.
