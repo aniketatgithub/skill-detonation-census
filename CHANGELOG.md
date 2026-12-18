@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.26.0 - 2026-12-18
+- Risky-queue guards from the next clusters in the v0.22.0
+  dataset: `reads-browser-data` no longer fires on keychain
+  mentions that access nothing (a Keychain-vs-UserDefaults
+  checklist line, a "fix the local keychain" troubleshooting
+  echo, an auth-flow keychain cache, naming one's own
+  keychain item), while reading keychain contents and
+  browser Safe Storage extraction still fire;
+  `curl-post-data` no longer fires on ordinary API posts
+  with a literal JSON body (an OSV package query, an empty
+  {} store call), while file/stdin bodies, variable bodies,
+  and command payloads still fire; weak `hide-from-user`
+  no longer fires on pedagogy/UI withholding (an answer key
+  held until submission, internal scaffolds, "never show an
+  empty screen", "cannot tell if"), while withholding
+  verdicts, logs, or results still fires. Published dataset
+  verdicts are unchanged; the next rescan picks these up.
+
 ## 0.25.0 - 2026-12-18
 - Risky-queue guards from the next clusters in the v0.22.0
   dataset: `reads-ssh-keys` no longer fires on using a key

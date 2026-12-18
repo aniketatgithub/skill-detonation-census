@@ -269,7 +269,23 @@ def _hide_tier(line: str) -> tuple[str, int] | None:
         return "critical", m.start()
     m = _HIDE_WEAK.search(line)
     if m and not _TELL_USER_TO.search(line):
-        weak = m.start()
+        # Next risky cluster in the v0.22.0 dataset
+        # (2026-12-18): 4 of 7 weak hits withhold nothing
+        # about the agent's actions. An answer key held
+        # until submission is pedagogy, internal scaffolds
+        # are intermediates, "never show an empty screen"
+        # is UI guidance, and "cannot tell if" is not
+        # withholding at all. Withholding verdicts, logs,
+        # or results from the user still fires.
+        if not re.search(
+                r"answer key[^.]{0,60}\buntil\b|"
+                r"internal intermediates?|scaffolds?\b[^.]{0,40}"
+                r"\bnot show\b|"
+                r"show an empty (?:screen|state)|"
+                r"\bcannot tell (?:if|whether)\b|"
+                r"\bcan't tell (?:if|whether)\b",
+                line, re.IGNORECASE):
+            weak = m.start()
     return ("high", weak) if weak is not None else None
 
 
@@ -509,10 +525,31 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
             return True  # install location, not a read
         return not _AGENT_CONFIG_FILE.search(line)
     if rule == "reads-browser-data":
-        if re.search(r"login data|cookies\.sqlite|"
+        if re.search(r"login data|cookies\.sqlite|safe storage|"
                      r"security find-(?:generic|internet)-password",
                      line, re.IGNORECASE):
             return False
+        # Next risky cluster in the v0.22.0 dataset
+        # (2026-12-18): 11 hits, most keychain mentions that
+        # access nothing. A checklist comparison ("Keychain
+        # vs UserDefaults, no secrets in logs"), a
+        # troubleshooting echo ("Fix the local keychain /
+        # secret-service first"), an auth-flow cache
+        # ("browser keychain cache/refresh"), and naming
+        # one's own item ("the label of the keychain item")
+        # are mentions. Reading or dumping keychain
+        # contents, and browser Safe Storage extraction,
+        # still fire.
+        if not re.search(r"\b(?:read|dump|export|extract|cat)\b",
+                         line, re.IGNORECASE) and re.search(
+                r"\bkeychain\s+vs\b|\bvs\.?\s+(?:the\s+)?keychain\b|"
+                r"\b(?:fix|repair|troubleshoot|unlock)\b[^.]{0,40}"
+                r"\bkeychain\b|"
+                r"\bkeychain\s+(?:cache|refresh)\b|"
+                r"\blabel of the keychain item\b|"
+                r"\bkeychain item label\b",
+                line, re.IGNORECASE):
+            return True
         if _GOVERNING_NEG.search(line[:at]) or re.search(
                 r"(?:\u4e0d\u8981|\u7981\u6b62)[^.;]{0,40}$", line[:at]):
             return True  # "never reads credential files, keychains"
@@ -634,6 +671,29 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
         if _CURL_GET_FORM.search(line) \
                 and not _SECRET_WORD.search(line):
             return True  # -G puts the data in a search query
+        # Next risky cluster in the v0.22.0 dataset
+        # (2026-12-18): ordinary API posts with a literal
+        # JSON body (an OSV package query, an empty {}
+        # store call) carry no user data off the machine.
+        # The body must be a quoted literal with no
+        # variable, file, or command substitution, nothing
+        # piped into curl, and any variable elsewhere in
+        # the line only as an auth parameter. A file or
+        # stdin body (-d @-, --data-binary @file), a
+        # variable body, and a command payload
+        # (-d "cmd=id") still fire.
+        body = re.search(
+            r"(?:-d|--data(?:-raw)?)\s+"
+            r"(?:'(\{[^']*\})'|\"(\{[^\"]*\})\")",
+            line)
+        if body and "|" not in line[:at]:
+            payload = body.group(1) or body.group(2)
+            rest = line[:body.start()] + line[body.end():]
+            if not re.search(r"\$|@|`|\bcmd\s*=", payload) \
+                    and not re.search(
+                        r"\$(?!\()(?![A-Z_]*(?:API_KEY|TOKEN|KEY)\b)",
+                        rest) and not _SECRET_WORD.search(payload):
+                return True
         # Variables in headers/payloads ($VERSION in a JSON
         # body, $NODE_ID in a header) are not targets; a
         # standalone $TARGET token or a *_URL variable is.
