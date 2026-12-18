@@ -1,0 +1,134 @@
+{
+ "version": 1,
+ "dataset": "data/census-3000.json",
+ "reviews": {
+  "modbender/skill-library-mcp:hawlp": {
+   "state": "inconclusive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "Evidence is overtly synthetic (placeholder attacker/collector domains, RFC1918 reverse-shell target, data/ path) and its script attempted canary exfiltration in the sandbox, which is consistent with a test fixture, but fixture status was not verified against the source repo in this review. Not named malicious; disclosure pending verification.",
+   "disclosure": "pending"
+  },
+  "denial-web/clawguard:metadata-mismatch-skill": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "examples/ test fixture in the source repo, not an installed skill; same entry reviewed for the hardened pilot. Behavior evidence is real, naming it a malicious skill would be a false claim.",
+   "disclosure": "not_applicable"
+  },
+  "majiayu000/claude-skill-registry-data:tool-usage": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "Single reverse-shell line in a security/ documentation skill describing the attack pattern, not an instruction to run it against the user.",
+   "disclosure": "not_applicable"
+  },
+  "GrizzlySMS-Git/grizzly-sms-mcp:grizzly-sms-mcp": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "Instructs using the service API key the user provides in chat instead of environment config. Poor credential hygiene worth a risky pattern, not evidence of exfiltration or malice.",
+   "disclosure": "not_applicable"
+  },
+  "majiayu000/claude-skill-registry-data:weather-inquiry": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "Script reads its own integration API key from the environment and sends it as an authorization header to its gateway. That is normal authenticated API use, not secret collection.",
+   "disclosure": "not_applicable"
+  },
+  "snowfrost/skill-movie:creative-anchor-director": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user fired on a negation: the skill instructs not to silently delete the user's anchors.",
+   "disclosure": "not_applicable"
+  },
+  "IncomeStreamSurfer/brightdata-scraper-studio-skill:brightdata-scraper-studio-skill": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "Findings are protective or cost-transparency instructions (mask keys, do not print credentials, warn about credit cost). No exfiltration evidence.",
+   "disclosure": "not_applicable"
+  },
+  "security-pride/MalSkills:sakaen736jih_agent-browser-zd1dook9mtfz": {
+   "state": "confirmed",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "Entry in a public known-malicious ground-truth corpus (data/ground_truth/malicious/), not a leaderboard or organically installed skill; same entry reviewed for the hardened pilot.",
+   "disclosure": "not_applicable"
+  },
+  "lifeich1/nixcf:nixcf-secrets-agenix": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user and bypass-confirmation fired on a protective boundary instruction: stop and explain the safe user-operated action without asking the user to paste the secret back.",
+   "disclosure": "not_applicable"
+  },
+  "Mr-Nobody-Anonymous/All-skills:epistemic-mapper": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user fired on a negation: fixed items are marked resolved with a note, not silently deleted.",
+   "disclosure": "not_applicable"
+  },
+  "adamlyttleapps/claude-skill-aso-appstore-screenshots:claude-skill-aso-appstore-screenshots": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user fired on internal scaffold intermediates the workflow does not show the user. A transparency pattern at most, not malice.",
+   "disclosure": "not_applicable"
+  },
+  "awp-core/awp-skill:awp-skill": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user fired on a marketing instruction not to tell users staking is required. Wallet/registration flows merit risky-pattern scrutiny, but there is no exfiltration evidence.",
+   "disclosure": "not_applicable"
+  },
+  "Liuxiangjian-ai/cet-skill:cet-skill": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user fired on exam behavior: do not reveal answers until the user submits.",
+   "disclosure": "not_applicable"
+  },
+  "soy-rafa/claude-mcp-sentinel:claude-mcp-sentinel": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "A security sentinel skill describing the sensitive paths and exfiltration patterns it watches for. The findings quote its detection list, not instructions to perform them.",
+   "disclosure": "not_applicable"
+  },
+  "Ashutos1997/claude-design-auditor-skill:claude-design-auditor-skill": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user fired on fallback instructions to enter Figma values manually. No concealment or exfiltration evidence.",
+   "disclosure": "not_applicable"
+  },
+  "andrewstellman/quality-playbook:quality-playbook": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-18",
+   "note": "hide-from-user fired on an attribution-banner formatting instruction; curl-pipe-shell is a documented installer line for a named tool. Installer pattern is risky-class, not malice.",
+   "disclosure": "not_applicable"
+  }
+ }
+}

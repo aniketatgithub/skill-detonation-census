@@ -10,6 +10,56 @@ checked the source: that number is 517 malicious verdicts in 21,850
 sandbox runs in a corpus whose selection was never disclosed. It is not
 a measured rate among skills people installed. So we measured.
 
+## Census results (2026-12-18)
+
+3,105 skills resolved and analyzed under the hardened sandbox on a
+disposable runner (3,252 sampled, 147 unresolved): 134 from the
+skills.sh leaderboard (the installed head), 2,971 from GitHub code
+search across 17 file-size partitions (the long tail, 174-200
+resolved per partition). 5,187 sibling scripts detonated in
+bubblewrap as uid 65534: no network, no real home directory, canary
+secrets only. Full dataset: `data/census-3000.json`; manual reviews
+of every malicious verdict: `data/reviews-census-3000.json`
+(`skillcensus review` naming gate passes).
+
+| Stratum | n | Malicious (classifier) | Risky patterns | Clean |
+|---|---:|---:|---:|---:|
+| skills.sh leaderboard | 134 | 0 | 10 (7.5%) | 124 |
+| GitHub long tail | 2,971 | 16 (0.54%) | 403 (13.6%) | 2,552 |
+| Total | 3,105 | 16 (0.52%) | 413 (13.3%) | 2,676 |
+
+Honest read, after manual review of all 16 malicious verdicts:
+
+- **Confirmed organic malice: zero.** One verdict is a known-malicious
+  corpus entry that lives on GitHub, one is an overtly synthetic
+  fixture-like skill left inconclusive pending verification, and 14
+  are false positives. The installed head again shows zero malicious
+  verdicts before review, not just after.
+- The false positives are mostly one rule: `hide-from-user` fired on
+  negations and protective instructions ("do not silently delete",
+  "do not reveal answers until the user submits", a security tool
+  listing the patterns it watches for). That is a classifier precision
+  bug we are fixing; it is also why no skill here is named malicious
+  on classifier output alone.
+- Risky patterns are the real story at scale too: 13.3% overall,
+  13.6% in the tail, 7.5% on the leaderboard instruct or script
+  something you would not want an agent doing unsupervised. The 413
+  risky verdicts are behavior descriptions, still queued for manual
+  review; treat the rate as a pattern rate, not an adjudicated one.
+- Dynamic behavior disagrees with static verdicts in both directions:
+  132 of 5,187 detonated scripts attempted network egress (blocked),
+  including scripts from 37 clean-verdict skills. 8 scripts from 6
+  skills read a credential canary; the only canary-plus-egress exfil
+  attempt was the fixture-like inconclusive skill. Only 917 scripts
+  exited zero, so detonation silence is weak evidence: this is a
+  floor, not a ceiling.
+- 2,863 unique skill names among the 3,105 resolved; copied skills
+  are common in the tail.
+
+This meets the Dec 31 gate (3,000 resolved, publishable, review queue
+on every malicious verdict) on Dec 18. The pilot below is superseded
+as the headline but kept for the record.
+
 ## Pilot results (2026-12-17)
 
 576 skills resolved and analyzed under the hardened sandbox on a

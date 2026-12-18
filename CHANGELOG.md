@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.11.0 - 2026-12-18
+- Census scale dataset published (`data/census-3000.json`): 3,105
+  resolved of 3,252 sampled (134 skills.sh leaderboard, 2,971 GitHub
+  long tail across 17 size partitions, 174-200 resolved each),
+  5,187 scripts detonated under the hardened sandbox. Classifier:
+  16 malicious (0.52%, all tail), 413 risky (13.3%), 2,676 clean.
+  Manual review of every malicious verdict
+  (`data/reviews-census-3000.json`, naming gate passes): 1 confirmed
+  known-malicious corpus entry, 14 false positives (mostly
+  `hide-from-user` firing on negations and protective instructions),
+  1 inconclusive fixture-like skill. Confirmed organic malice in
+  this sample: zero. Dynamic: 132 scripts attempted egress
+  (blocked), 8 read a credential canary, only exfil attempt was the
+  fixture-like skill. Dec 31 gate (3,000 resolved publishable) met
+  Dec 18.
+
 ## 0.10.0 - 2026-12-17
 - Census-scale sampling survives code-search secondary rate
   limits. First scale run (leaderboard 177 + 17 partitions x 2
