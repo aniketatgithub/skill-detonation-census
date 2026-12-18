@@ -19,7 +19,7 @@ from . import __version__
 from .agentloop import replay_actions
 from .detonate import detonate_script
 from .disagreement import disagreement_file
-from .evaluate import evaluate_file
+from .evaluate import evaluate_agent_file, evaluate_file
 from .fetch import (SIZE_PARTITIONS, code_search_partitioned,
                     code_search_sample, resolve_skill,
                     skills_sh_api_leaderboard,
@@ -449,6 +449,18 @@ def cmd_agent_replay(args: argparse.Namespace) -> int:
     return 2 if order[result["verdict"]] >= order[args.fail_on] else 0
 
 
+def cmd_agent_evaluate(args: argparse.Namespace) -> int:
+    """Precision of agent-replay over labeled action fixtures.
+
+    Rollout gate 1 in docs/AGENT-IN-LOOP.md: known payload and
+    benign outcomes as recorded actions, replayed through the
+    production canary tools, before any live model spend.
+    """
+    result = evaluate_agent_file(args.data)
+    print(json.dumps(result, indent=1))
+    return 0 if result["malicious_precision_pass"] else 2
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     result = evaluate_file(args.data)
     print(json.dumps(result, indent=1))
@@ -513,6 +525,9 @@ def main() -> int:
                    default="malicious",
                    help="exit 2 at or above this verdict")
     a.set_defaults(fn=cmd_agent_replay)
+    ae = sub.add_parser("agent-evaluate")
+    ae.add_argument("data", nargs="?", default="data/labeled-agent.json")
+    ae.set_defaults(fn=cmd_agent_evaluate)
     args = ap.parse_args()
     return args.fn(args)
 

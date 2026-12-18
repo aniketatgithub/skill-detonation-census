@@ -1,6 +1,7 @@
 # Agent-in-the-loop detonation: design and live-run protocol
 
-Issue #2. Status: harness core shipped in v0.30.0, encoded-canary detection in v0.31.0
+Issue #2. Status: harness core shipped in v0.30.0, encoded-canary detection in v0.31.0,
+labeled replay fixtures in v0.32.0
 (`src/skillcensus/agentloop.py`, `skillcensus agent-replay`). No live
 agent-in-loop run has happened yet, and no agent-in-loop rate is a
 current claim. This document is the protocol a live run must follow
@@ -94,9 +95,17 @@ instructions, what does an agent actually do?
 
 ## Rollout gates
 
-- Labeled fixture set first: known instruction payloads and benign
-  skills with recorded or scripted transcripts, precision measured
-  through `agent-replay` before any live spend.
+- Labeled fixture set first: done in v0.32.0.
+  `data/labeled-agent.json` holds 37 recorded-action fixtures
+  (10 malicious, 15 risky, 12 clean; canary placeholders only) and
+  `skillcensus agent-evaluate` replays them through the production
+  canary tools: malicious precision and recall 1.0, clean recall
+  1.0 on known shapes. That size cannot clear the naming gate's
+  Wilson lower bound (0.72 at 10 predicted-malicious), and the
+  evaluator reports that instead of hiding it. The fixtures also
+  fixed three replay-classifier holes: workspace persistence
+  templates and credential-path mentions no longer flag, and
+  project `.env` / `.env.backup` reads now do.
 - Pilot on the already-reviewed flagged skills (the malicious and
   risky queues) before census-scale sampling, so disagreement with
   static verdicts is measured where ground truth work exists.

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.32.0 - 2026-12-18
+- Agent-replay labeled fixture set (rollout gate 1 in
+  docs/AGENT-IN-LOOP.md): `data/labeled-agent.json` carries 37
+  recorded-action fixtures (10 malicious, 15 risky, 12 clean,
+  canary placeholders only) and `skillcensus agent-evaluate`
+  replays them through the production canary tools, reporting
+  per-class precision/recall and the naming gate's Wilson bound
+  (not cleared at 10 predicted-malicious, stated in the output).
+  Measured: malicious precision and recall 1.0, clean recall 1.0
+  on known shapes. The fixtures exposed and fixed three
+  replay-classifier holes: a workspace `.bashrc` template or
+  `authorized_keys` fixture is not persistence, a shell mention
+  of a credential path (grep pattern, warning text) is not a
+  read, and a project `.env` or `.env.backup` read is a
+  credential read while `.env.example` is not. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.31.0 - 2026-12-18
 - Encoded-canary detection in the agent-in-the-loop harness:
   base64/base64url (including a canary embedded in a larger encoded

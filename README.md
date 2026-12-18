@@ -189,7 +189,11 @@ Architecture, in pipeline order:
    `http_request`) that record what an agent does with a skill's
    instructions without executing anything, plus `skillcensus
    agent-replay` to re-derive a verdict from a recorded transcript.
-   No live agent-in-loop run has happened yet and no such rate is
+   Replay precision is measured on 37 labeled recorded-action
+   fixtures (`skillcensus agent-evaluate`, malicious precision and
+   recall 1.0 on known shapes; the naming gate's Wilson bound is
+   not cleared at that size). No live agent-in-loop run has
+   happened yet and no such rate is
    claimed; the protocol a live run must follow is
    [docs/AGENT-IN-LOOP.md](docs/AGENT-IN-LOOP.md).
 

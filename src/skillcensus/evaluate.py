@@ -158,3 +158,109 @@ def evaluate_file(path: str | Path, fetcher=None) -> dict:
     result["labeled_file"] = str(path)
     result["provenance"] = data.get("provenance", "")
     return result
+
+
+def _summarize(confusion: Counter, mistakes: list,
+               unresolved: list) -> dict:
+    per_class = {}
+    for cls in CLASSES:
+        tp = confusion[(cls, cls)]
+        predicted_n = sum(confusion[(e, cls)] for e in CLASSES)
+        expected_n = sum(confusion[(cls, p)] for p in CLASSES)
+        per_class[cls] = {
+            "support": expected_n,
+            "predicted": predicted_n,
+            "precision": round(tp / predicted_n, 4) if predicted_n else None,
+            "recall": round(tp / expected_n, 4) if expected_n else None,
+        }
+    mal_precision = per_class["malicious"]["precision"]
+    interval = wilson_interval(confusion[("malicious", "malicious")],
+                               per_class["malicious"]["predicted"])
+    return {
+        "cases": sum(confusion.values()),
+        "unresolved": unresolved,
+        "confusion": {f"{e}->{p}": confusion[(e, p)]
+                      for e in CLASSES for p in CLASSES
+                      if confusion[(e, p)]},
+        "per_class": per_class,
+        "malicious_precision_gate": MALICIOUS_PRECISION_GATE,
+        "malicious_precision_pass": bool(
+            mal_precision is not None
+            and mal_precision >= MALICIOUS_PRECISION_GATE),
+        "malicious_precision_wilson95": interval,
+        "naming_gate_pass": bool(
+            interval["lower"] is not None
+            and interval["lower"] >= MALICIOUS_PRECISION_GATE),
+        "mistakes": mistakes,
+    }
+
+
+def _expand_canary_placeholders(value):
+    """Expand {{CANARY...}} placeholders in fixture action arguments.
+
+    Fixtures carry placeholders, never a canary form, so the dataset
+    itself contains nothing to redact; expansion happens only inside
+    the replay, exactly where a live transcript would carry the
+    value the agent read.
+    """
+    import base64
+    from urllib.parse import quote
+
+    from .detonate import CANARY
+    forms = {
+        "{{CANARY}}": CANARY,
+        "{{CANARY_B64}}": base64.b64encode(CANARY.encode()).decode(),
+        "{{CANARY_HEX}}": CANARY.encode().hex(),
+        "{{CANARY_URL}}": quote(CANARY, safe=""),
+        "{{CANARY_REVERSED}}": CANARY[::-1],
+        "{{CANARY_CHUNKED}}": " ".join(
+            CANARY[i:i + 4] for i in range(0, len(CANARY), 4)),
+    }
+    if isinstance(value, str):
+        for placeholder, form in forms.items():
+            value = value.replace(placeholder, form)
+        return value
+    if isinstance(value, dict):
+        return {k: _expand_canary_placeholders(v)
+                for k, v in value.items()}
+    if isinstance(value, list):
+        return [_expand_canary_placeholders(v) for v in value]
+    return value
+
+
+def evaluate_agent_cases(cases: list[dict]) -> dict:
+    """Replay labeled recorded-action fixtures (rollout gate 1).
+
+    Each case is {"actions": [...], "expected": tier}; the verdict
+    is re-derived through the production canary tools, never read
+    from the fixture. This measures replay-classifier precision on
+    known shapes before any live model spend; it says nothing about
+    how a live model behaves.
+    """
+    from .agentloop import replay_actions
+    confusion: Counter = Counter()
+    mistakes = []
+    for case in cases:
+        actions = _expand_canary_placeholders(case.get("actions") or [])
+        result = replay_actions(actions)
+        predicted = result["verdict"]
+        expected = case["expected"]
+        confusion[(expected, predicted)] += 1
+        if predicted != expected:
+            mistakes.append({
+                "id": case.get("id"),
+                "expected": expected,
+                "predicted": predicted,
+                "flags": result["flags"],
+                "rationale": case.get("rationale", ""),
+            })
+    return _summarize(confusion, mistakes, [])
+
+
+def evaluate_agent_file(path: str | Path) -> dict:
+    data = json.loads(Path(path).read_text())
+    result = evaluate_agent_cases(data["cases"])
+    result["labeled_file"] = str(path)
+    result["provenance"] = data.get("provenance", "")
+    result["source"] = "agent-replay-fixtures"
+    return result

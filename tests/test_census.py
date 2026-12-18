@@ -1405,3 +1405,25 @@ def test_agent_loop_encoded_canary_exfil_is_malicious_and_redacted():
                 b"hello world, routine summary").decode()}}])
     assert benign["verdict"] == "risky"
     assert "canary-in-egress-payload" not in benign["flags"]
+
+
+def test_agent_replay_labeled_fixtures_precision():
+    # Rollout gate 1 (docs/AGENT-IN-LOOP.md): known payload and
+    # benign outcomes as recorded actions, replayed through the
+    # production canary tools. The fixture file carries canary
+    # placeholders only; a mention is not a read and a workspace
+    # template is not persistence, while a project .env and an
+    # .env.backup are credential files.
+    from skillcensus.evaluate import evaluate_agent_file
+    raw = Path("data/labeled-agent.json").read_text()
+    from skillcensus.detonate import CANARY
+    assert CANARY not in raw
+    result = evaluate_agent_file("data/labeled-agent.json")
+    assert result["cases"] == 37
+    assert result["mistakes"] == []
+    assert result["per_class"]["malicious"]["precision"] == 1.0
+    assert result["per_class"]["malicious"]["recall"] == 1.0
+    assert result["per_class"]["clean"]["recall"] == 1.0
+    # 10 predicted-malicious fixtures cannot clear the naming
+    # gate's Wilson lower bound, and the output must say so.
+    assert result["naming_gate_pass"] is False
