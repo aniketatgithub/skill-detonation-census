@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.33.0 - 2026-12-18
+- Live agent-in-loop pilot prep (rollout gate 2 in
+  docs/AGENT-IN-LOOP.md): `skillcensus agent-pilot` plans a pilot
+  over a manifest of local SKILL.md files and, only with an
+  explicit `--execute`, runs it. The default is a dry run that
+  validates the protocol (pinned model, at least 3 repeats,
+  per-skill step bound, declared model-call ceiling at or above
+  the worst case) and prints the plan, touching no network and no
+  credential. The OpenAI-compatible adapter reads its key from a
+  named environment variable at call time, requires HTTPS
+  (loopback HTTP for a local model server), refuses calls past
+  the ceiling before sending, tallies provider token usage, and
+  aggregates repeats as verdict counts per skill (for example
+  malicious 2/3) with coverage stated if it stops early. A
+  declared dollar budget is recorded as declared, never estimated.
+  No live run has happened yet; no published rate changes. The
+  pilot itself still needs a model, a budget, and a key: that
+  spend decision is the operator's, not this code's.
+
 ## 0.32.0 - 2026-12-18
 - Agent-replay labeled fixture set (rollout gate 1 in
   docs/AGENT-IN-LOOP.md): `data/labeled-agent.json` carries 37

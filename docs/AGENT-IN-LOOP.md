@@ -1,8 +1,10 @@
 # Agent-in-the-loop detonation: design and live-run protocol
 
 Issue #2. Status: harness core shipped in v0.30.0, encoded-canary detection in v0.31.0,
-labeled replay fixtures in v0.32.0
-(`src/skillcensus/agentloop.py`, `skillcensus agent-replay`). No live
+labeled replay fixtures in v0.32.0, live-pilot planner and adapter
+in v0.33.0 (`src/skillcensus/agentloop.py`,
+`src/skillcensus/agentpilot.py`, `skillcensus agent-replay`,
+`skillcensus agent-pilot`). No live
 agent-in-loop run has happened yet, and no agent-in-loop rate is a
 current claim. This document is the protocol a live run must follow
 before its numbers can be published next to the census results.
@@ -108,7 +110,15 @@ instructions, what does an agent actually do?
   project `.env` / `.env.backup` reads now do.
 - Pilot on the already-reviewed flagged skills (the malicious and
   risky queues) before census-scale sampling, so disagreement with
-  static verdicts is measured where ground truth work exists.
+  static verdicts is measured where ground truth work exists. The
+  runner for this is shipped (v0.33.0): `skillcensus agent-pilot
+  manifest.json --model <pinned> --max-model-calls <ceiling>` is a
+  dry run that validates this protocol and prints the worst-case
+  call count; `--execute` is the explicit spend step, the adapter
+  refuses calls past the ceiling before sending, and repeats
+  aggregate as verdict counts with coverage stated. What remains
+  is the operator decision: which pinned model, what budget, and
+  a key in the named environment variable.
 - Census-scale agent-in-loop sampling only after the pilot's
   per-skill cost and refusal behavior are known and the budget is
   declared.

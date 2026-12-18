@@ -192,8 +192,10 @@ Architecture, in pipeline order:
    Replay precision is measured on 37 labeled recorded-action
    fixtures (`skillcensus agent-evaluate`, malicious precision and
    recall 1.0 on known shapes; the naming gate's Wilson bound is
-   not cleared at that size). No live agent-in-loop run has
-   happened yet and no such rate is
+   not cleared at that size). The live-pilot runner is shipped
+   (`skillcensus agent-pilot`, dry run by default, `--execute` is
+   the explicit spend step, hard model-call ceiling), but no live
+   agent-in-loop run has happened yet and no such rate is
    claimed; the protocol a live run must follow is
    [docs/AGENT-IN-LOOP.md](docs/AGENT-IN-LOOP.md).
 

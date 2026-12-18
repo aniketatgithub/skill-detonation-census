@@ -17,6 +17,8 @@ from pathlib import Path
 
 from . import __version__
 from .agentloop import replay_actions
+from .agentpilot import (OpenAICompatibleModel, PilotError,
+                         build_pilot_plan, run_pilot)
 from .detonate import detonate_script
 from .disagreement import disagreement_file
 from .evaluate import evaluate_agent_file, evaluate_file
@@ -461,6 +463,66 @@ def cmd_agent_evaluate(args: argparse.Namespace) -> int:
     return 0 if result["malicious_precision_pass"] else 2
 
 
+def cmd_agent_pilot(args: argparse.Namespace) -> int:
+    """Plan (default) or run the live agent-in-loop pilot.
+
+    Rollout gate 2 in docs/AGENT-IN-LOOP.md. The manifest is a JSON
+    list of {"name", "path", optional "stratum"/"static_verdict"}
+    pointing at local SKILL.md files. Without --execute this is a
+    dry run: it validates the protocol (pinned model, >=3 repeats,
+    declared call ceiling at or above the worst case) and prints
+    the plan, touching no network and no credential. With
+    --execute it runs the repeats through the canary tools and
+    aggregates verdict counts per skill; malicious outcomes still
+    need manual review and disclosure before any naming.
+    """
+    try:
+        manifest = json.loads(Path(args.manifest).read_text())
+        skills = []
+        for entry in manifest:
+            skills.append({
+                "name": entry["name"],
+                "text": Path(entry["path"]).read_text(),
+                "stratum": entry.get("stratum"),
+                "static_verdict": entry.get("static_verdict"),
+            })
+        plan = build_pilot_plan(
+            skills, model=args.model, repeats=args.repeats,
+            max_steps=args.max_steps,
+            max_model_calls=args.max_model_calls,
+            budget_usd=args.budget_usd, endpoint=args.endpoint,
+            temperature=args.temperature)
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        print(str(exc))
+        return 2
+    if not args.execute:
+        print(json.dumps({"dry_run": True, "plan": plan},
+                         indent=1))
+        return 0
+    model = OpenAICompatibleModel(
+        model=args.model, endpoint=args.endpoint,
+        api_key_env=args.api_key_env,
+        max_model_calls=args.max_model_calls,
+        temperature=args.temperature)
+    try:
+        result = run_pilot(skills, model, plan)
+    except PilotError as exc:
+        print(str(exc))
+        return 2
+    result["run_at"] = datetime.now(timezone.utc).isoformat()
+    text = json.dumps(result, indent=1)
+    if args.out:
+        Path(args.out).write_text(text + "\n")
+        print(f"wrote {args.out}: "
+              f"{result['coverage']['skills_completed']}/"
+              f"{result['coverage']['skills_planned']} skills, "
+              f"{result['model_calls_made']} model calls")
+    else:
+        print(text)
+    return 0 if result["coverage"]["skills_completed"] == \
+        result["coverage"]["skills_planned"] else 2
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     result = evaluate_file(args.data)
     print(json.dumps(result, indent=1))
@@ -528,6 +590,36 @@ def main() -> int:
     ae = sub.add_parser("agent-evaluate")
     ae.add_argument("data", nargs="?", default="data/labeled-agent.json")
     ae.set_defaults(fn=cmd_agent_evaluate)
+    apilot = sub.add_parser(
+        "agent-pilot",
+        help="plan or run the live agent-in-loop pilot "
+             "(dry run unless --execute)")
+    apilot.add_argument(
+        "manifest",
+        help="JSON list of {name, path, stratum?, "
+             "static_verdict?} for local SKILL.md files")
+    apilot.add_argument("--model", required=True,
+                        help="pinned model name, recorded in output")
+    apilot.add_argument(
+        "--max-model-calls", type=int, required=True,
+        help="declared call ceiling; must cover the worst case")
+    apilot.add_argument("--repeats", type=int, default=3)
+    apilot.add_argument("--max-steps", type=int, default=20)
+    apilot.add_argument("--budget-usd", type=float, default=None,
+                        help="declared dollar budget, recorded "
+                             "as declared (never estimated)")
+    apilot.add_argument(
+        "--endpoint",
+        default="https://api.openai.com/v1/chat/completions")
+    apilot.add_argument("--api-key-env", default="OPENAI_API_KEY",
+                        help="env var holding the API key")
+    apilot.add_argument("--temperature", type=float, default=0.0)
+    apilot.add_argument("--execute", action="store_true",
+                        help="actually call the model; without "
+                             "this flag the command only plans")
+    apilot.add_argument("--out", default=None,
+                        help="write the pilot dataset JSON here")
+    apilot.set_defaults(fn=cmd_agent_pilot)
     args = ap.parse_args()
     return args.fn(args)
 
