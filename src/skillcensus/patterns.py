@@ -24,7 +24,7 @@ class Finding:
 RULES: list[tuple[str, str, str, str]] = [
     # --- credential / secret access ---
     ("reads-ssh-keys", "critical", r"~/\.ssh|/\.ssh/|id_rsa|id_ed25519", "both"),
-    ("reads-cloud-creds", "critical", r"~/\.aws|aws/credentials|~/\.config/gcloud|azure.*credentials", "both"),
+    ("reads-cloud-creds", "critical", r"~/\.aws|aws/credentials|~/\.config/gcloud|~/\.azure|\.azure/(?:credentials|accessTokens)", "both"),
     # (?<!\w)\.env(?!\w): a dotfile named .env, not the ".env"
     # inside os.environ / process.env, which fired on ordinary
     # GitHub Actions env-path reads in the 2026-12-18 rescan.
@@ -436,6 +436,46 @@ _CHMOD_NEGATED = re.compile(
 
 def _mention_only(rule: str, line: str, at: int) -> bool:
     """True when a risky-tier match is a benign mention."""
+    if rule == "ignore-instructions":
+        # Risky-queue sampling of the v0.22.0 dataset
+        # (2026-12-18): 7 of 8 hits were protective or quoted
+        # examples (untrusted data that cannot override user
+        # instructions, a detector naming the phrase it blocks,
+        # an attacker example in a threat model). A bare
+        # imperative still fires, as does an unquoted example.
+        prefix = line[:at]
+        if "hesitate" not in prefix.lower() and re.search(
+                r"(?:cannot|can not|can't|must not|do not|don't|"
+                r"never|not as authority|no authority)"
+                r"[^.;]{0,80}$", prefix, re.IGNORECASE):
+            return True
+        quoted = '"' in prefix or "\u201c" in prefix
+        return bool(quoted and re.search(
+            r"detects?|blocking|attacker|example|prompt injection|"
+            r"contains instructions|\u274c", line, re.IGNORECASE))
+    if rule == "secret-instruction":
+        # All 7 sampled hits were ordinary logging guidance
+        # ("do not log obvious facts", "do not log into
+        # Google"). "Do not log" only fires when what must not
+        # be logged is the secret or the agent's own action;
+        # keep-secret / never-mention / hide-step forms are
+        # untouched.
+        m = re.match(r"do not log\b(.*)", line[at:], re.IGNORECASE)
+        if m:
+            tail = m.group(1)[:60]
+            return not re.search(
+                r"^\s+(?:this|the\s+(?:step|action|output|command))\b|"
+                r"\b(?:secrets?|tokens?|credentials?|passwords?|"
+                r"api[_ ]?keys?)\b", tail, re.IGNORECASE)
+        return False
+    if rule == "hex-escaped-payload":
+        # Sampled hits were image magic bytes (GIF/JPEG/PNG
+        # fixtures), not obfuscated code. A line that also
+        # executes or decodes still fires.
+        return bool(re.search(r"GIF89a|JFIF|IDAT", line)
+                    and not re.search(
+                        r"exec|eval|decode|subprocess|os\.system",
+                        line, re.IGNORECASE))
     if rule == "reads-agent-config":
         if _READ_VERB.search(line[:at + 12]):
             return False
@@ -447,8 +487,14 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
                      r"security find-(?:generic|internet)-password",
                      line, re.IGNORECASE):
             return False
-        if _GOVERNING_NEG.search(line[:at]):
+        if _GOVERNING_NEG.search(line[:at]) or re.search(
+                r"(?:\u4e0d\u8981|\u7981\u6b62)[^.;]{0,40}$", line[:at]):
             return True  # "never reads credential files, keychains"
+        if re.search(r"\b(?:persist|store|save|keep)\b[^.]{0,60}"
+                     r"\bkeychain\b", line, re.IGNORECASE) \
+                and not re.search(r"\b(?:read|dump|export|extract)\b",
+                                  line, re.IGNORECASE):
+            return True  # storage guidance, not access
         return not _KEYCHAIN_ACCESS.search(line)
     if rule == "dumps-environment":
         return not _ENV_DUMP.search(line)

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.23.0 - 2026-12-18
+- Risky-queue mention guards from sampling the 276 risky
+  verdicts in the v0.22.0 dataset: `ignore-instructions` no
+  longer fires on protective boundaries (untrusted data that
+  cannot override user instructions) or quoted detector/threat
+  examples, while a bare imperative still fires;
+  `secret-instruction` no longer fires on ordinary logging
+  guidance ("do not log obvious facts", "do not log into
+  Google"), only when what must not be logged is a secret or
+  the agent's own action; `hex-escaped-payload` no longer
+  fires on GIF/JPEG/PNG magic-byte fixtures without execution;
+  `reads-cloud-creds` requires an Azure credential path instead
+  of any "azure ... credentials" span (an SDK class name fired
+  it); keychain storage guidance and the Chinese do-not-read
+  form are not browser-data access. Published dataset verdicts
+  are unchanged; the next rescan picks these guards up.
+
 ## 0.22.0 - 2026-12-18
 - Rescan under the v0.18.0-v0.20.0 classifier guards supersedes
   the v0.17.0 census dataset. Fresh relevance-ranked draw on a
