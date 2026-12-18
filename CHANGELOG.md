@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0 - 2026-12-17
+- Dec 24 gate pilot PASSED under the hardened sandbox on a
+  disposable runner (run 50226198580): sampled 628 (177 leaderboard
+  + 451 tail after dedupe), resolved 576, unresolved 52. Verdicts:
+  malicious 2 (0.35%, both manually reviewed: a known-malicious
+  corpus entry and an examples/ test fixture, zero on the
+  leaderboard), risky 72 (12.5%; leaderboard 7.5%, tail 14.0%),
+  clean 502. 665 scripts detonated as uid 65534, 0 canary reads,
+  12 egress attempts blocked, 130/665 exited zero. Dataset
+  committed as data/pilot-hardened.json and supersedes
+  data/pilot.json in README and docs/AUDIT-DISAGREEMENT.md.
+  Dec 24 gate complete: sandbox hardening (v0.2.0), real labeled
+  precision (v0.5.0), 500-skill hardened pilot (this release).
+  Next gate: Dec 31, 3,000 resolved publishable or honest-null kill.
+
 ## 0.6.2 - 2026-12-17
 - Second hardened pilot (run 50224411762) also missed the Dec 24
   gate: sampled 277, resolved 230, zero malicious, risky 18.3%.

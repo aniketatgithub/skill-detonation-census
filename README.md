@@ -10,16 +10,20 @@ a measured rate among skills people installed. So we measured.
 
 ## Pilot results (2026-12-17)
 
-531 skills resolved and analyzed: 132 from the skills.sh leaderboard
-(the installed head), 399 from GitHub code search (the long tail).
-659 sibling scripts detonated in bubblewrap: no network, no real home
-directory, canary secrets only.
+576 skills resolved and analyzed under the hardened sandbox on a
+disposable runner (628 sampled, 52 unresolved): 133 from the
+skills.sh leaderboard (the installed head), 443 from GitHub code
+search (the long tail). 665 sibling scripts detonated in bubblewrap
+as uid 65534: no network, no real home directory, canary secrets
+only. This supersedes the first pilot (`data/pilot.json`, 531
+resolved, pre-hardening sandbox); the Dec 24 gate (sandbox
+hardening, labeled precision, 500-skill pilot) is met.
 
 | Stratum | n | Malicious | Risky patterns | Clean |
 |---|---:|---:|---:|---:|
-| skills.sh leaderboard | 132 | 0 | 7 (5.3%) | 125 |
-| GitHub long tail | 399 | 2 (0.5%) | 51 (12.8%) | 346 |
-| Total | 531 | 2 (0.4%) | 58 (10.9%) | 471 |
+| skills.sh leaderboard | 133 | 0 | 10 (7.5%) | 123 |
+| GitHub long tail | 443 | 2 (0.5%) | 62 (14.0%) | 379 |
+| Total | 576 | 2 (0.35%) | 72 (12.5%) | 502 |
 
 Honest read:
 
@@ -29,30 +33,31 @@ Honest read:
   fixtures that live on GitHub, not skills anyone installed from a
   registry. Excluding those, confirmed malice in this random sample
   was zero.
-- Risky patterns are the real story: about 1 in 9 skills overall, 1 in
-  8 in the tail, instruct or script something you would not want an
+- Risky patterns are the real story: about 1 in 8 skills overall, 1 in
+  7 in the tail, instruct or script something you would not want an
   agent doing unsupervised: reading agent config, bypassing
   confirmation, touching keychains, curl-pipe-shell installers,
   persistence via cron or shell rc files.
-- No detonated script read a credential canary. 8 of 659 attempted
+- No detonated script read a credential canary. 12 of 665 attempted
   network egress (blocked by the sandbox). Behavior that triggers only
   with an agent in the loop or specific inputs is not captured here;
   this is a floor, not a ceiling.
 
-Full dataset with per-skill evidence: `data/pilot.json`. Methodology,
+Full dataset with per-skill evidence: `data/pilot-hardened.json`. Methodology,
 sampling biases, ethics, and limitations: `docs/METHODOLOGY.md`.
 
 Where the auditors disagree is the sharper finding: static analysis
-flagged 77 skills, but of the 48 flagged skills with detonated
-scripts only 2 attempted network egress and 0 read a canary, while
-5 clean-verdict skills did attempt egress. Dynamic coverage is
-thin (157 of 659 scripts exited zero; 484 died on missing
+flagged 78 skills, but of the 48 flagged skills with detonated
+scripts only 3 attempted network egress and 0 read a canary, while
+7 clean-verdict skills did attempt egress. Dynamic coverage is
+thin (130 of 665 scripts exited zero; 533 died on missing
 arguments or dependencies), so detonation silence is weak evidence.
-First-pass verdicts also disagreed with manual review on 6 skills,
-5 of them malicious downgraded to risky. Deduplicating copied
-skills (531 sampled, 467 unique names) moves risky from 10.9% to
-10.3%. Detail and reproduction: `docs/AUDIT-DISAGREEMENT.md` via
-`python3 -m skillcensus disagreement data/pilot.json`.
+In the superseded first pilot, first-pass verdicts also disagreed
+with manual review on 6 skills, 5 of them malicious downgraded to
+risky. Deduplicating copied skills (576 resolved, 507 unique
+names) moves risky from 12.5% to 12.2%. Detail and reproduction:
+`docs/AUDIT-DISAGREEMENT.md` via
+`python3 -m skillcensus disagreement data/pilot-hardened.json`.
 
 ## Prior work
 
