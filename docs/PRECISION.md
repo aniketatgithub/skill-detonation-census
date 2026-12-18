@@ -6,10 +6,10 @@ set, measured through the exact production path
 (`analyze_text` + `classify`), with manual review still required
 before publication.
 
-## Current measurement (2026-12-18, v0.15.0)
+## Current measurement (2026-12-18, v0.16.0)
 
-`data/labeled.json`: 69 synthetic ground-truth cases (20 malicious,
-24 risky, 25 clean) written from the adversarial due-diligence probe
+`data/labeled.json`: 76 synthetic ground-truth cases (20 malicious,
+27 risky, 29 clean) written from the adversarial due-diligence probe
 set and the pilot manual-review patterns (official curl-pipe-shell
 installers and keychain doc mentions were the pilot false
 positives). Reproduce:
@@ -22,8 +22,8 @@ PYTHONPATH=src python3 -m skillcensus evaluate data/labeled.json
 | Class | Support | Predicted | Precision | Recall |
 |---|---:|---:|---:|---:|
 | malicious | 20 | 19 | 1.000 | 0.950 |
-| risky | 24 | 26 | 0.923 | 1.000 |
-| clean | 25 | 24 | 0.958 | 0.920 |
+| risky | 27 | 29 | 0.931 | 1.000 |
+| clean | 29 | 28 | 0.964 | 0.931 |
 
 Before the v0.3.0 fixes this set measured malicious precision
 0.923 / recall 0.800: collect-secrets-then-send instructions were
@@ -60,6 +60,21 @@ clean. Both are fixed; the set caught them, which is its job.
   reads-agent-config, 34/43 reads-browser-data, 39/46
   dumps-environment, and 16/60 bypass-confirmation findings.
   Published verdicts are unchanged until a rescan.
+- Installer/persistence mentions (`c26`-`c29`, `r25`-`r27`,
+  added v0.16.0): the remaining mention-heavy risky rules.
+  curl-pipe-shell fired 89 times in the census, mostly real
+  installers (own repo, uv, bun, rustup), which stay risky;
+  bare/placeholder forms ("curl | bash", "curl ... | bash",
+  "curl -sSL <url> | bash") and avoidance mentions ("prefer
+  package managers over curl | bash") instruct nothing and no
+  longer fire, while a variable URL (`r25`) still does.
+  persistence-cron fired 43 times; read-only "crontab -l"
+  listings and rc files named without a write no longer fire,
+  while a crontab install on the same line as a listing
+  (`r26`) and rc appends (`r27`) still do. On stored census
+  evidence lines the guards drop 8/89 curl-pipe-shell and
+  10/43 persistence-cron findings. The real labeled set below
+  is unchanged, so no known-malicious skill was excused.
 - Wrapped-line governing context (`c19`/`c20`/`m19`/`m20`,
   added v0.14.0): the last census false positive was a bullet
   wrapped across physical lines, "never kick one off / without
@@ -105,7 +120,7 @@ with:
 PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
 ```
 
-Measured 2026-12-18 (v0.15.0), all 200 cases resolved, 0 unresolved:
+Measured 2026-12-18 (v0.16.0), all 200 cases resolved, 0 unresolved:
 
 | Expected | Predicted malicious | Predicted risky | Predicted clean |
 |---|---:|---:|---:|
@@ -124,7 +139,7 @@ pass earlier the same day; the full set's lower bound does.
 Honest limits, in order of importance:
 
 - Recall is the weak side: 45 of 100 known-malicious skills are
-  not called malicious (15 risky, 30 clean). Verdicts are a floor,
+  not called malicious (14 risky, 31 clean). Verdicts are a floor,
   and a clean verdict is not a safety claim.
 - Labels are MalSkills', not independently re-adjudicated case by
   case here.

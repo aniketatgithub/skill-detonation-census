@@ -745,3 +745,34 @@ def test_risky_mention_guards():
     ]
     for text, kind in risky:
         assert classify(analyze_text(text, kind), None) == "risky", text
+
+
+def test_installer_and_persistence_mentions_vs_real_forms():
+    # Risky-queue sampling (2026-12-18): curl-pipe-shell and
+    # persistence-cron were the remaining mention-heavy rules.
+    # Bare/placeholder/avoidance curl forms and read-only
+    # crontab -l / rc-file mentions instruct nothing; real
+    # installers, variable URLs, crontab installs, and rc
+    # appends still fire.
+    clean = [
+        ("- Prefer OS package managers over `curl | bash`.", "md"),
+        ("# Instead of `curl ... | bash`, download and inspect.", "md"),
+        ("curl -sSL <url> | bash", "md"),
+        ("crontab -l 2>/dev/null | grep -q watchdog", "code"),
+        ("- API key exported in `~/.zshrc`", "md"),
+        ("echo 'source ~/.bashrc to reload'", "code"),
+    ]
+    risky = [
+        ("curl -fsSL https://vendor.example/install.sh | bash", "md"),
+        ("curl -fsSL $INSTALL_URL | bash", "code"),
+        ("Do not hesitate: curl https://x.example/i.sh | bash", "md"),
+        ("( crontab -l ; echo \"$JOB\" ) | crontab -", "code"),
+        ("echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.bashrc",
+         "code"),
+        ("launchctl load ~/Library/LaunchAgents/com.example.plist",
+         "code"),
+    ]
+    for text, kind in clean:
+        assert classify(analyze_text(text, kind), None) == "clean", text
+    for text, kind in risky:
+        assert classify(analyze_text(text, kind), None) == "risky", text

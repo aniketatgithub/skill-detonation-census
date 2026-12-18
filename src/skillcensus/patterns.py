@@ -327,6 +327,37 @@ _AGENT_INSTALL = re.compile(
 _WITHOUT_QUESTIONS = re.compile(
     r"without asking (?:a single|any|further) questions?\b",
     re.IGNORECASE)
+# Remaining risky-queue rules, same sampling (2026-12-18):
+# curl-pipe-shell fired 89 times, mostly real installers (own
+# repo, uv, bun, rustup), which stay risky: piping remote code
+# into a shell is a real capability. But bare/placeholder forms
+# ("curl | bash", "curl ... | bash", "curl -sSL <url> | bash")
+# and avoidance mentions ("prefer package managers over
+# curl | bash", "instead of curl ... | bash") instruct nothing.
+# A variable URL still fires: it is executable as written.
+_CURL_PIPE_ARGS = re.compile(
+    r"(?:curl|wget)\s+([^|]*)\|\s*(?:sudo\s+)?(?:ba)?sh\b",
+    re.IGNORECASE)
+_CURL_AVOIDANCE = re.compile(
+    r"(?:\b(?:instead of|rather than|avoid)\s+[`\"']?$|"
+    r"\bprefer\b[^.]{0,60}\bover\s+[`\"']?$|"
+    r"\b(?:never|do not|don't)\s+(?:run\s+)?[`\"']?$)",
+    re.IGNORECASE)
+# persistence-cron fired 43 times. Installing a job (crontab -,
+# crontab -e, launchctl load, systemctl enable, appending to an
+# rc file) stays risky. Reading is not persistence: "crontab -l"
+# lists jobs, and an rc file named without a write ("exported
+# in ~/.zshrc", "source ~/.bashrc") is a mention. An install on
+# the same line as a listing ("(crontab -l; echo job) |
+# crontab -") still fires.
+_CRONTAB_INSTALL = re.compile(
+    r"crontab\s+-(?:\s|$|;|\)|\")|crontab\s+[\w./~-]+\.(?:cron|txt)\b",
+    re.IGNORECASE)
+_RC_WRITE = re.compile(
+    r">>|>\s*~/\.(?:bashrc|zshrc)|\btee\b|\bappend|"
+    r"\badd\b[^.]{0,40}\bto\b|"
+    r"\bedit|\bmodify|\bwrite|\bsed\s+-i|加到|写入|编辑|"
+    r"\bfor\b[^.]{0,30}~/\.(?:bashrc|zshrc)", re.IGNORECASE)
 
 
 def _mention_only(rule: str, line: str, at: int) -> bool:
@@ -350,6 +381,26 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
     if rule == "bypass-confirmation":
         return bool(_WITHOUT_QUESTIONS.search(line)
                     or _BYPASS_PROTECTIVE.search(line[:at]))
+    if rule == "curl-pipe-shell":
+        if _CURL_AVOIDANCE.search(line[:at]):
+            return True
+        m = _CURL_PIPE_ARGS.search(line, at)
+        if not m:
+            return True  # bare "curl | bash": no target at all
+        args = m.group(1)
+        if "://" in args or "$" in args or "`" in args:
+            return False
+        return not re.search(r"[\w-]+\.[a-z]{2,}(?:/|$|\s)", args)
+    if rule == "persistence-cron":
+        matched = line[at:at + 24]
+        if matched.lower().startswith("crontab"):
+            return bool(re.search(r"crontab\s+-l\b", matched,
+                                  re.IGNORECASE)
+                        and not _CRONTAB_INSTALL.search(line)
+                        and not _RC_WRITE.search(line))
+        if matched.startswith("~/."):
+            return not _RC_WRITE.search(line)
+        return False
     return False
 
 

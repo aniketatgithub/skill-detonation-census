@@ -104,8 +104,11 @@ Honest read:
   Treat the rate as a pattern rate. Sampling that queue found
   mention rules firing on install locations, keychain signing
   references, and environment filtering; v0.15.0 requires an
-  access verb or an actual dump for those rules, so a rescan
-  will lower this rate. Published verdicts above are unchanged.
+  access verb or an actual dump for those rules, and v0.16.0
+  stops bare/placeholder curl-pipe-shell mentions, read-only
+  crontab listings, and rc-file mentions without a write from
+  firing, so a rescan will lower this rate. Published
+  verdicts above are unchanged.
 - Dynamic behavior disagrees with static verdicts in both directions.
   132 of 5,187 detonated scripts attempted network egress, blocked by
   the sandbox, including scripts from 37 clean-verdict skills. 8

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.16.0 - 2026-12-18
+- Installer/persistence mention guards, the remaining
+  mention-heavy risky rules from the 413-skill risky queue.
+  curl-pipe-shell fired 89 times in the 3,105-skill census,
+  mostly real installers (own repo, uv, bun, rustup), which
+  stay risky: piping remote code into a shell is a real
+  capability. Bare/placeholder forms ("curl | bash",
+  "curl ... | bash", "curl -sSL <url> | bash") and avoidance
+  mentions ("prefer package managers over curl | bash",
+  "instead of curl ... | bash") instruct nothing and no
+  longer fire; a variable URL still does, and "do not
+  hesitate: curl <url> | bash" is not an avoidance mention.
+  persistence-cron fired 43 times; read-only "crontab -l"
+  listings and rc files named without a write ("exported in
+  ~/.zshrc", "source ~/.bashrc") no longer fire, while
+  crontab installs (including on the same line as a listing),
+  launchctl/systemctl persistence, and rc appends still do.
+  Stored-evidence replay drops 8/89 curl-pipe-shell and 10/43
+  persistence-cron findings. Measured: synthetic labeled set
+  69 to 76 cases, malicious precision 1.000 / recall 0.950,
+  clean recall 0.920 to 0.931; real labeled set (200, live
+  fetch, 0 unresolved) unchanged at malicious precision
+  1.000 (55/55, Wilson lower 0.9347), recall 0.55, benign
+  skills classified risky 12. 47/47 tests. Published census
+  verdicts are unchanged; a rescan supersedes them.
+
 ## 0.15.0 - 2026-12-18
 - Risky-tier mention guards, from sampling the 413-skill risky
   queue of the 3,105-skill census. The risky tier was dominated
