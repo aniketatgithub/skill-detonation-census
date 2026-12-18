@@ -11,9 +11,11 @@ import json
 import os
 import tempfile
 from collections import Counter
+from datetime import datetime, timezone
 from dataclasses import asdict
 from pathlib import Path
 
+from . import __version__
 from .detonate import detonate_script
 from .disagreement import disagreement_file
 from .evaluate import evaluate_file
@@ -49,6 +51,11 @@ def census_one(entry: dict) -> dict | None:
         **({"partition": resolved["partition"]}
            if resolved.get("partition") else {}),
         "script_paths": resolved["script_paths"],
+        # Provenance: exact bytes measured, so a verdict can be
+        # re-fetched and rechecked after the repo moves.
+        "repo_commit": resolved.get("repo_commit"),
+        "skill_md_blob_oid": resolved.get("skill_md_blob_oid"),
+        "script_blob_oids": resolved.get("script_blob_oids", {}),
         "verdict": verdict,
         "findings": [asdict(f) for f in findings],
         "dynamic": dynamic_runs,
@@ -178,7 +185,17 @@ def cmd_pilot(args: argparse.Namespace) -> int:
     for e in unique:
         by_source[e.get("source", "unknown")] = \
             by_source.get(e.get("source", "unknown"), 0) + 1
-    out = {"sampled": len(unique), "sampled_by_source": by_source,
+    out = {"metadata": {
+               "generated_at": datetime.now(timezone.utc).isoformat(
+                   timespec="seconds"),
+               "skillcensus_version": __version__,
+               "sampling": {
+                   "leaderboard_requested": args.leaderboard,
+                   "tail_pages": args.tail_pages,
+                   "tail_partition_pages": partition_pages,
+                   "workers": args.workers,
+               }},
+           "sampled": len(unique), "sampled_by_source": by_source,
            "resolved": len(results),
            "unresolved": unresolved, "results": results}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
@@ -200,7 +217,10 @@ def summarize(data: dict) -> dict:
     rules = Counter(f["rule"] for r in results for f in r["findings"])
     n = len(results) or 1
     return {
+        **({"metadata": data["metadata"]} if data.get("metadata") else {}),
         "resolved": len(results),
+        "with_repo_commit": sum(
+            1 for r in results if r.get("repo_commit")),
         "verdicts": dict(verdicts),
         "malicious_rate": round(verdicts.get("malicious", 0) / n, 4),
         "risky_rate": round(verdicts.get("risky", 0) / n, 4),

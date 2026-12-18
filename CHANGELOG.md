@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.17.0 - 2026-12-18
+- Provenance pinning, ahead of the rescan that supersedes the
+  2026-12-18 census verdicts. That dataset recorded owner, repo,
+  skill, and path, but no commit, so a verdict could not be tied
+  to exact bytes once a repo moved, and no classifier version or
+  run date was stored with it. Every resolved verdict now pins
+  the repo HEAD commit and the SKILL.md and sibling-script blob
+  OIDs from the tree listing, and the dataset carries a metadata
+  block: generation time (UTC), skillcensus version, and the
+  sampling parameters requested. `report` surfaces the metadata
+  and counts verdicts carrying a commit pin, so a legacy dataset
+  reads as unpinned instead of silently looking current.
+  Classifier behavior is unchanged; published verdicts and rates
+  are unchanged until the rescan lands.
+
 ## 0.16.0 - 2026-12-18
 - Installer/persistence mention guards, the remaining
   mention-heavy risky rules from the 413-skill risky queue.

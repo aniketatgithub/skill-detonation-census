@@ -316,13 +316,45 @@ def parse_ls_tree(output: str) -> list[dict]:
         else:
             continue
         entries.append({
-            "path": path, "type": kind,
+            "path": path, "type": kind, "oid": _oid,
             "size": int(size) if size.isdigit() else 0,
         })
     return entries
 
 
 _tree_cache: dict[tuple[str, str], list[dict]] = {}
+_commit_cache: dict[tuple[str, str], str | None] = {}
+_COMMIT_RE = re.compile(r"^[0-9a-f]{40}([0-9a-f]{24})?$")
+
+
+def repo_commit(owner: str, repo: str) -> str | None:
+    """HEAD commit of the cached clone, cached per repo.
+
+    A verdict without the commit it was measured at cannot be
+    re-fetched or checked once the repo moves: owner/repo/path
+    alone silently drifts to whatever HEAD is today. The census
+    dataset published 2026-12-18 carried no commit, so its
+    verdicts are tied to a date, not to exact bytes. Pin it.
+    """
+    key = (owner, repo)
+    with _clone_lock:
+        if key in _commit_cache:
+            return _commit_cache[key]
+    clone = _clone_repo(owner, repo)
+    commit = None
+    if clone is not None:
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(clone), "rev-parse", "HEAD"],
+                capture_output=True, text=True, timeout=60)
+            candidate = proc.stdout.strip()
+            if proc.returncode == 0 and _COMMIT_RE.match(candidate):
+                commit = candidate
+        except (subprocess.TimeoutExpired, OSError):
+            commit = None
+    with _clone_lock:
+        _commit_cache[key] = commit
+    return commit
 
 
 def repo_tree(owner: str, repo: str) -> list[dict]:
@@ -409,7 +441,11 @@ def resolve_skill(entry: dict) -> dict | None:
     md = fetch_file(owner, repo, chosen, sizes.get(chosen, 0))
     if md is None:
         return None
+    oids = {t["path"]: t.get("oid") for t in tree}
     return {**entry, "skill_md_path": chosen, "skill_md": md,
+            "repo_commit": repo_commit(owner, repo),
+            "skill_md_blob_oid": oids.get(chosen),
             "script_paths": scripts,
+            "script_blob_oids": {p: oids.get(p) for p in scripts},
             "scripts": {p: fetch_file(owner, repo, p, sizes.get(p, 0)) or ""
                         for p in scripts}}

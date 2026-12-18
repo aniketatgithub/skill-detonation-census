@@ -99,7 +99,12 @@ dataset was produced with the pre-hardening v0.1.0 sandbox.
   confirmed. This repo publishes aggregate census data and evidence
   transcripts, not exploit instructions.
 - Verdicts describe observed behavior in this sandbox on this date.
-  Skills change; rescans supersede old verdicts.
+  Skills change; rescans supersede old verdicts. Since v0.17.0 a
+  dataset pins provenance per verdict (repo commit, SKILL.md and
+  script blob OIDs) plus run metadata (time, classifier version,
+  sampling parameters), so the exact bytes behind a verdict can be
+  re-fetched and rechecked. Earlier datasets carry no pin and are
+  reproducible only to their date.
 
 ## Limitations
 

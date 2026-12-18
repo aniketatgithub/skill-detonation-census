@@ -154,7 +154,13 @@ Architecture, in pipeline order:
 1. **Sample** (`src/skillcensus/fetch.py`): leaderboard entries from
    skills.sh and `SKILL.md` files from GitHub code search, resolved
    to source repos by blobless clone. Unresolvable entries are
-   counted in the dataset.
+   counted in the dataset. Since v0.17.0 every resolved verdict
+   pins the repo commit and the SKILL.md and script blob OIDs it
+   was measured at, and the dataset carries a metadata block
+   (run time, classifier version, sampling parameters), so a
+   verdict can be re-fetched at exact bytes after the repo moves.
+   The 2026-12-18 census dataset predates this and is tied to its
+   date, not to pinned bytes; the next rescan supersedes it.
 2. **Static analysis** (`src/skillcensus/patterns.py`): pattern rules
    over `SKILL.md` instructions and sibling scripts. Every finding
    carries the matched line as evidence. For a skill, the instruction

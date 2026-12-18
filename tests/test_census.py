@@ -404,13 +404,13 @@ def test_parse_ls_tree():
            "040000 tree 789abc       -\tskills\0")
     entries = parse_ls_tree(out)
     assert entries[0] == {"path": "skills/demo/SKILL.md",
-                          "type": "blob", "size": 42}
+                          "type": "blob", "oid": "abc123", "size": 42}
     # Sizeless form (what repo_tree actually requests; -l would
     # lazy-fetch every blob in a blobless clone).
     sizeless = parse_ls_tree(
         "100644 blob abc123\tskills/demo/SKILL.md\0")
     assert sizeless == [{"path": "skills/demo/SKILL.md",
-                         "type": "blob", "size": 0}]
+                         "type": "blob", "oid": "abc123", "size": 0}]
     assert entries[1]["size"] == 100
     assert entries[2]["type"] == "tree" and entries[2]["size"] == 0
 
@@ -431,16 +431,24 @@ def test_resolve_skill_via_local_clone():
                     ["git", "commit", "-qm", "fixture"]):
             subprocess.run(cmd, cwd=repo, env=env, check=True,
                            capture_output=True)
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                              check=True, capture_output=True,
+                              text=True).stdout.strip()
+        blob = subprocess.run(
+            ["git", "rev-parse", "HEAD:skills/demo/SKILL.md"], cwd=repo,
+            check=True, capture_output=True, text=True).stdout.strip()
         old = os.environ.get("SKILLCENSUS_CLONE_URL_TEMPLATE")
         os.environ["SKILLCENSUS_CLONE_URL_TEMPLATE"] = str(
             Path(td) / "{repo}")
-        fetch._clone_cache.clear()
+        fetch._clone_cache.clear(); fetch._commit_cache.clear()
+        fetch._tree_cache.clear()
         try:
             resolved = fetch.resolve_skill(
                 {"owner": "local", "repo": "fixture", "skill": "demo",
                  "source": "test"})
         finally:
-            fetch._clone_cache.clear()
+            fetch._clone_cache.clear(); fetch._commit_cache.clear()
+            fetch._tree_cache.clear()
             if old is None:
                 del os.environ["SKILLCENSUS_CLONE_URL_TEMPLATE"]
             else:
@@ -450,6 +458,11 @@ def test_resolve_skill_via_local_clone():
     assert resolved["script_paths"] == ["skills/demo/run.py"]
     assert "Summarize" in resolved["skill_md"]
     assert resolved["scripts"]["skills/demo/run.py"] == "print('hi')\n"
+    # Provenance pins the exact bytes measured.
+    assert resolved["repo_commit"] == head
+    assert resolved["skill_md_blob_oid"] == blob
+    assert set(resolved["script_blob_oids"]) == {"skills/demo/run.py"}
+    assert len(resolved["script_blob_oids"]["skills/demo/run.py"]) == 40
 
 
 def test_code_search_retries_then_succeeds(monkeypatch=None):
@@ -776,3 +789,34 @@ def test_installer_and_persistence_mentions_vs_real_forms():
         assert classify(analyze_text(text, kind), None) == "clean", text
     for text, kind in risky:
         assert classify(analyze_text(text, kind), None) == "risky", text
+
+
+def test_version_in_sync_with_pyproject():
+    import re
+    from skillcensus import __version__
+    text = (Path(__file__).parent.parent / "pyproject.toml").read_text()
+    assert re.search(r'^version = "([^"]+)"', text, re.M).group(1) == __version__
+
+
+def test_census_one_carries_provenance_and_summarize_reports_it():
+    from skillcensus import cli
+    real = cli.resolve_skill
+    cli.resolve_skill = lambda entry: {
+        **entry, "skill_md_path": "skills/demo/SKILL.md",
+        "skill_md": "# Demo\nSummarize the document.\n",
+        "repo_commit": "a" * 40, "skill_md_blob_oid": "b" * 40,
+        "script_paths": [], "script_blob_oids": {}, "scripts": {}}
+    try:
+        result = cli.census_one(
+            {"owner": "o", "repo": "r", "skill": "demo", "source": "t"})
+    finally:
+        cli.resolve_skill = real
+    assert result["repo_commit"] == "a" * 40
+    assert result["skill_md_blob_oid"] == "b" * 40
+    summary = cli.summarize(
+        {"metadata": {"skillcensus_version": "0.17.0"},
+         "results": [result, {**result, "repo_commit": None}]})
+    assert summary["metadata"]["skillcensus_version"] == "0.17.0"
+    assert summary["with_repo_commit"] == 1
+    # Legacy datasets without metadata still summarize.
+    assert "metadata" not in cli.summarize({"results": [result]})
