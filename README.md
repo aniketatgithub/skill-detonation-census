@@ -42,6 +42,18 @@ Honest read:
 Full dataset with per-skill evidence: `data/pilot.json`. Methodology,
 sampling biases, ethics, and limitations: `docs/METHODOLOGY.md`.
 
+Where the auditors disagree is the sharper finding: static analysis
+flagged 77 skills, but of the 48 flagged skills with detonated
+scripts only 2 attempted network egress and 0 read a canary, while
+5 clean-verdict skills did attempt egress. Dynamic coverage is
+thin (157 of 659 scripts exited zero; 484 died on missing
+arguments or dependencies), so detonation silence is weak evidence.
+First-pass verdicts also disagreed with manual review on 6 skills,
+5 of them malicious downgraded to risky. Deduplicating copied
+skills (531 sampled, 467 unique names) moves risky from 10.9% to
+10.3%. Detail and reproduction: `docs/AUDIT-DISAGREEMENT.md` via
+`python3 -m skillcensus disagreement data/pilot.json`.
+
 ## Prior work
 
 - Liu et al., [arXiv:2601.10338](https://arxiv.org/abs/2601.10338):

@@ -204,3 +204,42 @@ def test_labeled_set_malicious_precision_gate():
     # false negative and benign hide-from-user is a false positive.
     mistake_ids = {m["id"] for m in result["mistakes"]}
     assert "m11" in mistake_ids and "c14" in mistake_ids, result
+
+
+def test_disagreement_static_vs_dynamic_and_dedupe():
+    from skillcensus.disagreement import analyze_disagreement
+    run = {"exit": 0, "timed_out": False, "network_attempts": [],
+           "credential_canary_read": False}
+    net = dict(run, network_attempts=["198.51.100.7:443"])
+    data = {"results": [
+        {"skill": "a", "source": "tail", "verdict": "risky",
+         "verdict_v1": "malicious", "findings": [{"rule": "x"}],
+         "dynamic": [run]},
+        {"skill": "a", "source": "tail", "verdict": "risky",
+         "findings": [{"rule": "x"}], "dynamic": [run]},
+        {"skill": "b", "source": "head", "verdict": "clean",
+         "findings": [], "dynamic": [net]},
+    ]}
+    r = analyze_disagreement(data)
+    assert r["as_sampled"]["n"] == 3
+    assert r["deduplicated_by_skill_name"]["n"] == 2
+    assert r["duplicate_skill_names"] == 1
+    svd = r["static_vs_dynamic"]
+    assert svd["static_flagged"] == 2
+    assert svd["flagged_detonated_attempted_network"] == 0
+    assert svd["clean_verdict_attempted_network"] == 1
+    assert r["verdict_revisions_after_review"] == {"malicious->risky": 1}
+    assert r["dynamic_coverage"]["scripts_exit_zero"] == 3
+
+
+def test_disagreement_on_pilot_dataset():
+    from skillcensus.disagreement import disagreement_file
+    pilot = Path(__file__).parent.parent / "data" / "pilot.json"
+    r = disagreement_file(pilot)
+    assert r["as_sampled"]["n"] == 531
+    assert r["deduplicated_by_skill_name"]["n"] == 467
+    assert r["static_vs_dynamic"]["skills_read_canary"] == 0
+    cov = r["dynamic_coverage"]
+    assert cov["scripts_detonated"] == 659
+    # Coverage honesty: most scripts never reached audited behavior.
+    assert cov["scripts_exit_nonzero"] > cov["scripts_exit_zero"]

@@ -14,6 +14,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .detonate import detonate_script
+from .disagreement import disagreement_file
 from .evaluate import evaluate_file
 from .fetch import code_search_sample, resolve_skill, skills_sh_leaderboard
 from .patterns import analyze_text, classify
@@ -121,6 +122,11 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_disagreement(args: argparse.Namespace) -> int:
+    print(json.dumps(disagreement_file(args.data), indent=1))
+    return 0
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     result = evaluate_file(args.data)
     print(json.dumps(result, indent=1))
@@ -143,6 +149,9 @@ def main() -> int:
     e = sub.add_parser("evaluate")
     e.add_argument("data", nargs="?", default="data/labeled.json")
     e.set_defaults(fn=cmd_evaluate)
+    d = sub.add_parser("disagreement")
+    d.add_argument("data", nargs="?", default="data/pilot.json")
+    d.set_defaults(fn=cmd_disagreement)
     args = ap.parse_args()
     return args.fn(args)
 

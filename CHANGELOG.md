@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 - 2026-12-17
+- Audit-disagreement analysis (`skillcensus disagreement`,
+  docs/AUDIT-DISAGREEMENT.md): the reframed headline, measured on
+  the pilot dataset. Static flagged 77 skills; of 48 flagged with
+  detonated scripts, 2 attempted egress, 0 read a canary; 5
+  clean-verdict skills attempted egress. Dynamic coverage stated
+  with every dynamic number: 157/659 scripts exit zero, 484 exit
+  nonzero before reaching audited behavior, 17 timeouts, only
+  139/531 skills detonated at all. First-pass vs manual-review
+  verdicts disagree on 6 skills (5 malicious downgraded to risky).
+  Duplicate sensitivity: 531 sampled vs 467 unique skill names,
+  risky 10.9% vs 10.3%, tail risky-or-malicious 13.3% vs 12.3%.
+  Behavior-language verdict definitions published; no new naming.
+
 ## 0.3.0 - 2026-12-17
 - Labeled-set precision gate: `data/labeled.json` (49 synthetic
   ground-truth cases from adversarial probes and pilot
