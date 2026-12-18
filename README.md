@@ -101,7 +101,11 @@ Honest read:
   bypassing confirmation, touching keychains, curl-pipe-shell
   installers, persistence via cron or shell rc files. The 413 risky
   verdicts are behavior descriptions still queued for manual review.
-  Treat the rate as a pattern rate.
+  Treat the rate as a pattern rate. Sampling that queue found
+  mention rules firing on install locations, keychain signing
+  references, and environment filtering; v0.15.0 requires an
+  access verb or an actual dump for those rules, so a rescan
+  will lower this rate. Published verdicts above are unchanged.
 - Dynamic behavior disagrees with static verdicts in both directions.
   132 of 5,187 detonated scripts attempted network egress, blocked by
   the sandbox, including scripts from 37 clean-verdict skills. 8
@@ -236,7 +240,7 @@ reach the network.
   requires exfiltration behavior, or an explicit exfiltrate or
   hide-from-user instruction.
 - Classifier precision, measured: malicious precision 1.000 and
-  recall 0.950 on a 62-case synthetic labeled set
+  recall 0.950 on a 69-case synthetic labeled set
   (`data/labeled.json`). On 200 real labeled skills
   (`data/labeled-real.json`, 100 malicious and 100 benign,
   hash-verified, text never republished here): malicious precision

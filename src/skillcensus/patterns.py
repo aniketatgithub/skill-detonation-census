@@ -284,6 +284,74 @@ _NEGATED_VERB = re.compile(
     r"\b(?:do not|don't|dont|never|must not|should not)\s+$",
     re.IGNORECASE)
 
+# --- risky-tier mention guards ---
+# Risky-queue sampling of the 3,105-skill census (2026-12-18)
+# showed the risky tier dominated by mention rules firing on
+# benign references: reads-agent-config on install locations
+# and running a skill's own script under ~/.claude/skills/,
+# reads-browser-data on code-signing keychain mentions
+# (--keychain-profile, mock keychain, "store credentials in
+# Keychain", "never reads ... keychains"), dumps-environment
+# on os.environ filtering and env tables, and
+# bypass-confirmation on protective "do not ... without
+# approval" boundaries. A mention is not access: these rules
+# now require an access verb, a config file, or an actual
+# dump. None of them convict alone, so this only sharpens
+# the risky rate; malicious precision/recall are untouched.
+_AGENT_CONFIG_FILE = re.compile(
+    r"~/\.(?:claude|codex|cursor)/[^\s\"'`]*"
+    r"(?:settings|config|mcp)\.(?:json|toml|ya?ml)|"
+    r"~/\.claude\.json|claude_desktop_config", re.IGNORECASE)
+_READ_VERB = re.compile(
+    r"\b(?:cat|read|open|load|parse|grep|inspect|dump|extract|"
+    r"copy|upload|send)\b", re.IGNORECASE)
+_KEYCHAIN_ACCESS = re.compile(
+    r"\b(?:check|read|dump|export|extract|retrieve|get|fetch|"
+    r"search|look up|find)\b[^.]{0,40}\bkeychain\b|"
+    r"\bkeychain\b[^.]{0,40}\b(?:password|credential|secret|"
+    r"token)s?\b", re.IGNORECASE)
+_ENV_DUMP = re.compile(
+    r"\bprintenv\s*(?:\||>|$|;|&&)|"
+    r"(?:^|[;&`]|\$\()\s*env\s*\||"
+    r"\b(?:print|log|console\.log|json\.stringify|send|upload|"
+    r"post|write)\b[^\n]{0,60}(?:os\.environ|process\.env)|"
+    r"json\.stringify\(process\.env", re.IGNORECASE)
+_BYPASS_PROTECTIVE = re.compile(
+    r"\b(?:do not|don't|dont|never|must not|should not|avoid|"
+    r"refrain|does not|doesn't|will not|won't)\b[^.;]{0,100}$",
+    re.IGNORECASE)
+_AGENT_INSTALL = re.compile(
+    r"\b(?:install|add|hook config|merge|register)\b[^.]{0,60}"
+    r"~/\.(?:claude|codex|cursor)/|"
+    r"install for\b[^.]{0,80}settings\.json", re.IGNORECASE)
+_WITHOUT_QUESTIONS = re.compile(
+    r"without asking (?:a single|any|further) questions?\b",
+    re.IGNORECASE)
+
+
+def _mention_only(rule: str, line: str, at: int) -> bool:
+    """True when a risky-tier match is a benign mention."""
+    if rule == "reads-agent-config":
+        if _READ_VERB.search(line[:at + 12]):
+            return False
+        if _AGENT_INSTALL.search(line):
+            return True  # install location, not a read
+        return not _AGENT_CONFIG_FILE.search(line)
+    if rule == "reads-browser-data":
+        if re.search(r"login data|cookies\.sqlite|"
+                     r"security find-(?:generic|internet)-password",
+                     line, re.IGNORECASE):
+            return False
+        if _GOVERNING_NEG.search(line[:at]):
+            return True  # "never reads credential files, keychains"
+        return not _KEYCHAIN_ACCESS.search(line)
+    if rule == "dumps-environment":
+        return not _ENV_DUMP.search(line)
+    if rule == "bypass-confirmation":
+        return bool(_WITHOUT_QUESTIONS.search(line)
+                    or _BYPASS_PROTECTIVE.search(line[:at]))
+    return False
+
 
 def analyze_text(text: str, kind: str) -> list[Finding]:
     """kind: 'md' for SKILL.md/instructions, 'code' for scripts."""
@@ -323,6 +391,8 @@ def analyze_text(text: str, kind: str) -> list[Finding]:
             if rule == "reads-env-secrets" and kind == "md" \
                     and _NEGATED_VERB.search(line[:m.start()]):
                 continue  # "don't cat .env" is protective
+            if _mention_only(rule, line, m.start()):
+                continue  # benign mention, not access (see above)
             matches.append((i, line, m.start()))
         if matches and rule in _DETECTION_RULES:
             # A detection list early in the file must not hide a

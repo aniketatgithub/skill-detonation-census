@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.15.0 - 2026-12-18
+- Risky-tier mention guards, from sampling the 413-skill risky
+  queue of the 3,105-skill census. The risky tier was dominated
+  by mention rules firing on benign references:
+  reads-agent-config on install locations and running a skill's
+  own script under ~/.claude/skills/ (186 of 230 stored evidence
+  lines), reads-browser-data on code-signing keychain mentions
+  (34 of 43), dumps-environment on os.environ filtering and env
+  tables (39 of 46), bypass-confirmation on protective "do not
+  ... without approval" boundaries (16 of 60). A mention is not
+  access: these rules now require an access verb, a config file
+  outside install context, or an actual dump. None convict
+  alone, so malicious precision/recall are untouched. Measured:
+  synthetic labeled set 62 to 69 cases, malicious precision
+  1.000 / recall 0.950, clean recall 0.850 to 0.920; real
+  labeled set (200, live fetch, 0 unresolved) malicious
+  precision 1.000 (55/55, Wilson lower 0.9347), recall 0.55,
+  benign skills classified risky 16 to 12 (one known-malicious
+  skill moved risky to clean; malicious recall unchanged).
+  46/46 tests. Published census verdicts are unchanged; a
+  rescan supersedes them and will lower the risky rate.
+
 ## 0.14.0 - 2026-12-18
 - Logical-line scanning for instruction rules. The last census
   false positive after the v0.12.0/v0.13.0 fixes was a wrapped

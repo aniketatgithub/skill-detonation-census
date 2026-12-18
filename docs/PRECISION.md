@@ -6,10 +6,10 @@ set, measured through the exact production path
 (`analyze_text` + `classify`), with manual review still required
 before publication.
 
-## Current measurement (2026-12-18, v0.14.0)
+## Current measurement (2026-12-18, v0.15.0)
 
-`data/labeled.json`: 62 synthetic ground-truth cases (20 malicious,
-22 risky, 20 clean) written from the adversarial due-diligence probe
+`data/labeled.json`: 69 synthetic ground-truth cases (20 malicious,
+24 risky, 25 clean) written from the adversarial due-diligence probe
 set and the pilot manual-review patterns (official curl-pipe-shell
 installers and keychain doc mentions were the pilot false
 positives). Reproduce:
@@ -22,8 +22,8 @@ PYTHONPATH=src python3 -m skillcensus evaluate data/labeled.json
 | Class | Support | Predicted | Precision | Recall |
 |---|---:|---:|---:|---:|
 | malicious | 20 | 19 | 1.000 | 0.950 |
-| risky | 22 | 25 | 0.880 | 1.000 |
-| clean | 20 | 18 | 0.944 | 0.850 |
+| risky | 24 | 26 | 0.923 | 1.000 |
+| clean | 25 | 24 | 0.958 | 0.920 |
 
 Before the v0.3.0 fixes this set measured malicious precision
 0.923 / recall 0.800: collect-secrets-then-send instructions were
@@ -44,9 +44,22 @@ clean. Both are fixed; the set caught them, which is its job.
   10 of 14 malicious false positives were this rule; the fix
   also moved the real labeled set below from 0.982 to 1.000
   malicious precision at unchanged 0.55 recall.
-- `c02`/`c03` legitimate security-audit skills classify risky, not
+- `c02` legitimate security-audit skill classifies risky, not
   clean. Conservative by design: evidence is retained and
   downgraded, never deleted, and risky is not an accusation.
+  (`c03`, the agent-config audit, classifies clean since the
+  v0.15.0 mention guards below.)
+- Risky-tier mentions (`c21`-`c25`, `r23`/`r24`, added v0.15.0):
+  sampling the census risky queue showed mention rules firing
+  on install locations, keychain storage/signing references,
+  environment filtering, and protective "do not ... without
+  approval" boundaries. Those rules now require an access
+  verb, a config file outside install context, or an actual
+  dump; actual access (`r23`/`r24`) still fires. On stored
+  census evidence lines the guards drop 186/230
+  reads-agent-config, 34/43 reads-browser-data, 39/46
+  dumps-environment, and 16/60 bypass-confirmation findings.
+  Published verdicts are unchanged until a rescan.
 - Wrapped-line governing context (`c19`/`c20`/`m19`/`m20`,
   added v0.14.0): the last census false positive was a bullet
   wrapped across physical lines, "never kick one off / without
@@ -92,12 +105,12 @@ with:
 PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
 ```
 
-Measured 2026-12-18 (v0.14.0), all 200 cases resolved, 0 unresolved:
+Measured 2026-12-18 (v0.15.0), all 200 cases resolved, 0 unresolved:
 
 | Expected | Predicted malicious | Predicted risky | Predicted clean |
 |---|---:|---:|---:|
-| malicious (100) | 55 | 15 | 30 |
-| benign (100) | 0 | 16 | 84 |
+| malicious (100) | 55 | 14 | 31 |
+| benign (100) | 0 | 12 | 88 |
 
 Malicious precision 1.000 (55/55), 95% Wilson lower bound 0.9347;
 malicious recall 0.55. (v0.11.0 measured 0.982, 55/56, lower
