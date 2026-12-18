@@ -21,6 +21,7 @@ from .fetch import (SIZE_PARTITIONS, code_search_partitioned,
                     code_search_sample, resolve_skill,
                     skills_sh_leaderboard)
 from .patterns import analyze_text, classify
+from .review import load_reviews, review_file, scaffold_reviews
 
 
 def census_one(entry: dict) -> dict | None:
@@ -51,7 +52,10 @@ def census_one(entry: dict) -> dict | None:
         "verdict": verdict,
         "findings": [asdict(f) for f in findings],
         "dynamic": dynamic_runs,
-        "needs_manual_review": verdict == "malicious",
+        # Every flagged verdict carries a review state (see
+        # skillcensus.review); risky is a behavior description a
+        # human still has to confirm before it is published.
+        "needs_manual_review": verdict in ("malicious", "risky"),
     }
 
 
@@ -220,6 +224,50 @@ def cmd_disagreement(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_review(args: argparse.Namespace) -> int:
+    """False-positive review queue and naming gate.
+
+    Lists every unreviewed/stale risky or malicious verdict with
+    its evidence. Exit 2 while any malicious verdict is
+    unreviewed, so CI can enforce manual review before naming;
+    --strict extends the gate to risky verdicts. --init writes or
+    refreshes the review file scaffold, preserving real reviews.
+    """
+    data = json.loads(Path(args.data).read_text())
+    if args.init:
+        existing = load_reviews(args.reviews)
+        doc = scaffold_reviews(data, args.data, existing)
+        Path(args.reviews).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.reviews).write_text(json.dumps(doc, indent=1) + "\n")
+        print(f"wrote {args.reviews}: {len(doc['reviews'])} reviews, "
+              f"{len(doc['unreviewed'])} unreviewed")
+    try:
+        report, rc = review_file(data, args.reviews, strict=args.strict)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    if args.json:
+        print(json.dumps(report, indent=1))
+        return rc
+    print(json.dumps({k: v for k, v in report.items() if k != "queue"},
+                     indent=1))
+    for q in report["queue"]:
+        print(f"\n{q['state'].upper()} {q['verdict'].upper()} {q['key']} "
+              f"({q['source']})")
+        for f in q["findings"]:
+            print(f"  [{f['severity']}] {f['rule']} L{f['line']}: "
+                  f"{f['evidence']}")
+        for d in q["dynamic_signals"]:
+            print(f"  [dynamic] {d['script']} "
+                  f"canary_read={d['credential_canary_read']} "
+                  f"net={d['network_attempts']}")
+    if not report["naming_gate_pass"]:
+        print(f"\nnaming gate FAILED: {report['unreviewed_malicious']} "
+              "malicious verdict(s) unreviewed; no skill is named "
+              "malicious without manual review and disclosure first")
+    return rc
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     result = evaluate_file(args.data)
     print(json.dumps(result, indent=1))
@@ -250,6 +298,20 @@ def main() -> int:
     d = sub.add_parser("disagreement")
     d.add_argument("data", nargs="?", default="data/pilot.json")
     d.set_defaults(fn=cmd_disagreement)
+    v = sub.add_parser("review")
+    v.add_argument("data", nargs="?", default="data/pilot-hardened.json")
+    v.add_argument("--reviews", default="data/reviews.json",
+                   help="review file (see skillcensus.review); a "
+                        "missing file means every flagged verdict "
+                        "is unreviewed")
+    v.add_argument("--strict", action="store_true",
+                   help="also fail while any risky verdict is "
+                        "unreviewed")
+    v.add_argument("--init", action="store_true",
+                   help="write/refresh the review file scaffold, "
+                        "preserving existing reviews")
+    v.add_argument("--json", action="store_true")
+    v.set_defaults(fn=cmd_review)
     s = sub.add_parser("sandbox-check")
     s.set_defaults(fn=cmd_sandbox_check)
     args = ap.parse_args()

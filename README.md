@@ -78,6 +78,7 @@ Requires Python 3.10+, `gh` authenticated, `bubblewrap`, `strace`.
 ```bash
 PYTHONPATH=src python3 -m skillcensus pilot --leaderboard 177 --tail-pages 5 --out data/pilot.json
 PYTHONPATH=src python3 -m skillcensus report data/pilot.json
+PYTHONPATH=src python3 -m skillcensus review data/pilot-hardened.json --reviews data/reviews-pilot-hardened.json
 ```
 
 ## Safety
@@ -87,6 +88,23 @@ to the real home directory; the only secrets present are canaries.
 No third party ever receives traffic. Malicious verdicts are flagged
 for manual review before naming; false positives are bugs, please
 report them.
+
+That review is mechanical, not a promise: every risky or malicious
+verdict carries a review state in a versioned review file
+(`confirmed` / `false_positive` / `inconclusive`, with reviewer,
+date, note, and disclosure state; format in
+`src/skillcensus/review.py`). `skillcensus review <dataset>
+--reviews <file>` lists every unreviewed verdict with its evidence,
+malicious first, and exits 2 while any malicious verdict is
+unreviewed, so no dataset passes the naming gate on classifier
+output alone. A review recorded against a different verdict than
+the dataset now shows is stale and counts as unreviewed: a rescan
+that changes a verdict voids the earlier human call. `--strict`
+extends the gate to risky verdicts; `--init` scaffolds the review
+file. On the hardened pilot dataset the gate passes (both malicious
+verdicts reviewed: one known-malicious corpus entry confirmed, one
+examples/ fixture marked false positive) with 72 risky verdicts
+still queued for review.
 
 The detonation sandbox (hardened in v0.2.0) runs each script under
 bubblewrap with: a cleared environment plus a minimal explicit one

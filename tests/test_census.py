@@ -471,3 +471,104 @@ def test_pilot_aborts_on_short_partitioned_tail():
         else:
             os.environ["SKILLCENSUS_ALLOW_ROOT"] = old
     assert rc == 2  # 100 sampled vs 3,400 requested: abort, no detonation
+
+
+def _review_dataset():
+    def r(skill, verdict):
+        return {"owner": "o", "repo": "r", "skill": skill,
+                "source": "tail", "verdict": verdict,
+                "findings": [{"rule": "x", "severity": "high",
+                              "evidence": "e", "line": 1}],
+                "dynamic": [], "script_paths": []}
+    return {"results": [r("bad", "malicious"), r("iffy", "risky"),
+                        r("fine", "clean")]}
+
+
+def test_review_queue_unreviewed_fails_naming_gate():
+    from skillcensus.review import review_queue
+    report = review_queue(_review_dataset(), {})
+    assert report["flagged"] == 2
+    assert report["unreviewed_malicious"] == 1
+    assert report["unreviewed_risky"] == 1
+    assert not report["naming_gate_pass"]
+    # Malicious first, evidence attached, clean verdict absent.
+    assert [q["key"] for q in report["queue"]] == ["o/r:bad", "o/r:iffy"]
+    assert report["queue"][0]["findings"][0]["rule"] == "x"
+
+
+def test_review_confirmed_malicious_passes_gate_risky_strict_only(tmp_path=None):
+    import json, tempfile
+    from pathlib import Path
+    from skillcensus.review import review_file
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "reviews.json"
+        p.write_text(json.dumps({"version": 1, "reviews": {
+            "o/r:bad": {"state": "false_positive",
+                        "verdict_at_review": "malicious",
+                        "reviewer": "a", "note": "test fixture",
+                        "disclosure": "not_applicable"}}}))
+        report, rc = review_file(_review_dataset(), p)
+        assert rc == 0 and report["naming_gate_pass"]
+        assert report["unreviewed_risky"] == 1
+        _, rc_strict = review_file(_review_dataset(), p, strict=True)
+        assert rc_strict == 2
+
+
+def test_review_stale_verdict_and_orphans():
+    from skillcensus.review import review_queue
+    reviews = {
+        # Reviewed as risky, dataset now says malicious: stale,
+        # counts as unreviewed, gate fails.
+        "o/r:bad": {"state": "confirmed", "verdict_at_review": "risky",
+                    "reviewer": "a", "note": "n"},
+        # No such flagged skill in the dataset: orphan, reported.
+        "o/r:gone": {"state": "confirmed",
+                     "verdict_at_review": "malicious",
+                     "reviewer": "a", "note": "n"},
+        "o/r:fine": {"state": "confirmed",
+                     "verdict_at_review": "risky",
+                     "reviewer": "a", "note": "n"},
+    }
+    report = review_queue(_review_dataset(), reviews)
+    assert report["by_verdict_state"]["malicious:stale"] == 1
+    assert not report["naming_gate_pass"]
+    assert report["orphan_reviews"] == ["o/r:fine", "o/r:gone"]
+
+
+def test_review_file_validation_rejects_anonymous_review():
+    import json, tempfile
+    from pathlib import Path
+    from skillcensus.review import load_reviews
+    bad_docs = [
+        {"version": 2, "reviews": {}},
+        {"version": 1, "reviews": {"o/r:bad": {
+            "state": "confirmed", "verdict_at_review": "malicious",
+            "reviewer": "", "note": "n"}}},
+        {"version": 1, "reviews": {"o/r:bad": {
+            "state": "confirmed", "verdict_at_review": "malicious",
+            "reviewer": "a", "note": "  "}}},
+        {"version": 1, "reviews": {"o/r:bad": {
+            "state": "cleared", "verdict_at_review": "malicious",
+            "reviewer": "a", "note": "n"}}},
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        for i, doc in enumerate(bad_docs):
+            p = Path(td) / f"r{i}.json"
+            p.write_text(json.dumps(doc))
+            try:
+                load_reviews(p)
+            except ValueError:
+                continue
+            raise AssertionError(f"bad review doc {i} accepted")
+    assert load_reviews("/nonexistent/reviews.json") == {}
+
+
+def test_review_scaffold_preserves_reviews_lists_unreviewed():
+    from skillcensus.review import scaffold_reviews
+    existing = {"o/r:bad": {"state": "confirmed",
+                            "verdict_at_review": "malicious",
+                            "reviewer": "a", "note": "n",
+                            "disclosure": "pending"}}
+    doc = scaffold_reviews(_review_dataset(), "data/x.json", existing)
+    assert doc["reviews"] == existing
+    assert doc["unreviewed"] == ["o/r:iffy"]

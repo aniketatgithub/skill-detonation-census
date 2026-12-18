@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.9.0 - 2026-12-17
+- False-positive review queue (issue #3): every risky or malicious
+  verdict now carries a review state in a versioned review file
+  (`confirmed` / `false_positive` / `inconclusive`, reviewer, date,
+  note, disclosure state; format documented in
+  `src/skillcensus/review.py`). `skillcensus review <dataset>
+  --reviews <file>` lists unreviewed verdicts with their evidence,
+  malicious first, and exits 2 while any malicious verdict is
+  unreviewed or stale (reviewed against a verdict the dataset no
+  longer shows, so a rescan voids the earlier human call);
+  `--strict` extends the gate to risky, `--init` scaffolds the
+  review file preserving existing reviews, and the loader rejects
+  anonymous or note-free reviews. Orphan reviews (skill absent or
+  clean in the dataset) are reported, not silently kept. New
+  datasets flag `needs_manual_review` for risky verdicts too, not
+  only malicious. Seeded `data/reviews-pilot-hardened.json` with
+  the two v0.7.0 manual reviews (known-malicious corpus entry
+  confirmed, examples/ fixture false positive): naming gate
+  passes on the hardened pilot, 72 risky verdicts remain queued.
+  39/39 tests.
+
 ## 0.8.0 - 2026-12-17
 - Census-scale tail sampling for the Dec 31 gate (3,000 resolved
   publishable): a single code-search query caps at 1,000 results

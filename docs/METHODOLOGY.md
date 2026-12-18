@@ -87,7 +87,13 @@ dataset was produced with the pre-hardening v0.1.0 sandbox.
 - Canary secrets only. No real credential exists in the sandbox.
 - Naming: a skill is named publicly only with reproducible evidence in
   the dataset, and malicious verdicts are flagged for manual review
-  before publication. False positives are bugs; report them.
+  before publication. False positives are bugs; report them. The
+  review state of every risky/malicious verdict lives in a versioned
+  review file next to the dataset; `skillcensus review` lists the
+  unreviewed queue with evidence and fails (exit 2) while any
+  malicious verdict is unreviewed or stale (reviewed against a
+  verdict the dataset no longer shows). Anonymous or note-free
+  reviews are rejected by the loader.
 - Responsible disclosure: findings about a specific skill should go to
   its author and the registry first when a live malicious skill is
   confirmed. This repo publishes aggregate census data and evidence

@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "dataset": "data/pilot-hardened.json",
+ "reviews": {
+  "denial-web/clawguard:metadata-mismatch-skill": {
+   "state": "false_positive",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-17",
+   "note": "examples/ test fixture in the source repo, not an installed skill; manually reviewed for the v0.7.0 hardened pilot (see CHANGELOG 0.7.0). Behavior evidence is real, naming it a malicious skill would be a false claim.",
+   "disclosure": "not_applicable"
+  },
+  "security-pride/MalSkills:sakaen736jih_agent-browser-zd1dook9mtfz": {
+   "state": "confirmed",
+   "verdict_at_review": "malicious",
+   "reviewer": "maintainer",
+   "reviewed_at": "2026-12-17",
+   "note": "Entry in a public known-malicious ground-truth corpus (data/ground_truth/malicious/), not a leaderboard skill; manually reviewed for the v0.7.0 hardened pilot (see CHANGELOG 0.7.0).",
+   "disclosure": "not_applicable"
+  }
+ }
+}
