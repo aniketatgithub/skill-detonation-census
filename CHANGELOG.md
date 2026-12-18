@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.1 - 2026-12-17
+- First hardened pilot (run 50221543425) failed the Dec 24 gate
+  honestly: sampled 177, resolved 73. Two bugs, both fixed.
+  (1) `git ls-tree -rl` in a `--filter=blob:none` clone lazy-fetches
+  every blob to fill the size column; large repos timed out at 60s
+  per skill and the tree was re-listed for every skill in the repo.
+  Now sizeless `ls-tree -r`, cached per repo (failures included),
+  with per-file size checked via `cat-file -s` before reading.
+  Measured: microsoft/azure-skills tree 2,836 entries in 1.3s
+  (was 60s timeout), repeat listing instant from cache.
+  (2) The tail code-search stratum silently returned zero entries,
+  producing leaderboard-only data that looked complete. Code search
+  now retries with stderr diagnostics, `pilot` aborts before
+  detonating if a requested stratum returns zero, and the dataset
+  records `sampled_by_source`. 29/29 tests.
+
 ## 0.6.0 - 2026-12-17
 - Disposable-host pilot route (Dec 24 gate): `.github/workflows/pilot.yml`
   runs census-scale detonation on a disposable GitHub-hosted runner

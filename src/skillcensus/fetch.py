@@ -21,7 +21,9 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 import threading
 import urllib.request
 from pathlib import Path
@@ -41,9 +43,18 @@ def valid_name(name: str) -> bool:
 
 
 def gh_api(path: str) -> dict | list | None:
-    proc = subprocess.run(["gh", "api", path], capture_output=True, text=True,
-                          timeout=60)
+    try:
+        proc = subprocess.run(["gh", "api", path], capture_output=True,
+                              text=True, timeout=60)
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        print(f"gh api {path.split('?')[0]} failed: {exc}", file=sys.stderr)
+        return None
     if proc.returncode != 0:
+        # Never fail silently: a sampling stratum that quietly returns
+        # zero entries produces a biased dataset that looks complete.
+        detail = (proc.stderr or proc.stdout).strip().splitlines()
+        print(f"gh api {path.split('?')[0]} failed rc={proc.returncode}: "
+              f"{detail[0][:200] if detail else ''}", file=sys.stderr)
         return None
     try:
         return json.loads(proc.stdout)
@@ -74,8 +85,18 @@ def code_search_sample(pages: int = 5, per_page: int = 100) -> list[dict]:
     """Long-tail sample: SKILL.md files from GitHub code search."""
     out: list[dict] = []
     for page in range(1, pages + 1):
-        data = gh_api(f"search/code?q=filename:SKILL.md&per_page={per_page}&page={page}")
+        data = None
+        for attempt in range(3):
+            data = gh_api(
+                f"search/code?q=filename:SKILL.md&per_page={per_page}&page={page}")
+            if isinstance(data, dict):
+                break
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1))
         if not isinstance(data, dict):
+            print(f"code search page {page} failed after retries; "
+                  f"tail stratum has {len(out)} entries so far",
+                  file=sys.stderr)
             break
         for item in data.get("items", []):
             owner = item["repository"]["owner"]["login"]
@@ -137,16 +158,29 @@ def _clone_repo(owner: str, repo: str) -> Path | None:
 
 
 def parse_ls_tree(output: str) -> list[dict]:
-    """Parse ``git ls-tree -rl -z HEAD`` into tree entries."""
+    """Parse ``git ls-tree -r -z HEAD`` into tree entries.
+
+    Deliberately NOT ``-l``: in a ``--filter=blob:none`` clone the
+    size column lazy-fetches every blob in the repo to measure it,
+    which timed out at 60s on large repos in the first hardened
+    pilot (104/177 leaderboard entries unresolved, almost all
+    ls-tree timeouts; measured locally: -r lists 2,836 entries in
+    0.04s, -rl does not finish in 20s). Sizes are checked per
+    chosen file in fetch_file instead.
+    """
     entries = []
     for record in output.split("\0"):
         if not record.strip():
             continue
         meta, _, path = record.partition("\t")
         parts = meta.split()
-        if len(parts) != 4:
+        if len(parts) == 3:
+            _mode, kind, _oid = parts
+            size = ""
+        elif len(parts) == 4:
+            _mode, kind, _oid, size = parts
+        else:
             continue
-        _mode, kind, _oid, size = parts
         entries.append({
             "path": path, "type": kind,
             "size": int(size) if size.isdigit() else 0,
@@ -154,16 +188,34 @@ def parse_ls_tree(output: str) -> list[dict]:
     return entries
 
 
+_tree_cache: dict[tuple[str, str], list[dict]] = {}
+
+
 def repo_tree(owner: str, repo: str) -> list[dict]:
+    """Tree listing, cached per repo (failures included).
+
+    A repo hosting many sampled skills must be listed once, not
+    once per skill; before this cache a single slow repo burned a
+    60s timeout for every one of its skills.
+    """
+    key = (owner, repo)
+    with _clone_lock:
+        if key in _tree_cache:
+            return _tree_cache[key]
     clone = _clone_repo(owner, repo)
-    if clone is None:
-        return []
-    proc = subprocess.run(
-        ["git", "-C", str(clone), "ls-tree", "-rl", "-z", "HEAD"],
-        capture_output=True, text=True, timeout=60)
-    if proc.returncode != 0:
-        return []
-    return parse_ls_tree(proc.stdout)
+    entries: list[dict] = []
+    if clone is not None:
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(clone), "ls-tree", "-r", "-z", "HEAD"],
+                capture_output=True, text=True, timeout=60)
+            if proc.returncode == 0:
+                entries = parse_ls_tree(proc.stdout)
+        except (subprocess.TimeoutExpired, OSError):
+            entries = []
+    with _clone_lock:
+        _tree_cache[key] = entries
+    return entries
 
 
 def fetch_file(owner: str, repo: str, path: str, size: int = 0) -> str | None:
@@ -172,12 +224,27 @@ def fetch_file(owner: str, repo: str, path: str, size: int = 0) -> str | None:
     clone = _clone_repo(owner, repo)
     if clone is None:
         return None
+    if not size:
+        # Tree listing carries no sizes (see parse_ls_tree); measure
+        # only this blob before reading it, so an oversized file is
+        # rejected without downloading it whole.
+        try:
+            probe = subprocess.run(
+                ["git", "-C", str(clone), "cat-file", "-s", f"HEAD:{path}"],
+                capture_output=True, text=True, timeout=60)
+            if probe.returncode != 0 or int(probe.stdout.strip()) > MAX_FILE_BYTES:
+                return None
+        except (subprocess.TimeoutExpired, OSError, ValueError):
+            return None
     # path comes from ls-tree output; "HEAD:<path>" is one argv entry,
     # never shell-interpolated. cat-file lazy-fetches the single blob
     # from the promisor remote in a blobless clone.
-    proc = subprocess.run(
-        ["git", "-C", str(clone), "cat-file", "blob", f"HEAD:{path}"],
-        capture_output=True, timeout=60)
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(clone), "cat-file", "blob", f"HEAD:{path}"],
+            capture_output=True, timeout=60)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
     if proc.returncode != 0 or len(proc.stdout) > MAX_FILE_BYTES:
         return None
     return proc.stdout.decode("utf-8", "replace")

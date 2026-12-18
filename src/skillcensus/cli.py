@@ -95,9 +95,20 @@ def cmd_pilot(args: argparse.Namespace) -> int:
               "unprivileged user (see .github/workflows/pilot.yml), or "
               "set SKILLCENSUS_ALLOW_ROOT=1 if this host is disposable")
         return 2
-    entries = skills_sh_leaderboard(args.leaderboard)
-    if args.tail_pages:
-        entries += code_search_sample(args.tail_pages)
+    leaderboard = skills_sh_leaderboard(args.leaderboard)
+    tail = code_search_sample(args.tail_pages) if args.tail_pages else []
+    # A stratum that silently returns zero entries produces a
+    # biased dataset that looks complete (first hardened pilot:
+    # tail search failed, leaderboard-only data, 73 resolved).
+    # Fail before detonating anything instead.
+    if args.leaderboard and not leaderboard:
+        print("leaderboard stratum returned 0 entries; aborting pilot")
+        return 2
+    if args.tail_pages and not tail:
+        print("tail stratum returned 0 entries; aborting pilot "
+              "(check code-search auth/rate limit in stderr above)")
+        return 2
+    entries = leaderboard + tail
     # dedupe by owner/repo/skill
     seen, unique = set(), []
     for e in entries:
@@ -122,7 +133,12 @@ def cmd_pilot(args: argparse.Namespace) -> int:
                 print(f"[{i}/{len(unique)}] {r['owner']}/{r['repo']}:{r['skill']} "
                       f"-> {r['verdict']} ({len(r['findings'])} findings, "
                       f"{len(r['script_paths'])} scripts)", flush=True)
-    out = {"sampled": len(unique), "resolved": len(results),
+    by_source: dict[str, int] = {}
+    for e in unique:
+        by_source[e.get("source", "unknown")] = \
+            by_source.get(e.get("source", "unknown"), 0) + 1
+    out = {"sampled": len(unique), "sampled_by_source": by_source,
+           "resolved": len(results),
            "unresolved": unresolved, "results": results}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=1))

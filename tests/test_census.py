@@ -292,6 +292,12 @@ def test_parse_ls_tree():
     entries = parse_ls_tree(out)
     assert entries[0] == {"path": "skills/demo/SKILL.md",
                           "type": "blob", "size": 42}
+    # Sizeless form (what repo_tree actually requests; -l would
+    # lazy-fetch every blob in a blobless clone).
+    sizeless = parse_ls_tree(
+        "100644 blob abc123\tskills/demo/SKILL.md\0")
+    assert sizeless == [{"path": "skills/demo/SKILL.md",
+                         "type": "blob", "size": 0}]
     assert entries[1]["size"] == 100
     assert entries[2]["type"] == "tree" and entries[2]["size"] == 0
 
@@ -331,3 +337,25 @@ def test_resolve_skill_via_local_clone():
     assert resolved["script_paths"] == ["skills/demo/run.py"]
     assert "Summarize" in resolved["skill_md"]
     assert resolved["scripts"]["skills/demo/run.py"] == "print('hi')\n"
+
+
+def test_code_search_retries_then_succeeds(monkeypatch=None):
+    from skillcensus import fetch
+    calls = {"n": 0}
+    real_gh, real_sleep = fetch.gh_api, fetch.time.sleep
+
+    def flaky(path):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return None
+        return {"items": [{"repository": {"owner": {"login": "o"},
+                                          "name": "r"},
+                           "path": "skills/demo/SKILL.md"}]}
+
+    fetch.gh_api, fetch.time.sleep = flaky, lambda *_: None
+    try:
+        out = fetch.code_search_sample(pages=1)
+    finally:
+        fetch.gh_api, fetch.time.sleep = real_gh, real_sleep
+    assert calls["n"] == 3
+    assert out[0]["owner"] == "o" and out[0]["skill"] == "demo"
