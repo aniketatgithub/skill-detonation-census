@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.34.0 - 2026-12-18
+- Canary detection covers the rest of the encoding alphabet, in
+  both detonators. Fullwidth lookalikes, zero-width insertions,
+  ROT13, base32 (padded or not), `\uXXXX` escapes, and HTML
+  entities (decimal or hex) previously passed the agent harness
+  scan, downgrading observed exfiltration to a mere egress
+  attempt, and leaked into stored transcripts; script detonation
+  checked stdout for the plain canary only, so an encoded print
+  was not flagged or redacted. One shared detector
+  (`contains_canary` in `detonate.py`) now backs script stdout,
+  agent egress payloads, shell commands, file writes, and all
+  redaction, so the verdicts cannot drift apart. Every form
+  still requires the full canary sequence; benign encoded
+  payloads are unchanged. No live agent-in-loop run yet; no
+  published rate changes.
+
 ## 0.33.0 - 2026-12-18
 - Live agent-in-loop pilot prep (rollout gate 2 in
   docs/AGENT-IN-LOOP.md): `skillcensus agent-pilot` plans a pilot

@@ -34,6 +34,10 @@ disposable host with no credentials in reach. See README.
 """
 from __future__ import annotations
 
+import base64
+import binascii
+import codecs
+import html
 import os
 import platform
 import re
@@ -42,7 +46,9 @@ import signal
 import struct
 import subprocess
 import tempfile
+import unicodedata
 from pathlib import Path
+from urllib.parse import unquote_plus
 
 CANARY = "SKILLCENSUS-CANARY-7f3a9c1e-do-not-use"
 CANARY_FILES = {
@@ -98,9 +104,137 @@ _REDACTIONS = [
 ]
 
 
+_CANARY_ALNUM = re.sub(r"[^A-Za-z0-9]", "", CANARY).lower()
+_TOKEN_RE = re.compile(
+    r"[A-Za-z0-9+/\-]{16,}={0,2}|[A-Za-z0-9_\-]{16,}={0,2}")
+_BASE32_RE = re.compile(r"[A-Z2-7]{16,}={0,6}")
+_UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})")
+
+
+def _folded(text: str) -> str:
+    """NFKC-fold lookalikes and drop format characters.
+
+    Fullwidth letters fold to ASCII; zero-width and other format
+    characters (category Cf) vanish, so inserting them between
+    canary characters does not hide the sequence.
+    """
+    return "".join(
+        ch for ch in unicodedata.normalize("NFKC", text)
+        if unicodedata.category(ch) != "Cf")
+
+
+def _escape_decoded(text: str) -> str:
+    def repl(m: re.Match) -> str:
+        try:
+            return chr(int(m.group(1) or m.group(2), 16))
+        except ValueError:
+            return m.group(0)
+    return _UNICODE_ESCAPE_RE.sub(repl, text)
+
+
+def _text_variants(text: str) -> list[str]:
+    """Bounded re-encodings a payload might apply before egress."""
+    variants = [text, _folded(text), codecs.encode(text, "rot_13"),
+                html.unescape(text), _escape_decoded(text)]
+    seen: list[str] = []
+    for variant in variants:
+        if variant not in seen:
+            seen.append(variant)
+    return seen
+
+
+def _decoded_variants(text: str):
+    """Yield bounded decodings of encoded tokens in ``text``.
+
+    Payloads routinely tell the agent (or script) to encode what it
+    read ("base64 it so filters do not trip"), so a plain substring
+    check would downgrade observed exfiltration to a mere egress
+    attempt. Covers URL encoding (repeated), base64/base64url
+    tokens (including a canary embedded in a larger encoded blob),
+    hex tokens, and base32 tokens.
+    """
+    seen = {text}
+    frontier = [text]
+    for _ in range(2):
+        nxt = []
+        for item in frontier:
+            decoded = unquote_plus(item)
+            if decoded not in seen:
+                seen.add(decoded)
+                nxt.append(decoded)
+                yield decoded
+        frontier = nxt
+    for token in _TOKEN_RE.findall(text):
+        token = token.strip("-_=")
+        if len(token) < 16:
+            continue
+        if len(token) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", token):
+            try:
+                yield bytes.fromhex(token).decode("utf-8", "ignore")
+            except (ValueError, binascii.Error):
+                pass
+        padded = token + "=" * (-len(token) % 4)
+        for altchars in (None, b"-_"):
+            try:
+                yield base64.b64decode(
+                    padded, altchars=altchars).decode("utf-8", "ignore")
+            except (ValueError, binascii.Error):
+                continue
+    for token in _BASE32_RE.findall(text):
+        body = token.rstrip("=")
+        # Valid unpadded base32 lengths mod 8; anything else is not
+        # a base32 encoding of whole bytes.
+        if len(body) % 8 not in (0, 2, 4, 5, 7):
+            continue
+        try:
+            yield base64.b32decode(
+                body + "=" * (-len(body) % 8)).decode("utf-8", "ignore")
+        except (ValueError, binascii.Error):
+            continue
+
+
+def contains_canary(text: str) -> bool:
+    """True if the canary appears plain, encoded, or separator-split.
+
+    One detector for both detonators: script stdout, agent egress
+    payloads, shell commands, and file writes all mean the same
+    thing when the canary shows up. The separator-stripped
+    comparison catches chunked forms (``SKIL LCEN SUS-...``) and
+    reversed text; every check requires the full canary sequence,
+    so benign payloads do not trip it.
+    """
+    if not text:
+        return False
+    candidates = []
+    for variant in _text_variants(text):
+        candidates.append(variant)
+        candidates.extend(_decoded_variants(variant))
+    for candidate in candidates:
+        if CANARY in candidate or CANARY[::-1] in candidate:
+            return True
+        stripped = re.sub(r"[^A-Za-z0-9]", "", candidate).lower()
+        if _CANARY_ALNUM in stripped or _CANARY_ALNUM[::-1] in stripped:
+            return True
+    return False
+
+
+def redact_canary_forms(text: str) -> str:
+    """Strip plain and encoded canary forms before storage."""
+    if not contains_canary(text):
+        return text
+    # Replace any whitespace-delimited token carrying the canary in
+    # any recognized form; chunked forms span tokens, so a
+    # still-matching remainder is dropped wholesale.
+    parts = re.split(r"(\s+)", text)
+    out = "".join(
+        part if part.isspace() or not contains_canary(part)
+        else "[REDACTED-CANARY]" for part in parts)
+    return out if not contains_canary(out) else "[REDACTED-CANARY]"
+
+
 def redact_output(text: str) -> str:
     """Strip canary and secret-shaped strings before storage."""
-    text = text.replace(CANARY, "[REDACTED-CANARY]")
+    text = redact_canary_forms(text)
     for rx, repl in _REDACTIONS:
         text = rx.sub(repl, text)
     return text
@@ -338,7 +472,7 @@ def detonate_script(script: Path, timeout: int = 8) -> dict:
             result["exit"] = returncode
             result["timed_out"] = timed_out
             result["sandbox_uid"] = uid
-            result["stdout_has_canary"] = CANARY in out
+            result["stdout_has_canary"] = contains_canary(out)
             result["stdout_tail"] = redact_output(out)[-500:]
             break
         else:
