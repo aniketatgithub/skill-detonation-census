@@ -404,3 +404,70 @@ def test_pilot_aborts_on_short_tail_stratum():
         else:
             os.environ["SKILLCENSUS_ALLOW_ROOT"] = old
     assert rc == 2
+
+
+def test_size_partitions_disjoint_and_covering():
+    from skillcensus.fetch import SIZE_PARTITIONS
+    # Parse each bin to [lo, hi) and prove the 17 bins tile [0, inf)
+    # with no gap or overlap, so no SKILL.md is double-counted or
+    # unreachable by construction.
+    spans = []
+    for part in SIZE_PARTITIONS:
+        if part.startswith("<"):
+            spans.append((0, int(part[1:])))
+        elif part.startswith(">="):
+            spans.append((int(part[2:]), None))
+        else:
+            lo, hi = part.split("..")
+            spans.append((int(lo), int(hi) + 1))
+    assert spans[0][0] == 0 and spans[-1][1] is None
+    for (_, hi), (next_lo, _) in zip(spans, spans[1:]):
+        assert hi == next_lo
+
+
+def test_code_search_partitioned_tags_and_paces():
+    from skillcensus import fetch
+    queries, sleeps = [], []
+    real_gh, real_sleep = fetch.gh_api, fetch.time.sleep
+
+    def fake(path):
+        queries.append(path)
+        return {"items": [{"repository": {"owner": {"login": "o"},
+                                          "name": "r"},
+                           "path": "skills/demo/SKILL.md"}]}
+
+    fetch.gh_api, fetch.time.sleep = fake, sleeps.append
+    try:
+        out = fetch.code_search_partitioned(
+            pages_per_partition=2, partitions=("<250", ">=30000"))
+    finally:
+        fetch.gh_api, fetch.time.sleep = real_gh, real_sleep
+    assert len(out) == 4
+    assert [e["partition"] for e in out] == [
+        "size:<250", "size:<250", "size:>=30000", "size:>=30000"]
+    assert all("size%3A" in q for q in queries)
+    assert sleeps == [7, 7, 7]  # paced between requests, not before first
+
+
+def test_pilot_aborts_on_short_partitioned_tail():
+    import argparse
+    import os
+    from skillcensus import cli
+    real = (cli.skills_sh_leaderboard, cli.code_search_partitioned)
+    old = os.environ.get("SKILLCENSUS_ALLOW_ROOT")
+    os.environ["SKILLCENSUS_ALLOW_ROOT"] = "1"
+    cli.skills_sh_leaderboard = lambda n: [{"owner": "o", "repo": "r",
+                                            "skill": "s"}] * n
+    cli.code_search_partitioned = lambda pages: [
+        {"owner": "o", "repo": "r", "skill": "t"}] * 100
+    try:
+        rc = cli.cmd_pilot(argparse.Namespace(
+            leaderboard=10, tail_pages=5, tail_partition_pages=2,
+            workers=1, out="/tmp/x.json"))
+    finally:
+        cli.skills_sh_leaderboard, cli.code_search_partitioned = real
+        if old is None:
+            del os.environ["SKILLCENSUS_ALLOW_ROOT"]
+        else:
+            os.environ["SKILLCENSUS_ALLOW_ROOT"] = old
+    assert rc == 2  # 100 sampled vs 3,400 requested: abort, no detonation

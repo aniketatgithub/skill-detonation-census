@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skill-detonation-census"
-version = "0.7.0"
+version = "0.8.0"
 description = "Detonate public agent skills in a sandbox and publish what they actually do"
 requires-python = ">=3.10"
 license = { text = "MIT" }

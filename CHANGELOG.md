@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0 - 2026-12-17
+- Census-scale tail sampling for the Dec 31 gate (3,000 resolved
+  publishable): a single code-search query caps at 1,000 results
+  out of 8,912,896 indexed SKILL.md files (measured live), so
+  `pilot --tail-partition-pages 2` samples 17 disjoint SKILL.md
+  size bins (`size:<250` .. `size:>=30000`, tiling all sizes;
+  smallest bins measured at 83,968 and 169,728 files) x 2 pages x
+  100 = 3,400 tail entries before dedupe. Entries carry their
+  partition into the dataset and summary (`by_partition`);
+  relevance-ranking bias within bins is disclosed in
+  docs/METHODOLOGY.md. The under-90% abort now covers the
+  partitioned request too. Pilot workflow gains a
+  `tail_partition_pages` dispatch input. No census run yet: the
+  3,000 run itself is the next step, not claimed here. Live smoke:
+  one `size:<250` page returned 100 tagged entries. 34/34 tests.
+
 ## 0.7.0 - 2026-12-17
 - Dec 24 gate pilot PASSED under the hardened sandbox on a
   disposable runner (run 50226198580): sampled 628 (177 leaderboard

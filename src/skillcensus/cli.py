@@ -17,7 +17,9 @@ from pathlib import Path
 from .detonate import detonate_script
 from .disagreement import disagreement_file
 from .evaluate import evaluate_file
-from .fetch import code_search_sample, resolve_skill, skills_sh_leaderboard
+from .fetch import (SIZE_PARTITIONS, code_search_partitioned,
+                    code_search_sample, resolve_skill,
+                    skills_sh_leaderboard)
 from .patterns import analyze_text, classify
 
 
@@ -43,6 +45,8 @@ def census_one(entry: dict) -> dict | None:
         "owner": resolved["owner"], "repo": resolved["repo"],
         "skill": resolved["skill"], "source": resolved["source"],
         "skill_md_path": resolved["skill_md_path"],
+        **({"partition": resolved["partition"]}
+           if resolved.get("partition") else {}),
         "script_paths": resolved["script_paths"],
         "verdict": verdict,
         "findings": [asdict(f) for f in findings],
@@ -96,7 +100,15 @@ def cmd_pilot(args: argparse.Namespace) -> int:
               "set SKILLCENSUS_ALLOW_ROOT=1 if this host is disposable")
         return 2
     leaderboard = skills_sh_leaderboard(args.leaderboard)
-    tail = code_search_sample(args.tail_pages) if args.tail_pages else []
+    partition_pages = getattr(args, "tail_partition_pages", 0)
+    if partition_pages:
+        tail = code_search_partitioned(partition_pages)
+        tail_expected = len(SIZE_PARTITIONS) * partition_pages * 100
+    elif args.tail_pages:
+        tail = code_search_sample(args.tail_pages)
+        tail_expected = args.tail_pages * 100
+    else:
+        tail, tail_expected = [], 0
     # A stratum that silently returns zero entries produces a
     # biased dataset that looks complete (first hardened pilot:
     # tail search failed, leaderboard-only data, 73 resolved).
@@ -104,7 +116,7 @@ def cmd_pilot(args: argparse.Namespace) -> int:
     if args.leaderboard and not leaderboard:
         print("leaderboard stratum returned 0 entries; aborting pilot")
         return 2
-    if args.tail_pages and not tail:
+    if tail_expected and not tail:
         print("tail stratum returned 0 entries; aborting pilot "
               "(check code-search auth/rate limit in stderr above)")
         return 2
@@ -117,9 +129,9 @@ def cmd_pilot(args: argparse.Namespace) -> int:
         print(f"leaderboard stratum short: {len(leaderboard)}/"
               f"{args.leaderboard} entries; aborting pilot")
         return 2
-    if args.tail_pages and len(tail) < 0.9 * args.tail_pages * 100:
+    if tail_expected and len(tail) < 0.9 * tail_expected:
         print(f"tail stratum short: {len(tail)}/"
-              f"{args.tail_pages * 100} entries; aborting pilot "
+              f"{tail_expected} entries; aborting pilot "
               "(check code-search rate limit in stderr above)")
         return 2
     entries = leaderboard + tail
@@ -166,6 +178,10 @@ def summarize(data: dict) -> dict:
     by_source: dict[str, Counter] = {}
     for r in results:
         by_source.setdefault(r["source"], Counter())[r["verdict"]] += 1
+    by_partition: dict[str, Counter] = {}
+    for r in results:
+        if r.get("partition"):
+            by_partition.setdefault(r["partition"], Counter())[r["verdict"]] += 1
     rules = Counter(f["rule"] for r in results for f in r["findings"])
     n = len(results) or 1
     return {
@@ -174,6 +190,9 @@ def summarize(data: dict) -> dict:
         "malicious_rate": round(verdicts.get("malicious", 0) / n, 4),
         "risky_rate": round(verdicts.get("risky", 0) / n, 4),
         "by_source": {k: dict(v) for k, v in by_source.items()},
+        **({"by_partition": {k: dict(v) for k, v in
+                             sorted(by_partition.items())}}
+           if by_partition else {}),
         "top_rules": rules.most_common(15),
         "with_scripts": sum(1 for r in results if r["script_paths"]),
         "scripts_detonated": sum(len(r["dynamic"]) for r in results),
@@ -214,6 +233,11 @@ def main() -> int:
     p = sub.add_parser("pilot")
     p.add_argument("--leaderboard", type=int, default=100)
     p.add_argument("--tail-pages", type=int, default=5)
+    p.add_argument("--tail-partition-pages", type=int, default=0,
+                   help="pages per size partition (17 partitions x "
+                        "100/page); overrides --tail-pages, for "
+                        "census-scale runs past the 1,000-result "
+                        "single-query cap")
     p.add_argument("--out", default="data/pilot.json")
     p.add_argument("--workers", type=int, default=8)
     p.set_defaults(fn=cmd_pilot)

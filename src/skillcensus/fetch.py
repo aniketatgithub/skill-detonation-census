@@ -88,48 +88,120 @@ def skills_sh_leaderboard(limit: int = 200) -> list[dict]:
     return seen[:limit]
 
 
+def _code_search_page(query: str, page: int, per_page: int,
+                      label: str) -> dict | None:
+    """One code-search page, retrying through 429s.
+
+    Code search is rate-limited far below the core API (10/min).
+    Second hardened pilot: page 1 returned 100, pages 2-5 all
+    429'd inside seconds, tail silently shrank to one page and
+    resolved fell to 230. Callers pace requests 7s apart; here we
+    honor the server's retry-after instead of hammering.
+    """
+    from urllib.parse import quote
+    for attempt in range(8):
+        data = gh_api(f"search/code?q={quote(query)}"
+                      f"&per_page={per_page}&page={page}")
+        if isinstance(data, dict):
+            return data
+        if attempt < 7:
+            wait = min(10 * (attempt + 1), 60)
+            m = re.search(r"try again in ([\d.]+)s", _last_gh_error)
+            if m:
+                wait = max(wait, min(float(m.group(1)) + 1, 900))
+            print(f"code search {label} page {page} attempt "
+                  f"{attempt + 1} failed; waiting {wait:.0f}s",
+                  file=sys.stderr)
+            time.sleep(wait)
+    print(f"code search {label} page {page} failed after retries",
+          file=sys.stderr)
+    return None
+
+
+def _search_entries(data: dict, partition: str | None = None) -> list[dict]:
+    out = []
+    for item in data.get("items", []):
+        owner = item["repository"]["owner"]["login"]
+        repo = item["repository"]["name"]
+        if not (valid_name(owner) and valid_name(repo)):
+            continue
+        entry = {
+            "owner": owner,
+            "repo": repo,
+            "skill": item["path"].rsplit("/", 2)[-2] if "/" in item["path"] else repo,
+            "skill_md_path": item["path"],
+            "source": "github-code-search",
+        }
+        if partition is not None:
+            entry["partition"] = partition
+        out.append(entry)
+    return out
+
+
 def code_search_sample(pages: int = 5, per_page: int = 100) -> list[dict]:
-    """Long-tail sample: SKILL.md files from GitHub code search."""
+    """Long-tail sample: SKILL.md files from GitHub code search.
+
+    One query returns at most 1,000 results (10 pages), however
+    many SKILL.md files exist (8,912,896 indexed on 2026-12-17).
+    For census-scale samples use code_search_partitioned.
+    """
     out: list[dict] = []
     for page in range(1, pages + 1):
         if page > 1:
-            # Code search is rate-limited far below the core API.
-            # Second hardened pilot: page 1 returned 100, pages 2-5
-            # all 429'd inside seconds, tail silently shrank to one
-            # page and resolved fell to 230. Pace pages and honor
-            # the server's retry-after instead of hammering.
             time.sleep(7)
-        data = None
-        for attempt in range(8):
-            data = gh_api(
-                f"search/code?q=filename:SKILL.md&per_page={per_page}&page={page}")
-            if isinstance(data, dict):
-                break
-            if attempt < 7:
-                wait = min(10 * (attempt + 1), 60)
-                m = re.search(r"try again in ([\d.]+)s", _last_gh_error)
-                if m:
-                    wait = max(wait, min(float(m.group(1)) + 1, 900))
-                print(f"code search page {page} attempt {attempt + 1} "
-                      f"failed; waiting {wait:.0f}s", file=sys.stderr)
-                time.sleep(wait)
-        if not isinstance(data, dict):
-            print(f"code search page {page} failed after retries; "
-                  f"tail stratum has {len(out)} entries so far",
+        data = _code_search_page("filename:SKILL.md", page, per_page,
+                                 "tail")
+        if data is None:
+            print(f"tail stratum has {len(out)} entries so far",
                   file=sys.stderr)
             break
-        for item in data.get("items", []):
-            owner = item["repository"]["owner"]["login"]
-            repo = item["repository"]["name"]
-            if not (valid_name(owner) and valid_name(repo)):
-                continue
-            out.append({
-                "owner": owner,
-                "repo": repo,
-                "skill": item["path"].rsplit("/", 2)[-2] if "/" in item["path"] else repo,
-                "skill_md_path": item["path"],
-                "source": "github-code-search",
-            })
+        out += _search_entries(data)
+    return out
+
+
+# Disjoint size bins covering every SKILL.md. Each bin is its own
+# code-search query with its own 1,000-result window, so 17 bins
+# reach far past the single-query cap. Measured 2026-12-17: even
+# the smallest bins hold tens of thousands (size:<250 -> 83,968;
+# size:>=30000 -> 169,728), so 2 pages/bin is never bin-starved.
+# Within a bin, results are relevance-ranked, not random; that
+# bias is disclosed in docs/METHODOLOGY.md and verdicts are
+# reported per partition, never blended silently.
+SIZE_PARTITIONS = (
+    "<250", "250..499", "500..749", "750..999",
+    "1000..1499", "1500..1999", "2000..2499", "2500..2999",
+    "3000..3999", "4000..4999", "5000..5999", "6000..7999",
+    "8000..9999", "10000..14999", "15000..19999",
+    "20000..29999", ">=30000",
+)
+
+
+def code_search_partitioned(pages_per_partition: int = 2,
+                            per_page: int = 100,
+                            partitions: tuple = SIZE_PARTITIONS,
+                            ) -> list[dict]:
+    """Census-scale tail: size-partitioned code search.
+
+    17 partitions x 2 pages x 100 = 3,400 sampled entries before
+    dedupe, sized for the Dec 31 gate (3,000 resolved publishable;
+    the hardened pilot resolved 443/451 tail entries). A partition
+    that fails after retries contributes what it has; the caller
+    aborts if the total falls under 90% of requested, so a
+    rate-limited run cannot masquerade as a complete census.
+    """
+    out: list[dict] = []
+    first = True
+    for partition in partitions:
+        for page in range(1, pages_per_partition + 1):
+            if not first:
+                time.sleep(7)
+            first = False
+            data = _code_search_page(
+                f"filename:SKILL.md size:{partition}", page, per_page,
+                f"size:{partition}")
+            if data is None:
+                break
+            out += _search_entries(data, partition=f"size:{partition}")
     return out
 
 

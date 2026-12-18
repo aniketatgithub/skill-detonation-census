@@ -33,6 +33,19 @@ Two strata, reported separately, never blended into one rate:
 1. **Leaderboard stratum**: skills linked from the skills.sh homepage
    (the installed head of the distribution). Resolved to source repos.
 2. **Long-tail stratum**: SKILL.md files from GitHub code search.
+   A single code-search query returns at most 1,000 results, out of
+   8,912,896 SKILL.md files indexed on 2026-12-17, so census-scale
+   runs partition the tail into 17 disjoint SKILL.md size bins
+   (`size:<250` through `size:>=30000`, tiling all sizes with no
+   gap or overlap), each with its own result window: 17 bins x 2
+   pages x 100 = 3,400 sampled before dedupe. Every bin held far
+   more than 200 files when measured (smallest checked:
+   `size:<250` at 83,968). Within a bin, code search returns
+   relevance-ranked results, not a random draw; that bias is real
+   and is why verdicts are reported per partition and per stratum,
+   never as one blended rate. A run whose tail falls under 90% of
+   requested aborts before detonating, so rate limiting cannot
+   silently shrink the frame.
 
 Known biases: leaderboard skills are popular and more likely reviewed, so
 the malicious rate there should be lower than the tail. Code search

@@ -13,6 +13,9 @@ on:
       tail_pages:
         description: GitHub code-search pages (100/page) for the tail
         default: "5"
+      tail_partition_pages:
+        description: pages per size partition (17x100/page, census scale; overrides tail_pages)
+        default: "0"
       workers:
         description: parallel census workers
         default: "8"
@@ -42,7 +45,7 @@ jobs:
         run: PYTHONPATH=src python3 -m skillcensus sandbox-check
       - name: Run pilot (resolve via blobless clones, detonate in sandbox)
         env:
-          # Only code-search sampling uses the API (5 calls); skill
+          # Only code-search sampling uses the API; skill
           # resolution is unauthenticated git clones. The token is
           # contents:read on this public repo and the sandbox clears
           # the environment before any untrusted script runs.
@@ -51,6 +54,7 @@ jobs:
           PYTHONPATH=src python3 -m skillcensus pilot \
             --leaderboard "${{ inputs.leaderboard }}" \
             --tail-pages "${{ inputs.tail_pages }}" \
+            --tail-partition-pages "${{ inputs.tail_partition_pages }}" \
             --workers "${{ inputs.workers }}" \
             --out "${{ inputs.out }}"
       - name: Summarize
