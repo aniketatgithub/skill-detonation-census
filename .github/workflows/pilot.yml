@@ -1,0 +1,67 @@
+name: pilot
+
+# Census-scale detonation runs here, on a disposable GitHub-hosted
+# runner as the unprivileged runner user, never on a machine holding
+# real credentials. Manual dispatch only; results land as a build
+# artifact for review before anything is committed or published.
+on:
+  workflow_dispatch:
+    inputs:
+      leaderboard:
+        description: skills.sh leaderboard entries to sample
+        default: "177"
+      tail_pages:
+        description: GitHub code-search pages (100/page) for the tail
+        default: "5"
+      workers:
+        description: parallel census workers
+        default: "8"
+      out:
+        description: dataset path inside the artifact
+        default: data/pilot-hardened.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pilot
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install sandbox tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap strace
+      - name: Prove the hardened sandbox runs on this host
+        run: PYTHONPATH=src python3 -m skillcensus sandbox-check
+      - name: Run pilot (resolve via blobless clones, detonate in sandbox)
+        env:
+          # Only code-search sampling uses the API (5 calls); skill
+          # resolution is unauthenticated git clones. The token is
+          # contents:read on this public repo and the sandbox clears
+          # the environment before any untrusted script runs.
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PYTHONPATH=src python3 -m skillcensus pilot \
+            --leaderboard "${{ inputs.leaderboard }}" \
+            --tail-pages "${{ inputs.tail_pages }}" \
+            --workers "${{ inputs.workers }}" \
+            --out "${{ inputs.out }}"
+      - name: Summarize
+        if: always()
+        run: |
+          PYTHONPATH=src python3 -m skillcensus report "${{ inputs.out }}" | head -40
+          PYTHONPATH=src python3 -m skillcensus disagreement "${{ inputs.out }}"
+      - name: Upload dataset artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-dataset
+          path: ${{ inputs.out }}
+          if-no-files-found: warn

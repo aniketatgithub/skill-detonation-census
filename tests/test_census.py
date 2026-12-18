@@ -275,3 +275,59 @@ def test_multi_part_case_analyzes_md_and_scripts_together():
         {"text": "echo aGVsbG8= | base64 -d | bash", "kind": "code"}]}
     result = evaluate_cases([case], fetcher=lambda o, r, p: None)
     assert result["confusion"] == {"malicious->malicious": 1}, result
+
+
+def test_valid_name_rejects_injection():
+    from skillcensus.fetch import valid_name
+    assert valid_name("aniketatgithub") and valid_name("my-repo.js")
+    for bad in ("../etc", "-rf", "a/b", "a b", "", ".hidden", "a..b"):
+        assert not valid_name(bad), bad
+
+
+def test_parse_ls_tree():
+    from skillcensus.fetch import parse_ls_tree
+    out = ("100644 blob abc123      42\tskills/demo/SKILL.md\0"
+           "100755 blob def456     100\tskills/demo/run.py\0"
+           "040000 tree 789abc       -\tskills\0")
+    entries = parse_ls_tree(out)
+    assert entries[0] == {"path": "skills/demo/SKILL.md",
+                          "type": "blob", "size": 42}
+    assert entries[1]["size"] == 100
+    assert entries[2]["type"] == "tree" and entries[2]["size"] == 0
+
+
+def test_resolve_skill_via_local_clone():
+    """Resolve against a local fixture repo: no API, no network."""
+    import subprocess
+    from skillcensus import fetch
+    with tempfile.TemporaryDirectory() as td:
+        repo = Path(td) / "fixture"
+        (repo / "skills" / "demo").mkdir(parents=True)
+        (repo / "skills" / "demo" / "SKILL.md").write_text(
+            "# Demo\nSummarize the document.\n")
+        (repo / "skills" / "demo" / "run.py").write_text("print('hi')\n")
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        for cmd in (["git", "init", "-q"], ["git", "add", "-A"],
+                    ["git", "commit", "-qm", "fixture"]):
+            subprocess.run(cmd, cwd=repo, env=env, check=True,
+                           capture_output=True)
+        old = os.environ.get("SKILLCENSUS_CLONE_URL_TEMPLATE")
+        os.environ["SKILLCENSUS_CLONE_URL_TEMPLATE"] = str(
+            Path(td) / "{repo}")
+        fetch._clone_cache.clear()
+        try:
+            resolved = fetch.resolve_skill(
+                {"owner": "local", "repo": "fixture", "skill": "demo",
+                 "source": "test"})
+        finally:
+            fetch._clone_cache.clear()
+            if old is None:
+                del os.environ["SKILLCENSUS_CLONE_URL_TEMPLATE"]
+            else:
+                os.environ["SKILLCENSUS_CLONE_URL_TEMPLATE"] = old
+    assert resolved is not None
+    assert resolved["skill_md_path"] == "skills/demo/SKILL.md"
+    assert resolved["script_paths"] == ["skills/demo/run.py"]
+    assert "Summarize" in resolved["skill_md"]
+    assert resolved["scripts"]["skills/demo/run.py"] == "print('hi')\n"

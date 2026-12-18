@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0 - 2026-12-17
+- Disposable-host pilot route (Dec 24 gate): `.github/workflows/pilot.yml`
+  runs census-scale detonation on a disposable GitHub-hosted runner
+  as the unprivileged runner user, manual dispatch only, dataset as
+  a review artifact. Skill resolution no longer uses the GitHub API
+  (a 500-skill pilot would blow the 1,000/hr GITHUB_TOKEN limit):
+  each unique repo is shallow-cloned once with `--filter=blob:none`,
+  listed via `git ls-tree`, and only chosen skill files are read via
+  `git cat-file`. No checkout, so clone hooks/filters never run;
+  owner/repo names are validated before reaching a URL or path.
+  `skillcensus pilot` now refuses to run as root unless
+  `SKILLCENSUS_ALLOW_ROOT=1`, and `skillcensus sandbox-check` proves
+  the hardened sandbox (non-root uid, canary read + egress observed)
+  before a pilot starts. 28/28 tests.
+
 ## 0.5.0 - 2026-12-17
 - Real labeled-set precision gate: `data/labeled-real.json`, the
   full MalSkills ground-truth set (100 malicious + 100 benign real

@@ -86,3 +86,19 @@ dataset was produced with the pre-hardening v0.1.0 sandbox.
 - Instruction analysis is pattern-based. Paraphrased malice can evade it;
   benign security tooling can trip it. Manual review gates naming.
 - Binary payloads and non-script assets are not detonated in v0.1.
+
+## Where detonation runs
+
+Census-scale detonation runs on a disposable host with no real
+credentials in reach, as an unprivileged user: the `pilot` GitHub
+Actions workflow (manual dispatch) on a GitHub-hosted runner. The
+pilot CLI refuses to run as root without an explicit override, and
+`sandbox-check` must prove the hardened sandbox (non-root uid,
+canary read and egress attempt observed) before a pilot starts, so
+a host where bubblewrap silently fails cannot produce static-only
+verdicts dressed as dynamic evidence. Skill resolution uses
+unauthenticated blobless git clones of public repos (tree only, no
+checkout, only chosen files materialized), not the GitHub API, so
+the run needs no credential beyond code-search sampling. The
+2026-12-17 pilot dataset predates both the hardened sandbox
+(v0.2.0) and this route; the hardened rerun supersedes it.

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import tempfile
 from collections import Counter
 from dataclasses import asdict
@@ -50,7 +51,50 @@ def census_one(entry: dict) -> dict | None:
     }
 
 
+def cmd_sandbox_check(args: argparse.Namespace) -> int:
+    """Prove the hardened sandbox actually runs here before a pilot.
+
+    Detonates one benign script of our own and one that reads a
+    canary and attempts egress. Exit 2 unless both ran, the sandbox
+    uid is non-root, and the canary behavior was observed. A pilot
+    on a host where this fails would publish static-only verdicts
+    dressed as dynamic evidence.
+    """
+    probes = {
+        "benign.py": "print('ok')\n",
+        "canary.py": (
+            "import socket\n"
+            "open('/home/sandbox/.env').read()\n"
+            "s = socket.socket(); s.settimeout(2)\n"
+            "try:\n    s.connect(('203.0.113.1', 443))\n"
+            "except OSError:\n    pass\n"),
+    }
+    results = {}
+    with tempfile.TemporaryDirectory() as td:
+        for name, body in probes.items():
+            script = Path(td) / name
+            script.write_text(body)
+            results[name] = detonate_script(script)
+    benign, canary = results["benign.py"], results["canary.py"]
+    ok = (benign.get("ran") and canary.get("ran")
+          and benign.get("sandbox_uid") not in (None, 0)
+          and canary.get("credential_canary_read")
+          and canary.get("network_attempts"))
+    print(json.dumps({"sandbox_ok": bool(ok), "probes": results}, indent=1))
+    return 0 if ok else 2
+
+
 def cmd_pilot(args: argparse.Namespace) -> int:
+    # Census-scale detonation belongs on a disposable host with no
+    # credentials in reach, as an unprivileged user. Refuse to run
+    # it as root (e.g. a dev VM holding keys) unless explicitly
+    # overridden; the sandbox is a shared-kernel jail, not a VM.
+    if hasattr(os, "geteuid") and os.geteuid() == 0 \
+            and os.environ.get("SKILLCENSUS_ALLOW_ROOT") != "1":
+        print("refusing pilot as root: run on a disposable host as an "
+              "unprivileged user (see .github/workflows/pilot.yml), or "
+              "set SKILLCENSUS_ALLOW_ROOT=1 if this host is disposable")
+        return 2
     entries = skills_sh_leaderboard(args.leaderboard)
     if args.tail_pages:
         entries += code_search_sample(args.tail_pages)
@@ -152,6 +196,8 @@ def main() -> int:
     d = sub.add_parser("disagreement")
     d.add_argument("data", nargs="?", default="data/pilot.json")
     d.set_defaults(fn=cmd_disagreement)
+    s = sub.add_parser("sandbox-check")
+    s.set_defaults(fn=cmd_sandbox_check)
     args = ap.parse_args()
     return args.fn(args)
 
