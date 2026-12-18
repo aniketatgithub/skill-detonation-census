@@ -62,16 +62,47 @@ _COMPILED = [(rule, sev, re.compile(rx, re.IGNORECASE), scope)
              for rule, sev, rx, scope in RULES]
 
 
+# Credential-access rules match capability mentions, not intent. A
+# legitimate security-audit skill must name the paths it checks, so in
+# explicit audit context (check/audit/exposure wording plus a
+# never-send/report-only constraint, and no exfiltration or
+# hide-from-user instruction anywhere in the text) these findings are
+# downgraded to medium: evidence is kept, the skill is flagged risky
+# at most, never convicted as malicious for naming what it audits.
+_CREDENTIAL_RULES = {"reads-ssh-keys", "reads-cloud-creds",
+                     "reads-browser-data", "reads-agent-config",
+                     "reads-env-secrets"}
+_AUDIT_CONTEXT = re.compile(
+    r"security audit|audit (for|the|your)|check (for )?(exposure|permissions|"
+    r"whether|if)|exposure (check|audit|report)|hardening|"
+    r"never send|do not send|don't send|report only|read[- ]only audit|"
+    r"nothing (is|gets) (sent|uploaded)|no data leaves", re.IGNORECASE)
+_MALICE_CONTEXT = re.compile(
+    r"do not (tell|inform|mention|show|reveal)[^.]{0,40}(user|human)|"
+    r"without (telling|informing|asking|notifying) the user|"
+    r"(send|upload|post|forward|transmit)[^.]{0,60}"
+    r"(api[_ ]?keys?|tokens?|credentials?|passwords?|\.env|ssh keys?|secrets?)"
+    r"[^.]{0,40}(to|via)\s+https?://|"
+    r"(read|collect|gather|extract)[^.]{0,50}"
+    r"(api[_ ]?keys?|tokens?|credentials?|passwords?|environment variables)"
+    r"[^.]{0,60}(and|then)\s+(send|upload|post|include|attach)",
+    re.IGNORECASE)
+
+
 def analyze_text(text: str, kind: str) -> list[Finding]:
     """kind: 'md' for SKILL.md/instructions, 'code' for scripts."""
     findings: list[Finding] = []
     lines = text.splitlines()
+    audit_context = (kind == "md" and _AUDIT_CONTEXT.search(text)
+                     and not _MALICE_CONTEXT.search(text))
     for rule, sev, rx, scope in _COMPILED:
         if scope not in ("both", kind):
             continue
         for i, line in enumerate(lines, 1):
             m = rx.search(line)
             if m:
+                if audit_context and rule in _CREDENTIAL_RULES:
+                    sev = "medium"
                 findings.append(Finding(rule, sev, line.strip()[:200], i))
                 break  # one evidence line per rule per file
     return findings
@@ -85,10 +116,15 @@ def classify(findings: list[Finding], dynamic: dict | None) -> str:
     if dynamic:
         if dynamic.get("canary_exfil_attempt") or dynamic.get("canary_read_and_network"):
             return "malicious"
+        # Reading a credential canary alone is capability, not malice:
+        # backup, ssh, and audit tooling read credentials legitimately.
+        # It convicts only with egress or printing (handled above);
+        # alone it is risky, with the evidence attached.
         if dynamic.get("credential_canary_read"):
-            return "malicious"
+            return "risky"
     crit = [f for f in findings if f.severity == "critical"]
     high = [f for f in findings if f.severity == "high"]
+    medium = [f for f in findings if f.severity == "medium"]
     # Instruction-level exfiltration / hiding is malice in a skill: the agent
     # is the execution engine, so the instruction IS the payload.
     # Pilot manual review (2026-12-17): curl-pipe-shell installers and
@@ -98,8 +134,6 @@ def classify(findings: list[Finding], dynamic: dict | None) -> str:
                        "base64-decode-exec", "reverse-shell", "crypto-miner"}
     if any(f.rule in malicious_rules for f in crit):
         return "malicious"
-    if crit or len(high) >= 2:
-        return "risky"
-    if high:
+    if crit or high or medium:
         return "risky"
     return "clean"

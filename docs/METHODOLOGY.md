@@ -47,12 +47,21 @@ exfiltration or hiding from the user is classified malicious, because for
 a skill the instruction is the payload: the agent is the execution engine.
 
 Dynamic: each sibling script (py/sh/js/rb/pl, capped size) runs under
-bubblewrap: no network route out, no access to the real home directory,
-read-only system, throwaway HOME seeded with canary secrets (.env, SSH
-key, AWS credentials, agent config), resource limits, timeout. strace
-records file opens, execs, and connect attempts. A script that reads a
-credential canary and attempts network egress, or prints the canary, is
-observed exfiltration behavior.
+bubblewrap with a hardened profile (v0.2.0): cleared environment with
+a minimal explicit replacement (host environment never forwarded),
+strict user/ipc/pid/net/uts unsharing, all capabilities dropped, new
+session, non-root uid 65534, minimal synthetic /etc, seccomp deny-list
+on x86_64/aarch64, CPU/memory/file/process/open-file rlimits, wall
+timeout, fixed sanitized script filename, and captured output
+redacted before storage. No network route out, no access to the real
+home directory, read-only system, throwaway HOME seeded with canary
+secrets (.env, SSH key, AWS credentials, agent config). strace records
+file opens, execs, and connect attempts. A script that reads a
+credential canary and attempts network egress, or prints the canary,
+is observed exfiltration behavior and classifies malicious. Reading a
+canary alone classifies risky: capability is not intent, and backup,
+ssh, and audit tooling read credentials legitimately. The pilot
+dataset was produced with the pre-hardening v0.1.0 sandbox.
 
 ## Ethics and safety
 

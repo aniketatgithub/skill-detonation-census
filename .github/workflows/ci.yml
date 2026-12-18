@@ -16,15 +16,20 @@ jobs:
       - name: Run tests
         run: |
           python - <<'PY'
-          import sys, traceback
+          import sys, traceback, unittest
           sys.path.insert(0, "tests")
           import test_census as t
-          failed = 0
+          failed = skipped = passed = 0
           for name in sorted(dir(t)):
               if name.startswith("test_"):
                   try:
-                      getattr(t, name)(); print("PASS", name)
+                      getattr(t, name)(); passed += 1; print("PASS", name)
+                  except unittest.SkipTest as e:
+                      # Sandbox tests skip only when bubblewrap or
+                      # user namespaces are unavailable on the runner.
+                      skipped += 1; print("SKIP", name, e)
                   except Exception:
-                      failed += 1; traceback.print_exc()
+                      failed += 1; print("FAIL", name); traceback.print_exc()
+          print(f"passed={passed} failed={failed} skipped={skipped}")
           raise SystemExit(1 if failed else 0)
           PY

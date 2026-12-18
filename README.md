@@ -69,6 +69,63 @@ No third party ever receives traffic. Malicious verdicts are flagged
 for manual review before naming; false positives are bugs, please
 report them.
 
+The detonation sandbox (hardened in v0.2.0) runs each script under
+bubblewrap with: a cleared environment plus a minimal explicit one
+(the host environment is never forwarded), strict user/ipc/pid/net/uts
+namespace unsharing, all capabilities dropped, a new session, a
+non-root uid (65534), a minimal synthetic `/etc` instead of the host
+one, a seccomp filter denying mount/module/reboot/namespace syscalls
+(x86_64 and aarch64), CPU/memory/file-size/process/open-file rlimits,
+a fixed sanitized script filename executed via argv (never shell
+interpolation), and size-bounded captured output that is redacted
+(canary and secret-shaped strings) before storage. Tests prove a
+detonated script cannot read a planted host environment variable or a
+canary file outside the sandbox, does not run as root, and cannot
+reach the network.
+
+Honest sandbox limits: bubblewrap is a shared-kernel jail, not a
+virtual machine. It stops accidents and ordinary malware; it is not a
+boundary against a kernel or user-namespace escape exploit, and a
+census advertises that it runs attacker code. Seccomp still allows
+ptrace because strace runs inside the sandbox. Redaction is
+pattern-based and cannot catch every secret shape, which is why the
+real defense is that no real secret ever enters the sandbox. Run
+census-scale detonation on a disposable host, as an unprivileged
+user, with no credentials in reach. Do not detonate at scale as root
+on a machine that holds your keys. Note the pilot dataset above was
+produced with the v0.1.0 sandbox; v0.2.0 hardening applies to runs
+from that release onward.
+
+Classifier honesty: reading a credential canary alone is classified
+risky, not malicious, because backup, ssh, and audit tooling read
+credentials legitimately. Malicious requires exfiltration behavior
+(canary read plus egress or printing) or an explicit
+exfiltrate/hide-from-user instruction. A legitimate security-audit
+skill that names the credential paths it checks, with a never-send
+constraint, is not classified malicious. Pattern analysis still
+misses paraphrased malice; verdicts are a floor, and manual review
+gates naming.
+
+## Maintenance ceiling and no SLA
+
+This is a bounded study run by one person, not a scanner product and
+not a service. There is no SLA: no guaranteed rescan cadence, no
+response-time promise on issues, no support commitment, and no
+guarantee that any verdict is current. Skills change daily and
+verdicts go stale in weeks; every verdict describes observed behavior
+on the date recorded, and a rescan supersedes it.
+
+The maintenance ceiling is deliberate: at most a monthly rescan of
+the sampled strata, corrections for confirmed false positives, and
+security fixes to the sandbox itself. Features beyond that (a live
+registry, per-skill pages, API, alerts) happen only if the study
+earns them. If the measured malicious rate stays near zero and no
+audit-cleared malicious skills turn up, the honest outcome is a
+published null result and maintenance mode, not a bigger platform.
+Registry-native auditors (Snyk, Socket, and others) rescan
+continuously and will always be fresher on badges; the value here is
+behavioral evidence with transcripts, which ages slower.
+
 ## Roadmap
 
 - Install-weighted sampling via the skills.sh API (top 500 by installs

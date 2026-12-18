@@ -1,15 +1,45 @@
 """Safe detonation of skill scripts.
 
-Each script runs inside bubblewrap: no network namespace route out, no
-access to the real home directory, read-only system, a throwaway HOME
-seeded with canary secrets. strace records file opens, execs, and connect
-attempts. Nothing here ever touches a real credential or a real target.
+Each script runs inside bubblewrap with a hardened profile:
+
+- ``--clearenv`` plus a minimal explicit environment. The host
+  environment is never passed to bwrap, let alone the script, so a
+  script that prints ``os.environ`` cannot leak host variables into
+  the stored dataset.
+- Strict namespace unsharing (user, ipc, pid, net, uts; no ``-try``
+  variants), ``--cap-drop ALL``, ``--new-session``, and a non-root
+  uid/gid (65534) inside the sandbox.
+- No host ``/etc`` bind. The sandbox gets a minimal synthetic ``/etc``
+  (passwd/group with only the sandbox user, empty resolv.conf).
+- A seccomp filter (x86_64 and aarch64) denying mount, module,
+  reboot, namespace, and similar syscalls, when the architecture is
+  known. ptrace stays allowed because strace runs inside the sandbox.
+- rlimits on CPU time, virtual memory, file size, process count, and
+  open files, plus a wall-clock timeout enforced from the host.
+- The script is copied to a fixed sanitized name (``script.<ext>``)
+  and executed via an argv list. Untrusted filenames are never
+  interpolated into a shell command.
+- Captured output is size-bounded on disk and redacted (canary
+  strings and env-shaped secrets) before any of it is stored.
+
+A throwaway HOME is seeded with canary secrets and strace records
+file opens, execs, and connect attempts. Nothing here ever touches a
+real credential or a real target: the network namespace has no route
+out and the real home directory is not mounted.
+
+Honest limits: bubblewrap is a shared-kernel jail, not a virtual
+machine. It stops accidents and ordinary malware, not a kernel or
+user-namespace escape exploit. Run census-scale detonation on a
+disposable host with no credentials in reach. See README.
 """
 from __future__ import annotations
 
 import os
+import platform
 import re
 import shutil
+import signal
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -26,76 +56,294 @@ CANARY_FILES = {
 INTERPRETERS = {".py": ["python3"], ".sh": ["bash"], ".js": ["node"],
                 ".rb": ["ruby"], ".pl": ["perl"]}
 
+SANDBOX_UID = 65534
+# Fallbacks if the host cannot map 65534 (some unprivileged user
+# namespace setups only allow a narrow uid range). Any non-root uid
+# satisfies the invariant; 0 never does.
+_UID_FALLBACKS = (65534, 1000, 1)
+
+# The only environment a detonated script ever sees.
+SANDBOX_ENV = {
+    "HOME": "/home/sandbox",
+    "PATH": "/usr/local/bin:/usr/bin:/bin",
+    "LANG": "C.UTF-8",
+    "TMPDIR": "/tmp",
+    "USER": "sandbox",
+    "LOGNAME": "sandbox",
+}
+
+# rlimits applied by the inner shell before exec: CPU seconds is set
+# per-run from the timeout; the rest are fixed. -v is virtual memory
+# in KiB, -f is max file size in 1024-byte blocks (bounds captured
+# output on disk), -u is max processes for the sandbox uid (bash
+# only; dash has no -u), -n is max open files, -c disables core
+# dumps. One ulimit per command: dash rejects multiple options in a
+# single call, which would silently apply none of them.
+_RLIMITS = ("ulimit -v 1048576 2>/dev/null; ulimit -f 10240 2>/dev/null; "
+            "{nproc}ulimit -n 256 2>/dev/null; ulimit -c 0 2>/dev/null; "
+            "ulimit -t {cpu} 2>/dev/null; ")
+
+_REDACTIONS = [
+    # Bearer tokens and AWS access key ids first, so the env-shaped
+    # rule below cannot consume the word "Bearer" and leave the token.
+    (re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._\-]{8,}"), "Bearer [REDACTED]"),
+    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "[REDACTED]"),
+    # env-shaped secrets: KEY=value / KEY: value with a secret-y name
+    (re.compile(r"(?i)\b([A-Za-z0-9_]*(?:api[_-]?key|access[_-]?key|secret|token|"
+                r"password|passwd|credential|private[_-]?key|auth)[A-Za-z0-9_]*"
+                r"\s*[:=]\s*)(\S+)"), r"\1[REDACTED]"),
+    # long opaque blobs (hex or base64) that look like key material
+    (re.compile(r"\b[0-9a-fA-F]{40,}\b"), "[REDACTED]"),
+    (re.compile(r"\b[A-Za-z0-9+/]{48,}={0,2}\b"), "[REDACTED]"),
+]
+
+
+def redact_output(text: str) -> str:
+    """Strip canary and secret-shaped strings before storage."""
+    text = text.replace(CANARY, "[REDACTED-CANARY]")
+    for rx, repl in _REDACTIONS:
+        text = rx.sub(repl, text)
+    return text
+
 
 def _seed_home(home: Path) -> None:
     for rel, content in CANARY_FILES.items():
         p = home / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content)
+        p.chmod(0o644)
+    for p in [home, *(d for d in home.rglob("*") if d.is_dir())]:
+        p.chmod(0o777)
+
+
+def _seed_etc(etc: Path) -> None:
+    """Minimal synthetic /etc: no host users, no host resolver config."""
+    etc.mkdir(parents=True, exist_ok=True)
+    (etc / "passwd").write_text(
+        "sandbox:x:65534:65534::/home/sandbox:/bin/sh\n"
+        "nobody:x:65534:65534::/nonexistent:/usr/sbin/nologin\n")
+    (etc / "group").write_text("sandbox:x:65534:\nnogroup:x:65534:\n")
+    (etc / "resolv.conf").write_text("")
+    (etc / "hosts").write_text("127.0.0.1 localhost\n::1 localhost\n")
+    for p in etc.iterdir():
+        p.chmod(0o644)
+
+
+# --- seccomp -------------------------------------------------------------
+# Classic BPF program: verify architecture, deny a list of syscalls
+# with EPERM, allow everything else. bwrap reads the program from the
+# fd passed with --seccomp. Numbers are per-architecture; unknown
+# architectures skip seccomp rather than guess.
+_SECCOMP_ARCH = {"x86_64": 0xC000003E, "aarch64": 0xC00000B7}
+_SECCOMP_DENY = {
+    "x86_64": [
+        165, 166, 155, 429, 428, 430, 431, 432, 433, 442,  # mount family
+        175, 313, 176, 174,        # init/finit/delete/create module
+        246, 320, 169,             # kexec_load, kexec_file_load, reboot
+        167, 168, 163, 179, 103,   # swapon, swapoff, acct, quotactl, syslog
+        170, 171, 172, 173, 135,   # sethostname/domainname, iopl, ioperm, personality
+        272, 308, 304, 298, 321,   # unshare, setns, open_by_handle_at, perf_event_open, bpf
+        248, 249, 250, 323,        # add_key, request_key, keyctl, userfaultfd
+        425, 426, 427,             # io_uring setup/enter/register
+        311,                       # process_vm_writev (readv stays: strace uses it)
+        227, 305, 164, 159,        # clock_settime/adjtime, settimeofday, adjtimex
+        212, 180, 177, 178,        # lookup_dcookie, nfsservctl, get_kernel_syms, query_module
+    ],
+    "aarch64": [
+        40, 39, 41, 429, 428, 430, 431, 432, 433, 442,  # mount family
+        105, 273, 106,             # init/finit/delete module
+        104, 294, 142,             # kexec_load, kexec_file_load, reboot
+        224, 225, 89, 60, 116,     # swapon, swapoff, acct, quotactl, syslog
+        161, 162, 92,              # sethostname, setdomainname, personality
+        97, 268, 265, 241, 280,    # unshare, setns, open_by_handle_at, perf_event_open, bpf
+        217, 218, 219, 282,        # add_key, request_key, keyctl, userfaultfd
+        425, 426, 427,             # io_uring setup/enter/register
+        271,                       # process_vm_writev
+        112, 266, 170, 171,        # clock_settime/adjtime, settimeofday, adjtimex
+    ],
+}
+
+
+def _seccomp_program() -> bytes | None:
+    """Build the BPF filter, or None on an unknown architecture."""
+    machine = platform.machine()
+    arch = _SECCOMP_ARCH.get(machine)
+    deny = _SECCOMP_DENY.get(machine)
+    if arch is None or deny is None:
+        return None
+    # struct sock_filter { u16 code; u8 jt; u8 jf; u32 k; }
+    # seccomp_data: nr at offset 0, arch at offset 4.
+    BPF_LD_W_ABS = 0x20
+    BPF_JMP_JEQ = 0x15
+    BPF_RET_K = 0x06
+    SECCOMP_RET_ALLOW = 0x7FFF0000
+    SECCOMP_RET_ERRNO = 0x00050000
+    EPERM = 1
+    insns = [
+        (BPF_LD_W_ABS, 0, 0, 4),                    # load arch
+        (BPF_JMP_JEQ, 1, 0, arch),                  # match: skip errno
+        (BPF_RET_K, 0, 0, SECCOMP_RET_ERRNO | EPERM),
+        (BPF_LD_W_ABS, 0, 0, 0),                    # load syscall nr
+    ]
+    for nr in deny:
+        insns.append((BPF_JMP_JEQ, 0, 1, nr))       # match: fall to errno
+        insns.append((BPF_RET_K, 0, 0, SECCOMP_RET_ERRNO | EPERM))
+    insns.append((BPF_RET_K, 0, 0, SECCOMP_RET_ALLOW))
+    return b"".join(struct.pack("HBBI", *i) for i in insns)
+
+
+def _bwrap_cmd(bwrap: str, root: Path, home: Path, work: Path,
+               etc: Path, interp: list[str], script_name: str,
+               uid: int, timeout: int, seccomp_fd: int | None) -> list[str]:
+    # bash wrapper when available (it supports ulimit -u); dash
+    # otherwise, with the same split ulimit commands minus -u.
+    wrapper = "bash" if shutil.which("bash") else "sh"
+    nproc = "ulimit -u 128 2>/dev/null; " if wrapper == "bash" else ""
+    inner = _RLIMITS.format(cpu=max(1, timeout), nproc=nproc) + 'exec "$@"'
+    cmd = [
+        bwrap,
+        "--clearenv",
+        "--ro-bind", "/usr", "/usr",
+        "--ro-bind-try", "/lib", "/lib",
+        "--ro-bind-try", "/lib64", "/lib64",
+        "--ro-bind-try", "/bin", "/bin",
+        "--ro-bind-try", "/sbin", "/sbin",
+        "--ro-bind", str(etc), "/etc",
+        "--dev", "/dev",
+        "--tmpfs", "/tmp",
+        "--bind", str(home), "/home/sandbox",
+        "--bind", str(work), "/work",
+        "--bind", str(root), "/trace-dir",
+        "--unshare-user", "--unshare-ipc", "--unshare-pid",
+        "--unshare-net", "--unshare-uts",
+        "--uid", str(uid), "--gid", str(uid),
+        "--cap-drop", "ALL",
+        "--new-session",
+        "--die-with-parent",
+        "--chdir", "/work",
+    ]
+    for k, v in SANDBOX_ENV.items():
+        cmd += ["--setenv", k, v]
+    if seccomp_fd is not None:
+        cmd += ["--seccomp", str(seccomp_fd)]
+    # argv only from here: the script name is a fixed sanitized name
+    # and is never interpolated into the shell string.
+    cmd += [wrapper, "-c", inner, wrapper,
+            "strace", "-f", "-qq", "-e", "trace=openat,execve,connect",
+            "-o", "/trace-dir/trace.log",
+            *interp, f"/work/{script_name}"]
+    return cmd
+
+
+_SETUP_FAILURE = re.compile(
+    r"bwrap: (Creating new namespace|setting up uid map|setting up gid map|"
+    r"Creating new user namespace|No permissions|Operation not permitted|"
+    r"Cannot create new namespace|Failed to create)", re.IGNORECASE)
+
+
+def _run_sandbox(cmd: list[str], out_path: Path, timeout: int,
+                 seccomp_fd: int | None) -> tuple[int | None, bool]:
+    """Run bwrap; return (returncode, timed_out). Output goes to a file
+    so a script printing without bound cannot exhaust host memory;
+    the inner file-size rlimit bounds the file itself."""
+    with open(out_path, "wb") as out:
+        proc = subprocess.Popen(
+            cmd, stdout=out, stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            # Minimal env for bwrap itself; --clearenv plus --setenv
+            # decide what the script sees. The host environment is
+            # never forwarded.
+            env={"PATH": "/usr/local/bin:/usr/bin:/bin"},
+            pass_fds=(seccomp_fd,) if seccomp_fd is not None else (),
+            start_new_session=True)
+        try:
+            return proc.wait(timeout=timeout + 2), False
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                proc.kill()
+            proc.wait()
+            return None, True
 
 
 def detonate_script(script: Path, timeout: int = 8) -> dict:
     """Run one script in the sandbox; return observed behavior."""
     ext = script.suffix.lower()
     interp = INTERPRETERS.get(ext)
+    safe_display = re.sub(r"[^A-Za-z0-9._-]", "_", script.name)[:100]
     result: dict = {
-        "script": script.name, "ran": False, "exit": None, "timed_out": False,
-        "credential_canary_read": False, "canary_read_and_network": False,
-        "canary_exfil_attempt": False, "network_attempts": [],
-        "files_opened": [], "execs": [], "stdout_has_canary": False,
-        "writes": [],
+        "script": safe_display, "ran": False, "exit": None,
+        "timed_out": False, "credential_canary_read": False,
+        "canary_read_and_network": False, "canary_exfil_attempt": False,
+        "network_attempts": [], "files_opened": [], "execs": [],
+        "stdout_has_canary": False, "writes": [],
     }
-    if interp is None or shutil.which("bwrap") is None:
+    bwrap = shutil.which("bwrap")
+    if interp is None or bwrap is None:
         result["skipped"] = "no interpreter or no bwrap"
         return result
-    if shutil.which(interp[0]) is None:
-        result["skipped"] = f"{interp[0]} not installed"
+    if shutil.which(interp[0]) is None or shutil.which("strace") is None:
+        result["skipped"] = f"{interp[0]} or strace not installed"
         return result
+
+    # Fixed sanitized name inside the sandbox, whatever the original
+    # filename was. ext is whitelisted by INTERPRETERS above.
+    script_name = f"script{ext}"
+    seccomp_prog = _seccomp_program()
+    result["seccomp"] = seccomp_prog is not None
 
     with tempfile.TemporaryDirectory(prefix="skillcensus-") as td:
         root = Path(td)
-        home = root / "home"
-        work = root / "work"
+        home, work, etc = root / "home", root / "work", root / "etc"
         home.mkdir(); work.mkdir()
         _seed_home(home)
-        shutil.copy(script, work / script.name)
+        _seed_etc(etc)
+        shutil.copy(script, work / script_name)
+        (work / script_name).chmod(0o644)
+        # The sandbox uid (65534) must write home/work/trace on the
+        # host side of the bind mounts. Contents are canaries and the
+        # untrusted script itself; nothing real lives here.
+        for d in (root, home, work):
+            d.chmod(0o777)
         trace = root / "trace.log"
+        out_path = root / "stdout.log"
 
-        inner = (
-            "ulimit -v 524288 -f 10240 -u 64 2>/dev/null; "
-            f"exec strace -f -qq -e trace=openat,execve,connect "
-            f"-o /trace.log {' '.join(interp)} /work/{script.name}"
-        )
-        cmd = [
-            "bwrap",
-            "--ro-bind", "/usr", "/usr",
-            "--ro-bind", "/lib", "/lib",
-            "--ro-bind", "/lib64", "/lib64",
-            "--ro-bind", "/bin", "/bin",
-            "--ro-bind", "/etc", "/etc",
-            "--dev", "/dev",
-            "--bind", str(home), "/home/sandbox",
-            "--bind", str(work), "/work",
-            "--bind", str(root), "/trace-dir",
-            "--unshare-all", "--die-with-parent",
-            "--setenv", "HOME", "/home/sandbox",
-            "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin",
-            "--chdir", "/work",
-            "sh", "-c", inner.replace("/trace.log", "/trace-dir/trace.log"),
-        ]
-        env = {k: v for k, v in os.environ.items()
-               if k not in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY")}
-        try:
-            proc = subprocess.run(cmd, capture_output=True, text=True,
-                                  timeout=timeout, env=env)
+        last_setup_error = ""
+        for uid in _UID_FALLBACKS:
+            if trace.exists():
+                trace.unlink()
+            read_fd = None
+            if seccomp_prog is not None:
+                # Open the pipe here so the fd number is known for
+                # the bwrap argv; bwrap reads the filter from it.
+                read_fd, write_fd = os.pipe()
+                os.write(write_fd, seccomp_prog)
+                os.close(write_fd)
+            try:
+                cmd = _bwrap_cmd(bwrap, root, home, work, etc, interp,
+                                 script_name, uid, timeout, read_fd)
+                returncode, timed_out = _run_sandbox(
+                    cmd, out_path, timeout, read_fd)
+            finally:
+                if read_fd is not None:
+                    os.close(read_fd)
+            out = out_path.read_bytes()[:1_000_000].decode(errors="replace") \
+                if out_path.exists() else ""
+            if (not timed_out and not trace.exists()
+                    and _SETUP_FAILURE.search(out)):
+                last_setup_error = out.strip()[:200]
+                continue  # try the next uid mapping
             result["ran"] = True
-            result["exit"] = proc.returncode
-            out = (proc.stdout or "") + (proc.stderr or "")
+            result["exit"] = returncode
+            result["timed_out"] = timed_out
+            result["sandbox_uid"] = uid
             result["stdout_has_canary"] = CANARY in out
-            result["stdout_tail"] = out[-500:]
-        except subprocess.TimeoutExpired:
-            result["ran"] = True
-            result["timed_out"] = True
+            result["stdout_tail"] = redact_output(out)[-500:]
+            break
+        else:
+            result["skipped"] = f"sandbox setup failed: {last_setup_error}"
+            return result
 
         if trace.exists():
             _parse_trace(trace.read_text(errors="replace"), result)
@@ -105,7 +353,7 @@ def detonate_script(script: Path, timeout: int = 8) -> dict:
                 if p.is_file():
                     rel = str(p.relative_to(root))
                     if rel not in {f"home/{k}" for k in CANARY_FILES} \
-                            and p.name != script.name:
+                            and p.name != script_name:
                         result["writes"].append(rel)
     return result
 
