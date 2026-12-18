@@ -12,7 +12,7 @@ abstract: >-
 authors:
   - family-names: "Tikariha"
     given-names: "Aniket Kumar"
-version: "0.19.0"
+version: "0.20.0"
 date-released: "2026-12-18"
 url: "https://github.com/aniketatgithub/skill-detonation-census"
 repository-code: "https://github.com/aniketatgithub/skill-detonation-census"

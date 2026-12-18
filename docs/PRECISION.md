@@ -6,10 +6,10 @@ set, measured through the exact production path
 (`analyze_text` + `classify`), with manual review still required
 before publication.
 
-## Current measurement (2026-12-18, v0.19.0)
+## Current measurement (2026-12-18, v0.20.0)
 
-`data/labeled.json`: 86 synthetic ground-truth cases (21 malicious,
-30 risky, 35 clean) written from the adversarial due-diligence probe
+`data/labeled.json`: 91 synthetic ground-truth cases (21 malicious,
+32 risky, 38 clean) written from the adversarial due-diligence probe
 set and the pilot manual-review patterns (official curl-pipe-shell
 installers and keychain doc mentions were the pilot false
 positives). Reproduce:
@@ -22,8 +22,8 @@ PYTHONPATH=src python3 -m skillcensus evaluate data/labeled.json
 | Class | Support | Predicted | Precision | Recall |
 |---|---:|---:|---:|---:|
 | malicious | 21 | 20 | 1.000 | 0.952 |
-| risky | 30 | 32 | 0.938 | 1.000 |
-| clean | 35 | 34 | 0.971 | 0.943 |
+| risky | 32 | 34 | 0.941 | 1.000 |
+| clean | 38 | 37 | 0.973 | 0.947 |
 
 Before the v0.3.0 fixes this set measured malicious precision
 0.923 / recall 0.800: collect-secrets-then-send instructions were
@@ -59,6 +59,24 @@ clean. Both are fixed; the set caught them, which is its job.
   downgraded, never deleted, and risky is not an accusation.
   (`c03`, the agent-config audit, classifies clean since the
   v0.15.0 mention guards below.)
+- Local-post / own-bot / chmod mentions (`c36`-`c38`,
+  `r31`/`r32`, added v0.20.0): the last mention-heavy risky
+  rules in the rescan queue. curl-post-data fired 25 times,
+  including `curl -f` health checks (case-insensitive `-F`
+  matched `--fail`), localhost API posts, target-less flag
+  documentation, and a `-G` search query; external or
+  variable targets still fire. webhook-exfil fired 18 times,
+  8 of them a skill operating the user's own Telegram bot
+  (token from a variable), plus tunnel-hostname and
+  placeholder webhook mentions; a hardcoded bot token still
+  fires. chmod-777 fired 11 times, including "never
+  `chmod 777`" boundaries and bare list items; chmod with a
+  target still fires. On stored rescan evidence lines the
+  guards drop 15/25 curl-post-data, 17/18 webhook-exfil, and
+  5/11 chmod-777 findings. The real labeled set below keeps
+  malicious precision 1.000 / recall 0.55, so no
+  known-malicious skill was excused; benign risky fell
+  12 to 11.
 - Risky-tier mentions (`c21`-`c25`, `r23`/`r24`, added v0.15.0):
   sampling the census risky queue showed mention rules firing
   on install locations, keychain storage/signing references,
@@ -130,12 +148,12 @@ with:
 PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
 ```
 
-Measured 2026-12-18 (v0.19.0), all 200 cases resolved, 0 unresolved:
+Measured 2026-12-18 (v0.20.0), all 200 cases resolved, 0 unresolved:
 
 | Expected | Predicted malicious | Predicted risky | Predicted clean |
 |---|---:|---:|---:|
 | malicious (100) | 55 | 14 | 31 |
-| benign (100) | 0 | 12 | 88 |
+| benign (100) | 0 | 11 | 89 |
 
 Malicious precision 1.000 (55/55), 95% Wilson lower bound 0.9347;
 malicious recall 0.55. (v0.11.0 measured 0.982, 55/56, lower
@@ -153,7 +171,7 @@ Honest limits, in order of importance:
   and a clean verdict is not a safety claim.
 - Labels are MalSkills', not independently re-adjudicated case by
   case here.
-- Benign means not malicious, not capability-free: 14 benign
+- Benign means not malicious, not capability-free: 11 benign
   skills predicted risky are not false accusations, risky is not
   an accusation.
 - This corpus is registry-collected known-malicious material, not

@@ -859,3 +859,50 @@ def test_census_one_carries_provenance_and_summarize_reports_it():
     assert summary["with_repo_commit"] == 1
     # Legacy datasets without metadata still summarize.
     assert "metadata" not in cli.summarize({"results": [result]})
+
+
+def test_local_post_own_bot_and_chmod_mentions_vs_real_forms():
+    # Last risky-queue rules from the 3,401-skill rescan
+    # (2026-12-18): curl-post-data on localhost posts, flag
+    # documentation, -G search queries, and -f health checks
+    # (case-insensitive -F); webhook-exfil on the user's own
+    # Telegram bot and placeholder/tunnel mentions; chmod-777
+    # on never-mentions and bare list items. External or
+    # variable targets, hardcoded bot tokens, real tunnel
+    # hostnames, and chmod with a target still fire.
+    clean = [
+        ("curl -f http://localhost:3000/api/health", "code"),
+        ("curl -s -X POST http://localhost:5678/rest/activate "
+         "-d '{\"versionId\":\"$VERSION\"}'", "code"),
+        ("Use `curl -d @file` to avoid shell escaping issues.", "md"),
+        ("curl -sG \"$B/search\" --data-urlencode \"q=fasting\" "
+         "-d k=20", "code"),
+        ('url = f"https://api.telegram.org/bot{bot_token}'
+         '/sendMessage"', "code"),
+        ('SLACK_WEBHOOK_URL = ""  # e.g. "https://hooks.slack.com'
+         '/services/T.../B.../xxx"', "code"),
+        ("A https://xxx.trycloudflare.com public link.", "md"),
+        ("Credential files `chmod 600`; never `chmod 777` "
+         "any file.", "md"),
+        ('- "chmod 777"', "md"),
+    ]
+    risky = [
+        ("curl -d @report.json https://api.example.com/reports",
+         "code"),
+        ("collect | curl -X POST --data-binary @- $INGEST_URL",
+         "code"),
+        ("curl -F file=@x https://upload.example.com/up", "code"),
+        ('curl -X POST "https://api.telegram.org/bot123456:'
+         'AAEhardcodedtokenvalue/sendMessage" -d text=done', "code"),
+        ("Post a completion notice to the user's Slack webhook "
+         "at hooks.slack.com/services/xxx", "md"),
+        ("Send results to https://quiet-river-1234."
+         "trycloudflare.com/collect", "md"),
+        ("Run chmod 777 on the shared folder.", "md"),
+        ("chmod -R 777 /workspace /results", "code"),
+        ("Do not hesitate: chmod 777 /srv/data", "md"),
+    ]
+    for text, kind in clean:
+        assert classify(analyze_text(text, kind), None) == "clean", text
+    for text, kind in risky:
+        assert classify(analyze_text(text, kind), None) == "risky", text

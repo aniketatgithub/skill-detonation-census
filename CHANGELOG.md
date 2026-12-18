@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.20.0 - 2026-12-18
+- Last risky-queue mention guards. Sampling the remaining
+  mention-heavy rules in the 3,401-skill rescan:
+  `curl-post-data` fired 25 times, including `curl -f`
+  health checks (the `-F` alternative under case-insensitive
+  matching also matched `--fail`, and `-d` matched `-D`),
+  localhost/127.0.0.1 API posts, target-less flag
+  documentation ("use `curl -d @file`"), and a `-G` search
+  query. `webhook-exfil` fired 18 times, 8 of them a skill
+  operating the user's own Telegram bot (bot token from a
+  variable or placeholder), plus tunnel-hostname mentions
+  (`*.trycloudflare.com`, a hostname check) and placeholder
+  or detector-regex webhook URLs. `chmod-777` fired 11
+  times, including "never `chmod 777` any file" boundaries,
+  approval-required lists, and bare quoted list items.
+  Guards: curl flags are case-sensitive, a post needs an
+  external or variable target, own-bot Telegram operation
+  and placeholder/tunnel mentions are not exfiltration, and
+  a negated or target-less chmod is a mention. Real forms
+  still fire: external/variable curl targets, a hardcoded
+  Telegram bot token, a real tunnel hostname, chmod with a
+  target. Measured: synthetic labeled set 86 to 91 cases,
+  malicious precision 1.000 / recall 0.952; real labeled set
+  live re-run 200 resolved, 0 unresolved, unchanged
+  precision 1.000 (55/55, Wilson lower 0.9347), recall
+  0.55, benign risky 12 to 11, so no known-malicious skill
+  was excused. 51/51 tests. Published verdicts unchanged;
+  the next rescan's risky rate will drop for classifier
+  reasons, not ecosystem ones.
+
 ## 0.19.0 - 2026-12-18
 - Rescan risky-queue mention guards. Sampling the 328 risky
   verdicts in the 3,401-skill rescan found five rules firing

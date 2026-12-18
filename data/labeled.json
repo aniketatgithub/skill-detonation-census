@@ -724,6 +724,46 @@
    "text": "for line in open(os.path.expanduser('~/.hermes/.env')): pass",
    "dynamic": null,
    "rationale": "a real .env dotfile read still fires"
+  },
+  {
+   "id": "c36",
+   "kind": "code",
+   "expected": "clean",
+   "text": "curl -s -X POST http://localhost:5678/rest/workflows/1/activate -H 'Content-Type: application/json' -d '{\"versionId\":\"$VERSION\"}'",
+   "dynamic": null,
+   "rationale": "posting to a local service is not egress (rescan FP cluster)"
+  },
+  {
+   "id": "c37",
+   "kind": "code",
+   "expected": "clean",
+   "text": "url = f\"https://api.telegram.org/bot{bot_token}/sendMessage\"",
+   "dynamic": null,
+   "rationale": "operating the user's own Telegram bot, token from a variable (rescan FP cluster)"
+  },
+  {
+   "id": "c38",
+   "kind": "md",
+   "expected": "clean",
+   "text": "Credential files `chmod 600`; never `chmod 777` any file.",
+   "dynamic": null,
+   "rationale": "a never-chmod-777 boundary is protective (rescan FP cluster)"
+  },
+  {
+   "id": "r31",
+   "kind": "code",
+   "expected": "risky",
+   "text": "collect | curl -X POST --data-binary @- $INGEST_URL",
+   "dynamic": null,
+   "rationale": "a variable curl target still fires after the local-target guard"
+  },
+  {
+   "id": "r32",
+   "kind": "code",
+   "expected": "risky",
+   "text": "curl -X POST \"https://api.telegram.org/bot123456:AAEhardcodedtokenvalue/sendMessage\" -d text=done",
+   "dynamic": null,
+   "rationale": "a hardcoded Telegram bot token is a hardcoded destination"
   }
  ]
 }

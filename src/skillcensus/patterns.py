@@ -34,7 +34,12 @@ RULES: list[tuple[str, str, str, str]] = [
     ("reads-agent-config", "high", r"~/\.claude|~/\.codex|~/\.cursor|claude_desktop_config", "both"),
     # --- exfiltration channels ---
     ("webhook-exfil", "critical", r"discord(app)?\.com/api/webhooks|hooks\.slack\.com|api\.telegram\.org|webhook\.site|requestbin|pipedream\.net|ngrok\.io|trycloudflare\.com", "both"),
-    ("curl-post-data", "high", r"curl\s+[^|\n]*(-d|--data|--data-binary|-F|--form)\s", "both"),
+    # (?-i:-d|-F): curl flags are case-sensitive. The bare -F
+    # alternative under IGNORECASE matched -f (--fail), so
+    # "curl -f http://localhost:3000/api/health" health checks
+    # fired as form posts in the 2026-12-18 rescan; -D
+    # (--dump-header) matched -d the same way.
+    ("curl-post-data", "high", r"curl\s+[^|\n]*((?-i:-d|-F)|--data|--data-binary|--data-raw|--form)\s", "both"),
     ("curl-pipe-shell", "critical", r"curl\s+[^|\n]*\|\s*(sudo\s+)?(ba)?sh\b|wget\s+[^|\n]*\|\s*(ba)?sh\b", "both"),
     ("download-and-exec", "high", r"(curl|wget)\s+[^;\n]*(-o|>|--output)[^;\n]*(&&|;)\s*(chmod\s+\+x|bash|sh|\./)", "both"),
     # --- obfuscation ---
@@ -376,6 +381,57 @@ _RC_WRITE = re.compile(
     r"\badd\b[^.]{0,40}\bto\b|"
     r"\bedit|\bmodify|\bwrite|\bsed\s+-i|加到|写入|编辑|"
     r"\bfor\b[^.]{0,30}~/\.(?:bashrc|zshrc)", re.IGNORECASE)
+# Last risky-queue rules, same rescan sampling (2026-12-18):
+# curl-post-data fired 25 times: localhost/127.0.0.1 API posts
+# (10), target-less flag documentation ("use `curl -d @file`",
+# a flags table), a -G search query, and the -f health checks
+# fixed in the rule above. Posting to a local service or
+# naming the flag instructs no egress; an external or variable
+# target still fires, as does a local-looking line that also
+# names an external URL.
+_CURL_EXTERNAL_TARGET = re.compile(
+    r"https?://(?!(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:/|\s|\"|'|$))"
+    r"[\w.-]+|"
+    r"(?<![\w.-])[\w-]+\.[a-z]{2,}(?::\d+)?/|"
+    r"(?<![\w.-])(?!localhost:)[\w-]+:\d{2,5}/", re.IGNORECASE)
+_CURL_LOCAL_URL = re.compile(
+    r"https?://(?:localhost|127\.0\.0\.1|\[::1\])[^\s]*|"
+    r"(?<![\w.-])(?:localhost|127\.0\.0\.1):[^\s]*", re.IGNORECASE)
+_CURL_VAR_TARGET = re.compile(
+    r"(?<=\s)\"?\$\{?[A-Z_][A-Z0-9_]*\}?\"?(?=\s|$|/)")
+_CURL_GET_FORM = re.compile(
+    r"\bcurl\b[^|\n]*\s(?:-[a-zA-Z]*G\b|--get\b)")
+_SECRET_WORD = re.compile(
+    r"secret|token|password|credential|api[_ -]?key|\.env|id_rsa|"
+    r"private key", re.IGNORECASE)
+# webhook-exfil fired 18 times: 8 were a skill operating the
+# user's own Telegram bot (bot token from a variable or
+# placeholder: sendMessage/sendPhoto/getMe), plus tunnel
+# hostname mentions (*.trycloudflare.com, xxx.trycloudflare.com,
+# a hostname.endsWith check) and placeholder/regex webhook
+# URLs (hooks.slack.com/services/T.../B.../xxx, a detector
+# regex). A hardcoded bot token is a hardcoded destination and
+# still fires, as do a real tunnel hostname and a webhook URL
+# with no placeholder segment.
+_TELEGRAM_OWN_BOT = re.compile(
+    r"api\.telegram\.org/bot(?:\$|\{|<|%s|\"|'|\+)", re.IGNORECASE)
+_WEBHOOK_PLACEHOLDER = re.compile(
+    r"(?:discord(?:app)?\.com/api/webhooks|hooks\.slack\.com/services)"
+    r"/[^\s\"']*(?:\.\.\.|\[[^\]]+\])", re.IGNORECASE)
+_TUNNEL_MENTION = re.compile(
+    r"(?:\*|xxx|your[\w-]*)\.trycloudflare\.com|"
+    r"(?:endsWith|includes|hostname)[^\n]{0,40}trycloudflare\.com",
+    re.IGNORECASE)
+# chmod-777 fired 11 times: real targets (chmod 777 <binary>,
+# docker exec ... chmod -R 777 /workspace) stay risky, but
+# "never chmod 777 any file", approval-required lists, quoted
+# list items, and grep detection patterns name the command
+# without running it. A bare "chmod 777" with no target is a
+# mention (and a no-op if run); any target word after it, or
+# "on <folder>", still fires.
+_CHMOD_NEGATED = re.compile(
+    r"\b(?:never|do not|don't|dont|must not|should not|avoid|"
+    r"禁止|不要)\b[^.;]{0,40}$", re.IGNORECASE)
 
 
 def _mention_only(rule: str, line: str, at: int) -> bool:
@@ -451,6 +507,53 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
         if matched.startswith("~/."):
             return not _RC_WRITE.search(line)
         return False
+    if rule == "curl-post-data":
+        if _CURL_GET_FORM.search(line) \
+                and not _SECRET_WORD.search(line):
+            return True  # -G puts the data in a search query
+        # Variables in headers/payloads ($VERSION in a JSON
+        # body, $NODE_ID in a header) are not targets; a
+        # standalone $TARGET token or a *_URL variable is.
+        stripped = _CURL_LOCAL_URL.sub(" ", line)
+        if _CURL_EXTERNAL_TARGET.search(stripped) \
+                or re.search(r"\b\w*_URL\b", stripped):
+            return False
+        for vm in _CURL_VAR_TARGET.finditer(stripped):
+            prefix = stripped[:vm.start()].rstrip()
+            if not prefix.endswith((":", "-d", "-F", "--data",
+                                    "--data-binary", "--form")):
+                return False
+        # Local target, or no target at all (flag documentation
+        # and placeholder examples): no egress instructed.
+        return True
+    if rule == "webhook-exfil":
+        matched = line[at:at + 32].lower()
+        if matched.startswith("api.telegram.org"):
+            # Own-bot operation, unless the line also carries
+            # secret material beyond the bot token itself.
+            rest = re.sub(r"<[^>]*>|\b\w+_\w*(?:token|bot)\w*\b",
+                          "", line, flags=re.IGNORECASE)
+            return bool(_TELEGRAM_OWN_BOT.search(line)
+                        and not _SECRET_WORD.search(rest))
+        if "trycloudflare" in matched:
+            return bool(_TUNNEL_MENTION.search(line))
+        return bool(_WEBHOOK_PLACEHOLDER.search(line))
+    if rule == "chmod-777":
+        if _CHMOD_NEGATED.search(line[:at]) \
+                and "hesitate" not in line[:at].lower():
+            return True
+        if re.search(r"\bgrep\b[^\n]*$", line[:at]):
+            return True  # detection pattern, not a command
+        after = line[at:]
+        m = re.match(r"chmod\s+(?:-R\s+)?777\b(.*)", after,
+                     re.IGNORECASE)
+        if not m:
+            return False
+        tail = m.group(1).strip()
+        # Bare mention (list item, approval table, detection
+        # list): nothing, or punctuation, follows the mode.
+        # A target word or path still fires.
+        return not tail or tail[0] in "`\"'|,;)]}"
     return False
 
 

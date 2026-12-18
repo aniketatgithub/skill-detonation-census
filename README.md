@@ -248,7 +248,7 @@ reach the network.
   requires exfiltration behavior, or an explicit exfiltrate or
   hide-from-user instruction.
 - Classifier precision, measured: malicious precision 1.000 and
-  recall 0.952 on an 86-case synthetic labeled set
+  recall 0.952 on an 91-case synthetic labeled set
   (`data/labeled.json`). On 200 real labeled skills
   (`data/labeled-real.json`, 100 malicious and 100 benign,
   hash-verified, text never republished here): malicious precision
