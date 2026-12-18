@@ -16,13 +16,15 @@ sandbox and published what they actually do. Author's own project;
 dataset, methodology, and limits:
 https://github.com/aniketatgithub/skill-detonation-census
 
-Measured base rates from the hardened pilot (576 skills resolved,
-2026-12-17): zero malicious among 133 skills.sh leaderboard skills;
-2 of 443 GitHub long-tail skills (0.5%) carried malicious verdicts,
-both known-malicious corpora or test fixtures, not registry
-installs. The real story is risky patterns: 72 of 576 (12.5%, about
-1 in 8) instruct or script something you would not want an agent
-doing unsupervised. Vet for those.
+Measured base rates from the census (3,105 skills resolved,
+2026-12-18; 5,187 scripts detonated): zero malicious verdicts among
+134 skills.sh leaderboard skills, with 7.5% risky patterns. The
+GitHub long tail (2,971 skills) had 13.6% risky patterns and 16
+malicious classifier flags. Manual review of all 16 found 14 false
+positives, 1 known-malicious corpus entry, 1 inconclusive, and zero
+confirmed organic malice. The real story is risky patterns: 413 of
+3,105 (13.3%, about 1 in 8) instruct or script something you would
+not want an agent doing unsupervised. Vet for those.
 
 ## The checklist
 
@@ -74,9 +76,9 @@ samples, detonates, and reports with per-skill evidence:
 ```bash
 git clone https://github.com/aniketatgithub/skill-detonation-census
 cd skill-detonation-census
-PYTHONPATH=src python3 -m skillcensus report data/pilot-hardened.json
-PYTHONPATH=src python3 -m skillcensus review data/pilot-hardened.json \
-  --reviews data/reviews-pilot-hardened.json
+PYTHONPATH=src python3 -m skillcensus report data/census-3000.json
+PYTHONPATH=src python3 -m skillcensus review data/census-3000.json \
+  --reviews data/reviews-census-3000.json
 ```
 
 Static flags and observed behavior disagree often: in the pilot,
@@ -84,4 +86,4 @@ static analysis flagged 78 skills, but of 48 flagged skills with
 detonated scripts only 3 attempted network egress and none read a
 credential canary, while 7 clean-verdict skills did attempt egress.
 Treat any single scanner verdict, including this checklist, as a
-floor for suspicion, not a ceiling on safety.
+floor for suspicion.

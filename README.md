@@ -1,26 +1,62 @@
-# Skill Detonation Census
+# Skill Detonation Census: agent skill security audit
 
-We detonated public agent skills in a sandbox and published what they
-actually do: behavior-language verdicts, reported per stratum, with
-reproducible evidence. No skill is named malicious without manual
-review and disclosure first.
+[![CI](https://github.com/aniketatgithub/skill-detonation-census/actions/workflows/ci.yml/badge.svg)](https://github.com/aniketatgithub/skill-detonation-census/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-Everyone quotes "1 in 40 installed skills is actively malicious." We
-checked the source: that number is 517 malicious verdicts in 21,850
-sandbox runs in a corpus whose selection was never disclosed. It is not
-a measured rate among skills people installed. So we measured.
+An agent skill security audit with sandbox detonation. We audited
+3,105 public Claude Code skills and agent skills from skills.sh and
+GitHub for supply chain security risk. Each skill got static pattern
+analysis of its `SKILL.md` instructions and bundled scripts. We then
+detonated 5,187 sibling scripts in a bubblewrap sandbox with no
+network, no real home directory, and canary secrets only. Results are
+reported per stratum, with the dataset and manual reviews published
+in this repo. Headline result, 2026-12-18: zero confirmed organic
+malice, 13.3% risky patterns. The skills.sh leaderboard stratum had
+0 malicious verdicts and 7.5% risky patterns. The GitHub long tail
+had 13.6% risky patterns. Every malicious classifier flag got manual
+review before any naming. No skill is named malicious on classifier
+output alone.
+
+## Quickstart
+
+Install the pre-install checklist skill for your coding agent:
+
+```bash
+npx skills add aniketatgithub/skill-detonation-census
+```
+
+That installs `vet-agent-skill`, a checklist for vetting a third-party
+agent skill before you install it. It carries the measured base rates
+from the census below.
+
+Run the census tooling from source. Requires Python 3.10+, `gh`
+authenticated, `bubblewrap`, and `strace` on Linux:
+
+```bash
+git clone https://github.com/aniketatgithub/skill-detonation-census
+cd skill-detonation-census
+PYTHONPATH=src python3 -m skillcensus report data/census-3000.json
+PYTHONPATH=src python3 -m skillcensus review data/census-3000.json --reviews data/reviews-census-3000.json
+```
+
+The review command is the naming gate. It exits 2 while any malicious
+verdict is unreviewed. On the census dataset it passes: all 16
+malicious flags have a recorded manual review.
 
 ## Census results (2026-12-18)
 
-3,105 skills resolved and analyzed under the hardened sandbox on a
-disposable runner (3,252 sampled, 147 unresolved): 134 from the
-skills.sh leaderboard (the installed head), 2,971 from GitHub code
-search across 17 file-size partitions (the long tail, 174-200
-resolved per partition). 5,187 sibling scripts detonated in
-bubblewrap as uid 65534: no network, no real home directory, canary
-secrets only. Full dataset: `data/census-3000.json`; manual reviews
-of every malicious verdict: `data/reviews-census-3000.json`
-(`skillcensus review` naming gate passes).
+Method: static pattern analysis plus sandbox detonation, run on a
+disposable GitHub-hosted runner under the hardened sandbox described
+in [Safety](#safety). Sampling frame: 3,252 skills sampled, 3,105
+resolved and analyzed, 147 unresolved and counted. The leaderboard
+stratum is skills linked from the skills.sh homepage. The long-tail
+stratum is `SKILL.md` files from GitHub code search, partitioned
+into 17 file-size bins with 174 to 200 resolved skills per bin.
+Strata are reported separately, with the split next to any total.
+Full frame, biases, and ethics: [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+Dataset: [data/census-3000.json](data/census-3000.json). Manual
+reviews: [data/reviews-census-3000.json](data/reviews-census-3000.json).
 
 | Stratum | n | Malicious (classifier) | Risky patterns | Clean |
 |---|---:|---:|---:|---:|
@@ -28,48 +64,58 @@ of every malicious verdict: `data/reviews-census-3000.json`
 | GitHub long tail | 2,971 | 16 (0.54%) | 403 (13.6%) | 2,552 |
 | Total | 3,105 | 16 (0.52%) | 413 (13.3%) | 2,676 |
 
-Honest read, after manual review of all 16 malicious verdicts:
+Manual review of all 16 malicious classifier flags:
 
-- **Confirmed organic malice: zero.** One verdict is a known-malicious
-  corpus entry that lives on GitHub, one is an overtly synthetic
-  fixture-like skill left inconclusive pending verification, and 14
-  are false positives. The installed head again shows zero malicious
-  verdicts before review, not just after.
-- The false positives are mostly one rule: `hide-from-user` fired on
-  negations and protective instructions ("do not silently delete",
-  "do not reveal answers until the user submits", a security tool
-  listing the patterns it watches for). That is a classifier precision
-  bug we are fixing; it is also why no skill here is named malicious
-  on classifier output alone.
-- Risky patterns are the real story at scale too: 13.3% overall,
-  13.6% in the tail, 7.5% on the leaderboard instruct or script
-  something you would not want an agent doing unsupervised. The 413
-  risky verdicts are behavior descriptions, still queued for manual
-  review; treat the rate as a pattern rate, not an adjudicated one.
-- Dynamic behavior disagrees with static verdicts in both directions:
-  132 of 5,187 detonated scripts attempted network egress (blocked),
-  including scripts from 37 clean-verdict skills. 8 scripts from 6
-  skills read a credential canary; the only canary-plus-egress exfil
-  attempt was the fixture-like inconclusive skill. Only 917 scripts
-  exited zero, so detonation silence is weak evidence: this is a
-  floor, not a ceiling.
-- 2,863 unique skill names among the 3,105 resolved; copied skills
+| Review outcome | Count |
+|---|---:|
+| False positive | 14 |
+| Known-malicious corpus entry | 1 |
+| Inconclusive, synthetic fixture-like skill | 1 |
+| Confirmed organic malice | 0 |
+
+Honest read:
+
+- **Confirmed organic malice: zero.** One flag is a known-malicious
+  corpus entry that lives on GitHub. One is an overtly synthetic
+  fixture-like skill, left inconclusive pending verification. The
+  other 14 are false positives. The leaderboard stratum shows zero
+  malicious verdicts before review, and zero after.
+- The false positives are mostly one rule. `hide-from-user` fired on
+  negations and protective instructions, for example "do not silently
+  delete" and "do not reveal answers until the user submits". That is
+  a classifier precision bug on the fix list. It is also the reason
+  naming requires manual review.
+- Risky patterns are the real story. 13.3% overall, 13.6% in the
+  tail, and 7.5% on the leaderboard instruct or script something you
+  would not want an agent doing unsupervised: reading agent config,
+  bypassing confirmation, touching keychains, curl-pipe-shell
+  installers, persistence via cron or shell rc files. The 413 risky
+  verdicts are behavior descriptions still queued for manual review.
+  Treat the rate as a pattern rate.
+- Dynamic behavior disagrees with static verdicts in both directions.
+  132 of 5,187 detonated scripts attempted network egress, blocked by
+  the sandbox, including scripts from 37 clean-verdict skills. 8
+  scripts from 6 skills read a credential canary. The only
+  canary-plus-egress exfiltration attempt was the inconclusive
+  fixture-like skill. Only 917 scripts exited zero, so detonation
+  silence is weak evidence. These rates are a floor.
+- 2,863 unique skill names among the 3,105 resolved. Copied skills
   are common in the tail.
 
-This meets the Dec 31 gate (3,000 resolved, publishable, review queue
-on every malicious verdict) on Dec 18. The pilot below is superseded
-as the headline but kept for the record.
+Everyone quotes "1 in 40 installed skills is actively malicious." We
+checked the source. That number is 517 malicious verdicts in 21,850
+sandbox runs in a corpus whose selection was never disclosed. It is
+not a measured rate among skills people installed. The census above
+is our measured answer, with its frame stated.
 
 ## Pilot results (2026-12-17)
 
-576 skills resolved and analyzed under the hardened sandbox on a
-disposable runner (628 sampled, 52 unresolved): 133 from the
-skills.sh leaderboard (the installed head), 443 from GitHub code
-search (the long tail). 665 sibling scripts detonated in bubblewrap
-as uid 65534: no network, no real home directory, canary secrets
-only. This supersedes the first pilot (`data/pilot.json`, 531
-resolved, pre-hardening sandbox); the Dec 24 gate (sandbox
-hardening, labeled precision, 500-skill pilot) is met.
+The pilot is superseded as the headline and kept for the record.
+Method: same static plus detonation pipeline, hardened sandbox,
+disposable runner. Sampling frame: 628 sampled, 576 resolved, 52
+unresolved. 133 skills.sh leaderboard, 443 GitHub code search.
+665 sibling scripts detonated. Dataset:
+[data/pilot-hardened.json](data/pilot-hardened.json).
 
 | Stratum | n | Malicious | Risky patterns | Clean |
 |---|---:|---:|---:|---:|
@@ -77,163 +123,194 @@ hardening, labeled precision, 500-skill pilot) is met.
 | GitHub long tail | 443 | 2 (0.5%) | 62 (14.0%) | 379 |
 | Total | 576 | 2 (0.35%) | 72 (12.5%) | 502 |
 
-Honest read:
+Both pilot malicious verdicts were known-malicious corpora or test
+fixtures on GitHub. Confirmed malice in the pilot sample was zero.
+Where static analysis, detonation, and manual review disagree, and
+why that disagreement is the sharper finding:
+[docs/AUDIT-DISAGREEMENT.md](docs/AUDIT-DISAGREEMENT.md). Reproduce
+with `python3 -m skillcensus disagreement data/pilot-hardened.json`.
 
-- The installed head looks clean. Zero malicious among leaderboard
-  skills in this pilot.
-- Both malicious verdicts were known-malicious corpora and test
-  fixtures that live on GitHub, not skills anyone installed from a
-  registry. Excluding those, confirmed malice in this random sample
-  was zero.
-- Risky patterns are the real story: about 1 in 8 skills overall, 1 in
-  7 in the tail, instruct or script something you would not want an
-  agent doing unsupervised: reading agent config, bypassing
-  confirmation, touching keychains, curl-pipe-shell installers,
-  persistence via cron or shell rc files.
-- No detonated script read a credential canary. 12 of 665 attempted
-  network egress (blocked by the sandbox). Behavior that triggers only
-  with an agent in the loop or specific inputs is not captured here;
-  this is a floor, not a ceiling.
+## How it works
 
-Full dataset with per-skill evidence: `data/pilot-hardened.json`. Methodology,
-sampling biases, ethics, and limitations: `docs/METHODOLOGY.md`.
+Architecture, in pipeline order:
 
-Where the auditors disagree is the sharper finding: static analysis
-flagged 78 skills, but of the 48 flagged skills with detonated
-scripts only 3 attempted network egress and 0 read a canary, while
-7 clean-verdict skills did attempt egress. Dynamic coverage is
-thin (130 of 665 scripts exited zero; 533 died on missing
-arguments or dependencies), so detonation silence is weak evidence.
-In the superseded first pilot, first-pass verdicts also disagreed
-with manual review on 6 skills, 5 of them malicious downgraded to
-risky. Deduplicating copied skills (576 resolved, 507 unique
-names) moves risky from 12.5% to 12.2%. Detail and reproduction:
-`docs/AUDIT-DISAGREEMENT.md` via
-`python3 -m skillcensus disagreement data/pilot-hardened.json`.
+1. **Sample** (`src/skillcensus/fetch.py`): leaderboard entries from
+   skills.sh and `SKILL.md` files from GitHub code search, resolved
+   to source repos by blobless clone. Unresolvable entries are
+   counted in the dataset.
+2. **Static analysis** (`src/skillcensus/patterns.py`): pattern rules
+   over `SKILL.md` instructions and sibling scripts. Every finding
+   carries the matched line as evidence. For a skill, the instruction
+   is the payload, because the agent is the execution engine.
+3. **Sandbox detonation** (`src/skillcensus/detonate.py`): each
+   sibling script runs under bubblewrap as uid 65534, no network
+   route out, throwaway home seeded with canary secrets, `strace`
+   recording file opens, execs, and connect attempts.
+4. **Classify and review** (`src/skillcensus/review.py`): verdicts in
+   behavior language, clean / risky / malicious. Risky and malicious
+   verdicts carry a review state in a versioned review file. The
+   naming gate fails while any malicious verdict is unreviewed.
+5. **Evaluate** (`src/skillcensus/evaluate.py`): classifier precision
+   and recall on labeled sets, through the same code path as the
+   census. Detail: [docs/PRECISION.md](docs/PRECISION.md).
+
+Methodology, sampling biases, ethics, and limitations:
+[docs/METHODOLOGY.md](docs/METHODOLOGY.md). Classifier precision
+gate: [docs/PRECISION.md](docs/PRECISION.md). Audit disagreement:
+[docs/AUDIT-DISAGREEMENT.md](docs/AUDIT-DISAGREEMENT.md).
+
+## Run a census
+
+```bash
+PYTHONPATH=src python3 -m skillcensus pilot --leaderboard 177 --tail-pages 5 --out data/pilot.json
+PYTHONPATH=src python3 -m skillcensus report data/pilot.json
+PYTHONPATH=src python3 -m skillcensus sandbox-check
+```
+
+Census-scale detonation runs on a disposable host, as an
+unprivileged user, with no credentials in reach. The repo workflow
+`.github/workflows/pilot.yml` does exactly that on a GitHub-hosted
+runner. Do not detonate at scale as root on a machine that holds
+your keys.
+
+## Safety
+
+Public code only. Scripts run with no network route out and no
+access to the real home directory. The only secrets present are
+canaries. No third party ever receives traffic. Malicious verdicts
+are flagged for manual review before naming. False positives are
+bugs. Please report them.
+
+The review gate is mechanical. Every risky or malicious verdict
+carries a review state (`confirmed` / `false_positive` /
+`inconclusive`, with reviewer, date, note, and disclosure state).
+`skillcensus review <dataset> --reviews <file>` lists every
+unreviewed verdict with its evidence, malicious first, and exits 2
+while any malicious verdict is unreviewed. A review recorded against
+a different verdict than the dataset now shows is stale and counts
+as unreviewed. `--strict` extends the gate to risky verdicts.
+`--init` scaffolds the review file.
+
+The detonation sandbox (hardened in v0.2.0) runs each script under
+bubblewrap with: a cleared environment plus a minimal explicit one,
+strict user/ipc/pid/net/uts namespace unsharing, all capabilities
+dropped, a new session, a non-root uid (65534), a minimal synthetic
+`/etc`, a seccomp filter denying mount/module/reboot/namespace
+syscalls (x86_64 and aarch64), CPU/memory/file-size/process/open-file
+rlimits, a fixed sanitized script filename executed via argv, and
+size-bounded captured output redacted before storage. Tests prove a
+detonated script cannot read a planted host environment variable or
+a canary file outside the sandbox, does not run as root, and cannot
+reach the network.
+
+## Honest limits
+
+- Bubblewrap is a shared-kernel jail. It stops accidents and ordinary
+  malware. It does not stop a kernel or user-namespace escape
+  exploit, and a census advertises that it runs attacker code.
+  Seccomp still allows ptrace because strace runs inside the sandbox.
+  Redaction is pattern-based. The real defense is that no real secret
+  ever enters the sandbox.
+- Pattern analysis misses paraphrased malice. Verdicts are a floor.
+  A clean verdict is not a safety claim.
+- Dynamic coverage is thin. Most detonated scripts die on missing
+  arguments or dependencies before reaching the behavior under audit.
+  Behavior that triggers only with an agent in the loop, or with
+  specific inputs, is not captured.
+- Code search returns relevance-ranked results within each size bin.
+  The tail is a partitioned frame. It is not a uniform random draw
+  from all `SKILL.md` files. Leaderboard skills are popular and more
+  likely reviewed, so their malicious rate should run lower.
+- Reading a credential canary alone classifies as risky. Backup,
+  ssh, and audit tooling read credentials legitimately. Malicious
+  requires exfiltration behavior, or an explicit exfiltrate or
+  hide-from-user instruction.
+- Classifier precision, measured: malicious precision 0.933 and
+  recall 0.933 on a 49-case synthetic labeled set
+  (`data/labeled.json`). On 200 real labeled skills
+  (`data/labeled-real.json`, 100 malicious and 100 benign,
+  hash-verified, text never republished here): malicious precision
+  0.982 (55/56), recall 0.55. Recall is the weak side. Detail:
+  [docs/PRECISION.md](docs/PRECISION.md).
+- This is a bounded study run by one person. There is no SLA, no
+  guaranteed rescan cadence, and no support commitment. Verdicts
+  describe observed behavior on the date recorded and go stale in
+  weeks. A rescan supersedes them. Maintenance ceiling: at most a
+  monthly rescan of the sampled strata, corrections for confirmed
+  false positives, and sandbox security fixes.
 
 ## Prior work
 
 - Liu et al., [arXiv:2601.10338](https://arxiv.org/abs/2601.10338):
   31,132 marketplace skills, 26.1% vulnerability patterns, 5.2%
-  high-severity. Static plus LLM; patterns are not observed behavior.
+  high-severity. Static plus LLM. Patterns are not observed behavior.
 - Permiso P0 Labs / Okta (Nov 2026): 21,850 skill sandbox runs, 2.37%
   malicious verdicts, selection undisclosed.
-- TrojanPony (AIR, Nov 2026): fake "improved" skill forks; one listing
-  stayed live on skills.sh with three passing audits.
+- TrojanPony (AIR, Nov 2026): fake "improved" skill forks. One
+  listing stayed live on skills.sh with three passing audits.
 
-## Run it
+## FAQ
 
-Requires Python 3.10+, `gh` authenticated, `bubblewrap`, `strace`.
+### Are Claude Code skills safe to install?
 
-```bash
-PYTHONPATH=src python3 -m skillcensus pilot --leaderboard 177 --tail-pages 5 --out data/pilot.json
-PYTHONPATH=src python3 -m skillcensus report data/pilot.json
-PYTHONPATH=src python3 -m skillcensus review data/pilot-hardened.json --reviews data/reviews-pilot-hardened.json
-```
+The popular end shows no confirmed malice and still carries risk.
+In the 2026-12-18 census, 134 skills.sh leaderboard skills had
+0 malicious verdicts and 10 risky patterns (7.5%). Read the full
+`SKILL.md` and every bundled script before installing. The
+`vet-agent-skill` checklist above walks through what to flag.
 
-Just want the pre-install checklist for your coding agent, grounded
-in the pilot base rates above:
+### How many agent skills are malicious?
 
-```bash
-npx skills add aniketatgithub/skill-detonation-census
-```
+In this census, zero confirmed organic malice in 3,105 resolved
+skills after manual review of all 16 malicious classifier flags: 14
+false positives, 1 known-malicious corpus entry, 1 inconclusive.
+That is a measured rate for the stated sampling frame on
+2026-12-18. It does not prove the wider ecosystem is clean. Recall
+is 0.55 on the real labeled set, so missed malice is expected.
 
-## Safety
+### What is a risky agent skill pattern?
 
-Public code only. Scripts run with no network route out and no access
-to the real home directory; the only secrets present are canaries.
-No third party ever receives traffic. Malicious verdicts are flagged
-for manual review before naming; false positives are bugs, please
-report them.
+Instructions or scripts that read credential paths or agent config,
+bypass confirmation, install code with curl-pipe-shell, write
+persistence via cron or shell rc files, or send data to unnamed
+hosts. 413 of 3,105 census skills (13.3%) carried at least one.
 
-That review is mechanical, not a promise: every risky or malicious
-verdict carries a review state in a versioned review file
-(`confirmed` / `false_positive` / `inconclusive`, with reviewer,
-date, note, and disclosure state; format in
-`src/skillcensus/review.py`). `skillcensus review <dataset>
---reviews <file>` lists every unreviewed verdict with its evidence,
-malicious first, and exits 2 while any malicious verdict is
-unreviewed, so no dataset passes the naming gate on classifier
-output alone. A review recorded against a different verdict than
-the dataset now shows is stale and counts as unreviewed: a rescan
-that changes a verdict voids the earlier human call. `--strict`
-extends the gate to risky verdicts; `--init` scaffolds the review
-file. On the hardened pilot dataset the gate passes (both malicious
-verdicts reviewed: one known-malicious corpus entry confirmed, one
-examples/ fixture marked false positive) with 72 risky verdicts
-still queued for review.
+### How do I audit a skill before installing it?
 
-The detonation sandbox (hardened in v0.2.0) runs each script under
-bubblewrap with: a cleared environment plus a minimal explicit one
-(the host environment is never forwarded), strict user/ipc/pid/net/uts
-namespace unsharing, all capabilities dropped, a new session, a
-non-root uid (65534), a minimal synthetic `/etc` instead of the host
-one, a seccomp filter denying mount/module/reboot/namespace syscalls
-(x86_64 and aarch64), CPU/memory/file-size/process/open-file rlimits,
-a fixed sanitized script filename executed via argv (never shell
-interpolation), and size-bounded captured output that is redacted
-(canary and secret-shaped strings) before storage. Tests prove a
-detonated script cannot read a planted host environment variable or a
-canary file outside the sandbox, does not run as root, and cannot
-reach the network.
+Install the checklist with
+`npx skills add aniketatgithub/skill-detonation-census`, then ask
+your agent to vet the skill. For a manual pass: read every line of
+`SKILL.md` and bundled scripts, flag credential access, confirmation
+bypass, unpinned downloads, persistence, egress to unnamed hosts,
+and scope mismatch between the description and the body.
 
-Honest sandbox limits: bubblewrap is a shared-kernel jail, not a
-virtual machine. It stops accidents and ordinary malware; it is not a
-boundary against a kernel or user-namespace escape exploit, and a
-census advertises that it runs attacker code. Seccomp still allows
-ptrace because strace runs inside the sandbox. Redaction is
-pattern-based and cannot catch every secret shape, which is why the
-real defense is that no real secret ever enters the sandbox. Run
-census-scale detonation on a disposable host, as an unprivileged
-user, with no credentials in reach. Do not detonate at scale as root
-on a machine that holds your keys. Note the pilot dataset above was
-produced with the v0.1.0 sandbox; v0.2.0 hardening applies to runs
-from that release onward.
+### How does sandbox detonation work here?
 
-Classifier honesty: reading a credential canary alone is classified
-risky, not malicious, because backup, ssh, and audit tooling read
-credentials legitimately. Malicious requires exfiltration behavior
-(canary read plus egress or printing) or an explicit
-exfiltrate/hide-from-user instruction. A legitimate security-audit
-skill that names the credential paths it checks, with a never-send
-constraint, is not classified malicious. Pattern analysis still
-misses paraphrased malice; verdicts are a floor, and manual review
-gates naming. Measured on a 49-case synthetic labeled set
-(`data/labeled.json`): malicious precision 0.933, recall 0.933.
-Measured on 200 real labeled skills (`data/labeled-real.json`, the
-MalSkills ground-truth set, 100 malicious + 100 benign, fetched
-live and hash-verified, text never republished here): malicious
-precision 0.982 (55/56, 95% Wilson lower bound 0.9055), recall
-0.55. Precision clears the pre-set 90% naming gate including its
-lower bound; recall is the weak side, a clean verdict is not a
-safety claim, and manual review still gates naming. Detail:
-`docs/PRECISION.md`; reproduce with
-`python3 -m skillcensus evaluate data/labeled-real.json`.
+Each bundled script runs in bubblewrap with no network, a throwaway
+home seeded with canary secrets, and strace recording file opens,
+execs, and connect attempts. A script that reads a canary and tries
+to send it out is observed exfiltration behavior. Full profile in
+[Safety](#safety) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
-## Maintenance ceiling and no SLA
+### Where is the data?
 
-This is a bounded study run by one person, not a scanner product and
-not a service. There is no SLA: no guaranteed rescan cadence, no
-response-time promise on issues, no support commitment, and no
-guarantee that any verdict is current. Skills change daily and
-verdicts go stale in weeks; every verdict describes observed behavior
-on the date recorded, and a rescan supersedes it.
+[data/census-3000.json](data/census-3000.json) holds per-skill
+verdicts, findings with evidence lines, and detonation transcripts.
+[data/reviews-census-3000.json](data/reviews-census-3000.json) holds
+the manual review for every malicious flag. Pilot data is in
+[data/pilot-hardened.json](data/pilot-hardened.json).
 
-The maintenance ceiling is deliberate: at most a monthly rescan of
-the sampled strata, corrections for confirmed false positives, and
-security fixes to the sandbox itself. Features beyond that (a live
-registry, per-skill pages, API, alerts) happen only if the study
-earns them. If the measured malicious rate stays near zero and no
-audit-cleared malicious skills turn up, the honest outcome is a
-published null result and maintenance mode, not a bigger platform.
-Registry-native auditors (Snyk, Socket, and others) rescan
-continuously and will always be fresher on badges; the value here is
-behavioral evidence with transcripts, which ages slower.
+### Can I cite this?
+
+Yes. [CITATION.cff](CITATION.cff) carries the citation metadata.
+Cite the census date and stratum with any rate you quote. A blended
+rate without the frame misrepresents the result.
 
 ## Roadmap
 
-- Install-weighted sampling via the skills.sh API (top 500 by installs
-  plus stratified random tail), reported per-skill and install-weighted.
+- Install-weighted sampling via the skills.sh API (top 500 by
+  installs plus stratified random tail), reported per-skill and
+  install-weighted.
 - Agent-in-the-loop detonation for instruction payloads.
 - Continuous rescans with dated verdicts and a public registry page.
 - Responsible disclosure flow for confirmed live malicious skills.
