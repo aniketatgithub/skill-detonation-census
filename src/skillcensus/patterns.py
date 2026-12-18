@@ -8,6 +8,8 @@ never just a score, so a human can audit every classification.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 from dataclasses import dataclass
 
@@ -455,7 +457,11 @@ _WEBHOOK_PLACEHOLDER = re.compile(
     r"/[^\s\"']*(?:\.\.\.|\[[^\]]+\])", re.IGNORECASE)
 _TUNNEL_MENTION = re.compile(
     r"(?:\*|xxx|your[\w-]*)\.trycloudflare\.com|"
-    r"(?:endsWith|includes|hostname)[^\n]{0,40}trycloudflare\.com",
+    r"(?:endsWith|includes|hostname)[^\n]{0,40}trycloudflare\.com|"
+    # Containment check on the bare domain (`"trycloudflare.com"
+    # in line`) is detection code, not a tunnel endpoint; a real
+    # hostname has a subdomain and still fires.
+    r"[\"']trycloudflare\.com[\"']\s+in\b",
     re.IGNORECASE)
 # chmod-777 fired 11 times: real targets (chmod 777 <binary>,
 # docker exec ... chmod -R 777 /workspace) stay risky, but
@@ -648,6 +654,21 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
         blob = re.match(r"[A-Za-z0-9+/]{200,}={0,2}", line[at:])
         if blob and len(set(blob.group(0).rstrip("="))) <= 2:
             return True
+        # An embedded HTML template assigned to an HTML/TEMPLATE
+        # name (the v0.22.0 dataset's HTML_B64, three copies of
+        # one skill) is a transparent asset, like the raster
+        # data URIs above; the decoded prefix must actually be
+        # markup, so a payload merely named HTML still fires.
+        if blob and re.search(r"\b\w*(?:html|template)\w*\s*=",
+                              line[:at], re.IGNORECASE):
+            try:
+                head = base64.b64decode(
+                    blob.group(0)[:96], validate=True)
+            except (binascii.Error, ValueError):
+                head = b""
+            if head.lstrip().lower().startswith(
+                    (b"<!doctype html", b"<html")):
+                return True
         return bool(re.search(
             r"data:(?:image/(?:png|jpe?g|gif|webp|avif|x-icon)|"
             r"font/[\w.+-]+|application/(?:x-)?font[\w.+-]*)"
@@ -719,6 +740,12 @@ def _mention_only(rule: str, line: str, at: int) -> bool:
             return bool(_TELEGRAM_OWN_BOT.search(line)
                         and not _SECRET_WORD.search(rest))
         if "trycloudflare" in matched:
+            # A backticked bare domain in prose names the tunnel
+            # service without giving an endpoint to send to.
+            if at > 0 and line[at - 1] == "`" and re.match(
+                    r"trycloudflare\.com`", line[at:],
+                    re.IGNORECASE):
+                return True
             return bool(_TUNNEL_MENTION.search(line))
         return bool(_WEBHOOK_PLACEHOLDER.search(line))
     if rule == "rm-rf-home":

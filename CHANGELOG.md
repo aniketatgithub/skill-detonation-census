@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.27.0 - 2026-12-18
+- Risky-queue guards from the next clusters in the v0.22.0
+  dataset: `long-base64-blob` no longer fires on an embedded
+  HTML template assigned to an HTML/TEMPLATE name when the
+  decoded prefix is actually markup (the dataset's HTML_B64,
+  three copies of one skill), while a payload merely named
+  HTML and an unnamed blob still fire; `webhook-exfil` no
+  longer fires on tunnel-domain mentions (a containment check
+  in detection code, a backticked bare domain in prose),
+  while a real tunnel hostname with a path still fires.
+  Published dataset verdicts are unchanged; the next rescan
+  picks these up.
+
 ## 0.26.0 - 2026-12-18
 - Risky-queue guards from the next clusters in the v0.22.0
   dataset: `reads-browser-data` no longer fires on keychain
