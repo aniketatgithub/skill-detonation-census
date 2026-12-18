@@ -14,6 +14,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .detonate import detonate_script
+from .evaluate import evaluate_file
 from .fetch import code_search_sample, resolve_skill, skills_sh_leaderboard
 from .patterns import analyze_text, classify
 
@@ -120,6 +121,13 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    result = evaluate_file(args.data)
+    print(json.dumps(result, indent=1))
+    # Nonzero exit when the naming gate fails, so CI can enforce it.
+    return 0 if result["malicious_precision_pass"] else 2
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="skillcensus")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -132,6 +140,9 @@ def main() -> int:
     r = sub.add_parser("report")
     r.add_argument("data")
     r.set_defaults(fn=cmd_report)
+    e = sub.add_parser("evaluate")
+    e.add_argument("data", nargs="?", default="data/labeled.json")
+    e.set_defaults(fn=cmd_evaluate)
     args = ap.parse_args()
     return args.fn(args)
 

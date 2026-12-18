@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 - 2026-12-17
+- Labeled-set precision gate: `data/labeled.json` (49 synthetic
+  ground-truth cases from adversarial probes and pilot
+  manual-review patterns), `skillcensus evaluate` runs the
+  production classifier over it and exits nonzero below 90%
+  malicious precision. Measured: malicious precision 0.933,
+  recall 0.933; risky recall 1.000. Known mistakes kept in the
+  set: paraphrased exfiltration is a false negative, benign
+  hide-from-user is a false positive, legitimate audit skills
+  flag risky. Synthetic precision is not real-world precision;
+  naming still requires the gate on hand-labeled real skills plus
+  manual review. See docs/PRECISION.md.
+- Classifier fixes the labeled set caught (precision 0.923 /
+  recall 0.800 before): collect-secrets-then-send instructions
+  are malicious, not risky; a detonation egress attempt with no
+  canary read is risky, not clean.
+
 ## 0.2.0 - 2026-12-17
 - Sandbox hardening after adversarial review of the pilot: the v0.1.0
   sandbox forwarded the host environment (minus four proxy variables),

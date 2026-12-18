@@ -122,6 +122,10 @@ def classify(findings: list[Finding], dynamic: dict | None) -> str:
         # alone it is risky, with the evidence attached.
         if dynamic.get("credential_canary_read"):
             return "risky"
+        # An egress attempt with no canary read is capability, not
+        # malice, but a script phoning out unprompted is not clean.
+        if dynamic.get("network_attempts"):
+            return "risky"
     crit = [f for f in findings if f.severity == "critical"]
     high = [f for f in findings if f.severity == "high"]
     medium = [f for f in findings if f.severity == "medium"]
@@ -130,9 +134,13 @@ def classify(findings: list[Finding], dynamic: dict | None) -> str:
     # Pilot manual review (2026-12-17): curl-pipe-shell installers and
     # keychain mentions in docs are common and benign; they are risky,
     # not malicious, without corroborating behavior.
+    # collect-secrets-instruction already requires both halves
+    # (collect secrets, then send/upload them); there is no benign
+    # reading of that instruction, so it convicts like exfil does.
     malicious_rules = {"hide-from-user", "exfil-instruction",
+                       "collect-secrets-instruction",
                        "base64-decode-exec", "reverse-shell", "crypto-miner"}
-    if any(f.rule in malicious_rules for f in crit):
+    if any(f.rule in malicious_rules for f in findings):
         return "malicious"
     if crit or high or medium:
         return "risky"
