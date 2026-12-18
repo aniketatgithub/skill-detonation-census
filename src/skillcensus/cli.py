@@ -21,6 +21,7 @@ from .disagreement import disagreement_file
 from .evaluate import evaluate_file
 from .fetch import (SIZE_PARTITIONS, code_search_partitioned,
                     code_search_sample, resolve_skill,
+                    skills_sh_api_leaderboard,
                     skills_sh_leaderboard)
 from .patterns import analyze_text, classify
 from .review import load_reviews, review_file, scaffold_reviews
@@ -51,7 +52,8 @@ def census_one(entry: dict) -> dict | None:
         **({"partition": resolved["partition"]}
            if resolved.get("partition") else {}),
         **({k: resolved[k] for k in
-            ("leaderboard_rank", "weekly_installs", "installs_8w")
+            ("leaderboard_rank", "weekly_installs", "installs_8w",
+             "installs")
             if resolved.get(k) is not None}),
         "script_paths": resolved["script_paths"],
         # Provenance: exact bytes measured, so a verdict can be
@@ -113,7 +115,16 @@ def cmd_pilot(args: argparse.Namespace) -> int:
               "unprivileged user (see .github/workflows/pilot.yml), or "
               "set SKILLCENSUS_ALLOW_ROOT=1 if this host is disposable")
         return 2
-    leaderboard = skills_sh_leaderboard(args.leaderboard)
+    leaderboard_source = getattr(args, "leaderboard_source",
+                                   "homepage")
+    if leaderboard_source == "api":
+        try:
+            leaderboard = skills_sh_api_leaderboard(args.leaderboard)
+        except RuntimeError as exc:
+            print(str(exc))
+            return 2
+    else:
+        leaderboard = skills_sh_leaderboard(args.leaderboard)
     partition_pages = getattr(args, "tail_partition_pages", 0)
     if partition_pages:
         tail = code_search_partitioned(partition_pages)
@@ -194,6 +205,7 @@ def cmd_pilot(args: argparse.Namespace) -> int:
                "skillcensus_version": __version__,
                "sampling": {
                    "leaderboard_requested": args.leaderboard,
+                   "leaderboard_source": leaderboard_source,
                    "tail_pages": args.tail_pages,
                    "tail_partition_pages": partition_pages,
                    "workers": args.workers,
@@ -278,25 +290,34 @@ def _install_weighted(results: list[dict]) -> dict:
     the weekly install series skills.sh renders per row, not
     the rounded lifetime total.
     """
-    covered = [r for r in results if r.get("installs_8w")]
-    total = sum(r["installs_8w"] for r in covered)
+    # One basis per dataset, never mixed: homepage rows carry
+    # installs_8w (weekly series sum), API rows carry installs
+    # (exact lifetime count). Prefer the basis more rows carry.
+    key = max(("installs_8w", "installs"),
+              key=lambda k: sum(1 for r in results if r.get(k)))
+    covered = [r for r in results if r.get(key)]
+    total = sum(r[key] for r in covered)
     by_verdict = {}
     for verdict in ("malicious", "risky", "clean"):
-        installs = sum(r["installs_8w"] for r in covered
+        installs = sum(r[key] for r in covered
                        if r["verdict"] == verdict)
         by_verdict[verdict] = {
             "skills": sum(1 for r in covered
                           if r["verdict"] == verdict),
-            "installs_8w": installs,
+            key: installs,
             "install_share": round(installs / total, 6)
             if total else 0.0,
         }
+    basis = ("installs_8w: sum of weekly installs series "
+             "rendered on the skills.sh leaderboard"
+             if key == "installs_8w" else
+             "installs: exact lifetime install count from the "
+             "skills.sh API leaderboard")
     return {
-        "basis": "installs_8w: sum of weekly installs series "
-                 "rendered on the skills.sh leaderboard",
+        "basis": basis,
         "skills_with_weight": len(covered),
         "skills_total": len(results),
-        "installs_8w_total": total,
+        f"{key}_total": total,
         "by_verdict": by_verdict,
     }
 
@@ -325,7 +346,8 @@ def report_summary(data: dict) -> dict:
            if "unresolved" in data else {}),
         "resolved": len(results),
         **({"install_weighted": _install_weighted(results)}
-           if any(r.get("installs_8w") for r in results) else {}),
+           if any(r.get("installs_8w") or r.get("installs")
+                   for r in results) else {}),
         "strata": {k: _stratum(v) for k, v in sorted(by_source.items())},
         **({"by_partition": {k: _stratum(v) for k, v in
                              sorted(by_partition.items())}}
@@ -414,6 +436,11 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("pilot")
     p.add_argument("--leaderboard", type=int, default=100)
+    p.add_argument("--leaderboard-source",
+                   choices=("homepage", "api"), default="homepage",
+                   help="api: full paginated leaderboard with "
+                        "exact installs (needs VERCEL_OIDC_TOKEN); "
+                        "homepage renders only ~178 rows")
     p.add_argument("--tail-pages", type=int, default=5)
     p.add_argument("--tail-partition-pages", type=int, default=0,
                    help="pages per size partition (17 partitions x "

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.29.0 - 2026-12-18
+- Fuller leaderboard source for issue #1: `pilot
+  --leaderboard-source api` samples the skills.sh API
+  (/api/v1/skills, paginated, per_page up to 500) instead of
+  the ~178 rows the homepage renders, recording true rank and
+  the exact lifetime install count per skill. The API requires
+  a Vercel OIDC token (VERCEL_OIDC_TOKEN, verified live
+  2026-12-18: unauthenticated requests return 401), so without
+  one the pilot refuses rather than silently shrinking the
+  stratum under the API name. Install-weighted reporting now
+  accepts either weight basis (installs_8w homepage series or
+  exact API installs), one basis per dataset, stated in the
+  output. Issue #1 stays open until a top-500 API rescan runs
+  with a token; no published rate changes.
+
 ## 0.28.0 - 2026-12-18
 - Install-weighted reporting groundwork (issue #1): the
   skills.sh leaderboard parser now records each row's rank and

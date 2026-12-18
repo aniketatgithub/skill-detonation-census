@@ -1219,3 +1219,44 @@ def test_install_weighted_report_states_coverage():
     plain = {"results": [{"source": "github-code-search",
                           "verdict": "clean", "dynamic": []}]}
     assert "install_weighted" not in cli.report_summary(plain)
+
+
+def test_api_leaderboard_parse_and_weight_basis():
+    # Issue #1 fuller source: API rows carry exact installs and
+    # true leaderboard rank; non-GitHub rows consume their rank.
+    from skillcensus import cli
+    from skillcensus.fetch import (parse_api_leaderboard,
+                                   skills_sh_api_leaderboard)
+    payload = {"data": [
+        {"slug": "find-skills", "source": "vercel-labs/skills",
+         "installs": 24531, "sourceType": "github"},
+        {"slug": "mintlify", "source": "mintlify.com",
+         "installs": 9000, "sourceType": "well-known"},
+        {"slug": "react", "source": "expo/skills",
+         "installs": 3842, "sourceType": "github"}],
+        "pagination": {"page": 0, "perPage": 3, "hasMore": True}}
+    rows = parse_api_leaderboard(payload)
+    assert [r["leaderboard_rank"] for r in rows] == [1, 3]
+    assert rows[0]["installs"] == 24531
+    assert rows[0]["source"] == "skills.sh-api"
+    # No token: refuse loudly, never homepage under the API name.
+    import os
+    saved = os.environ.pop("VERCEL_OIDC_TOKEN", None)
+    try:
+        try:
+            skills_sh_api_leaderboard(500)
+            raise AssertionError("expected RuntimeError")
+        except RuntimeError as exc:
+            assert "VERCEL_OIDC_TOKEN" in str(exc)
+    finally:
+        if saved is not None:
+            os.environ["VERCEL_OIDC_TOKEN"] = saved
+    data = {"results": [
+        {"source": "skills.sh-api", "verdict": "risky",
+         "installs": 250, "dynamic": []},
+        {"source": "skills.sh-api", "verdict": "clean",
+         "installs": 750, "dynamic": []}]}
+    w = cli.report_summary(data)["install_weighted"]
+    assert w["installs_total"] == 1000
+    assert w["by_verdict"]["risky"]["install_share"] == 0.25
+    assert "exact lifetime" in w["basis"]

@@ -25,6 +25,7 @@ import sys
 import tempfile
 import time
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -124,6 +125,79 @@ def skills_sh_leaderboard(limit: int = 200) -> list[dict]:
                                  headers={"User-Agent": "skill-census/0.1"})
     html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
     return parse_leaderboard_html(html, limit)
+
+
+def parse_api_leaderboard(payload: dict, start_rank: int = 1) -> list[dict]:
+    """Parse one /api/v1/skills page (docs at skills.sh/docs/api).
+
+    Rank is the position in the full leaderboard, so non-GitHub
+    rows (well-known sources we cannot resolve to a repo) still
+    consume their rank; skipping them must not renumber the rest.
+    ``installs`` is the exact lifetime count the API returns.
+    """
+    rows = []
+    for i, item in enumerate(payload.get("data") or []):
+        if item.get("sourceType") != "github":
+            continue
+        source = item.get("source") or ""
+        owner, _, repo = source.partition("/")
+        skill = item.get("slug") or ""
+        if not (valid_name(owner) and valid_name(repo)
+                and valid_name(skill)):
+            continue
+        entry = {"owner": owner, "repo": repo, "skill": skill,
+                 "source": "skills.sh-api",
+                 "leaderboard_rank": start_rank + i}
+        if isinstance(item.get("installs"), int):
+            entry["installs"] = item["installs"]
+        rows.append(entry)
+    return rows
+
+
+def skills_sh_api_leaderboard(limit: int = 500,
+                              token: str | None = None) -> list[dict]:
+    """Top-``limit`` leaderboard via the skills.sh API.
+
+    The homepage renders only ~178 rows; the API paginates the
+    full leaderboard (per_page up to 500) with exact install
+    counts. It requires a Vercel OIDC token (VERCEL_OIDC_TOKEN);
+    without one this raises instead of silently falling back to
+    the homepage, which would shrink the stratum while keeping
+    its name.
+    """
+    token = token or os.environ.get("VERCEL_OIDC_TOKEN")
+    if not token:
+        raise RuntimeError(
+            "skills.sh API needs VERCEL_OIDC_TOKEN (Vercel OIDC, "
+            "see skills.sh/docs/api); refusing to fall back to "
+            "the homepage stratum under the API name")
+    rows: list[dict] = []
+    page = 0
+    fetched = 0  # leaderboard rows seen, incl. non-GitHub
+    while len(rows) < limit:
+        per_page = min(500, limit - len(rows) + 50)
+        url = ("https://skills.sh/api/v1/skills?view=all-time"
+               f"&page={page}&per_page={per_page}")
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "skill-census/0.1",
+            "Authorization": f"Bearer {token}"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise RuntimeError(
+                f"skills.sh API page {page} returned "
+                f"{exc.code}; check the OIDC token is fresh "
+                "(they rotate roughly every 12 hours)") from exc
+        batch = parse_api_leaderboard(payload,
+                                      start_rank=fetched + 1)
+        fetched += len(payload.get("data") or [])
+        rows.extend(batch)
+        if not (payload.get("pagination") or {}).get("hasMore") \
+                or not payload.get("data"):
+            break
+        page += 1
+    return rows[:limit]
 
 
 # Returned instead of a page when the server asks for a long
