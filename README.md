@@ -116,14 +116,17 @@ exfiltrate/hide-from-user instruction. A legitimate security-audit
 skill that names the credential paths it checks, with a never-send
 constraint, is not classified malicious. Pattern analysis still
 misses paraphrased malice; verdicts are a floor, and manual review
-gates naming. Measured on a 49-case labeled set
-(`data/labeled.json`, synthetic ground truth from adversarial
-probes and pilot manual-review patterns): malicious precision
-0.933, recall 0.933, against a pre-set 90% precision gate for
-naming. That proves behavior on known shapes, not real-world
-precision; the gate counts for naming only when the same evaluator
-passes on hand-labeled real skills. Detail: `docs/PRECISION.md`;
-reproduce with `python3 -m skillcensus evaluate data/labeled.json`.
+gates naming. Measured on a 49-case synthetic labeled set
+(`data/labeled.json`): malicious precision 0.933, recall 0.933.
+Measured on 200 real labeled skills (`data/labeled-real.json`, the
+MalSkills ground-truth set, 100 malicious + 100 benign, fetched
+live and hash-verified, text never republished here): malicious
+precision 0.982 (55/56, 95% Wilson lower bound 0.9055), recall
+0.55. Precision clears the pre-set 90% naming gate including its
+lower bound; recall is the weak side, a clean verdict is not a
+safety claim, and manual review still gates naming. Detail:
+`docs/PRECISION.md`; reproduce with
+`python3 -m skillcensus evaluate data/labeled-real.json`.
 
 ## Maintenance ceiling and no SLA
 

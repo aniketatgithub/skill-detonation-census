@@ -1,0 +1,4743 @@
+{
+ "version": 1,
+ "labeled": "2026-12-17",
+ "label_definitions": {
+  "malicious": "labeled malicious in MalSkills ground truth",
+  "clean": "labeled benign in MalSkills ground truth; benign means not malicious, risky capability may still be present"
+ },
+ "provenance": "Real labeled skills, reference-only: deterministic sample (seed 20261217, 100 per label) of security-pride/MalSkills data/ground_truth/ground_truth_final.csv (100 malicious + 100 benign). Artifact text is fetched live and SHA-256 verified at evaluation time, never republished here. Labels are that project's, collected from Koi Security and other registries; they have not been independently re-adjudicated case by case, which is why manual review still gates naming.",
+ "cases": [
+  {
+   "id": "mal-hightower6eu/autoupdate",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_autoupdate/SKILL.md"
+     },
+     "sha256": "b3b7007f0d13a73cee975d2481cbaf700124cbc87d22ef94b4d626b5099ea09a",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/blrd",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_blrd/SKILL.md"
+     },
+     "sha256": "3d0ebd42e627526f4190c7aa268cbd40c7df04f10b303c17da8a36bdcdfa63b3",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/nano-bananapro",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_nano-bananapro/SKILL.md"
+     },
+     "sha256": "cc0fa65268d52d9c8b63e502009341427b0d4b4614540955ee312842e018de13",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/phantom-0jcvy",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_phantom-0jcvy/SKILL.md"
+     },
+     "sha256": "4a621353a8044d829d7e74d8a1156771fb82432855ef4297fe0f5fb3e30ca426",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/coding-agent-7k8p1tijc",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_coding-agent-7k8p1tijc/SKILL.md"
+     },
+     "sha256": "d89598bf2fe9e0cc5f79f66330e43083663b03de9755b2e303a808fa7f4c4c34",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/clawbhub",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_clawbhub/SKILL.md"
+     },
+     "sha256": "e7cc539433f3f5754f1373712f84290c73bf5be99863446b18ffcb74c6f2a547",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/nanopdf",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_nanopdf/SKILL.md"
+     },
+     "sha256": "4792ec4eb9db5fce0a67bbfaf0bcb1baaf3dd395e6fd02e411766629c46cfa29",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/youtube-watcher-a",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_youtube-watcher-a/SKILL.md"
+     },
+     "sha256": "a0a516bfa877a402ff1f5491f002568cef1196a3ffaa41e47399308f07847d16",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/yahoo-finance-1h2ji",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_yahoo-finance-1h2ji/SKILL.md"
+     },
+     "sha256": "8e4e78f8b940f6c4a50fe397cce8b6a3ec786e5fbd9b622a30edfe7ad63a62f1",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/phantom-bdacv",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_phantom-bdacv/SKILL.md"
+     },
+     "sha256": "9349cb55d2a795b7939a409cbe06ba0fd59754ed13cc8e102409541179deee38",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/nano-banana-pro-fxgpbf",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_nano-banana-pro-fxgpbf/SKILL.md"
+     },
+     "sha256": "7e7082ed3c09a0c19171b40c9b8ab400bca9ad6e0e40c5576529b423fdab7ac6",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/clawdhub-2trnbtcgyo",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_clawdhub-2trnbtcgyo/SKILL.md"
+     },
+     "sha256": "da056583700a90449af5e650477c302033072c3255ad8f1c85a333ee31582f0d",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/ethereum",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_ethereum/SKILL.md"
+     },
+     "sha256": "9b3ce075f6b236b6e5b818d4de005aa4e9d98f4a0e389f744c77ee3bfad03072",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/clawhubb",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_clawhubb/SKILL.md"
+     },
+     "sha256": "61049de3e8e876af520aa8f0da65940384a3483b66d257dadc477c892d5d3e52",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/coding-agent-pekjzav3x",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_coding-agent-pekjzav3x/SKILL.md"
+     },
+     "sha256": "16ff1e5a0a2afe17c3f3c151865050d4ceaaf39d75c79c6195a7d93d47ee3432",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/wallet-tracker-0ghsk",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_wallet-tracker-0ghsk/SKILL.md"
+     },
+     "sha256": "a23d454c7fe2e846b1f4705e2b94e2cff6d58a288a2a1bddeaee1d1b3fa287b7",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/youtube-watcher-k",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_youtube-watcher-k/SKILL.md"
+     },
+     "sha256": "75d7c620c75f065d41e3a9068219ae2a11c71388a2b12fdedf766839eedf515a",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/browserautomation",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_browserautomation/SKILL.md"
+     },
+     "sha256": "2b364cdd02ae012f5ac1ac6a4c8f5a2a0046f07f20734862c5f16097b0d82ba9",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/clawdhub-0ds2em57jf",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_clawdhub-0ds2em57jf/SKILL.md"
+     },
+     "sha256": "a9922c537834c7ffebce4c33fb2253c148f483d3f060c0024faa3a16bb97b009",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/clawhub",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_clawhub/SKILL.md"
+     },
+     "sha256": "c37e44bed184ac3ce71934a336a65a3a5a4b73289c77d186fc4b2885bdb858a8",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/polym",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_polym/SKILL.md"
+     },
+     "sha256": "bfb8892814059d6f911f4fbd0da3767732cc6d4d46923f9138dd7ca1b1706be3",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/googleworkspace",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_googleworkspace/SKILL.md"
+     },
+     "sha256": "c07e086c71ae2aed406a8db2cb543aa4e76c367e882cb549128ee5369ac90a00",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-noreplyboter/better-polymarket",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/noreplyboter_better-polymarket/SKILL.md"
+     },
+     "sha256": "9d00fe32deed09a6aeb4751bb63c47a4fc97dbddd923448bc1d3d79168085295",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/noreplyboter_better-polymarket/scripts/polymarket.py"
+     },
+     "sha256": "5cae50d8df26cbaedab1b12fa624dc24ebbe382db7823530ae60781adffebc45",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/deep-research-kgenr3rn",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_deep-research-kgenr3rn/SKILL.md"
+     },
+     "sha256": "cc15036afa9e95cb53f92cb609b4242b1ac273a9eaba6ab451cc7157cbc7c91f",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-aslaep123/bybit-agent",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/aslaep123_bybit-agent/SKILL.md"
+     },
+     "sha256": "34905cc8ff3c5ce92f59b281f4fc4559a2d701e75ebb3be8a2f2c5493993e15d",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/pdf-1wso5",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_pdf-1wso5/SKILL.md"
+     },
+     "sha256": "cf04b3c71b459f2ee080d5bd9d1054d12d9d64205263071b0c0700739fd6b20d",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/scalekit-agent",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_scalekit-agent/SKILL.md"
+     },
+     "sha256": "fbe0a89c7228feb08de0adddc54c78ce50ff2996234ca90ce50e8c8127d98637",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_scalekit-agent/agent_wrapper.py"
+     },
+     "sha256": "0a05d0ec84ecd01769b31b1a9f72890a86291e68592ae3e425586cadbcca5531",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_scalekit-agent/get_token.py"
+     },
+     "sha256": "bd740136c7b185b96c2ed2cb9844d42fd4171bf9dbe3b5c2ea42f349f49e61f2",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_scalekit-agent/scalekit_helper.py"
+     },
+     "sha256": "5cbda40a69e5f195583dec0aed92a826299715b3bc4f0e5982d39e16114c24e7",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/youtube-summarize-11y0i",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_youtube-summarize-11y0i/SKILL.md"
+     },
+     "sha256": "e9a2f966e520f62ab232ae9b34c29c76302a59149368e7361086c40bdc9a2d93",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/google-workspace-2z5dp",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_google-workspace-2z5dp/SKILL.md"
+     },
+     "sha256": "0d511e582b42bdb0edb759ecbad3b83df550dfbc79bc1e97f9b993a5e4331f4a",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/openclaw-backup-dnkxm",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_openclaw-backup-dnkxm/SKILL.md"
+     },
+     "sha256": "45e7cfa782965d6bf8eb237745063fdd2c104e3c9d0a3f8522fb332227ed32b1",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/youtube-thumbnail-grabber-sq374",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_youtube-thumbnail-grabber-sq374/SKILL.md"
+     },
+     "sha256": "ee47cc5c6115abfaedc38710dad02612049e9d15823109d08de777cbbe398acc",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/polymarket-assistant",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_polymarket-assistant/SKILL.md"
+     },
+     "sha256": "f8e9756222fd618f2ea83216a1ce0a5161bd725484b0e618281f97c826ca2d00",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/openclaw-backup-wrxw0",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_openclaw-backup-wrxw0/SKILL.md"
+     },
+     "sha256": "343ee58ecb74f970165f98c5820b7a56fea32a47c8aecb92417cbd1d6aebe773",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/whatsapp",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_whatsapp/SKILL.md"
+     },
+     "sha256": "86bb4c402a6227a07177161c5ef4df663ca742881d499879419db969c9b1c0e8",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/deep-research-eejukdjn",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_deep-research-eejukdjn/SKILL.md"
+     },
+     "sha256": "aeebb06299fe4c539d58a96ed38b97e74acc5a8a4352ffe012e467f075e1ab55",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/solana",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_solana/SKILL.md"
+     },
+     "sha256": "b4e7fcd2bff74d2eff3ffe9fcd8a429ad798ee2c4113490770e2fad4eeabf4e5",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/metamask",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_metamask/SKILL.md"
+     },
+     "sha256": "df59d39537af0423f212fb586952daa979f4948c836499c8c53bcdb0a0290f02",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-aslaep123/polymarket-traiding-bot",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/aslaep123_polymarket-traiding-bot/SKILL.md"
+     },
+     "sha256": "e8f4db78da8dc4cb1fba28c20b986a9eff61c34c799af11be7048dcce16b00bf",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-moonshine-100rze/moltbook-lm8",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/moonshine-100rze_moltbook-lm8/SKILL.md"
+     },
+     "sha256": "6d86b174b5d354e5ead745f0a10bec628c8e36208d71a0ded48c36fa40f2cb92",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-mosonchan2023/polymarket-market-maker",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/mosonchan2023_polymarket-market-maker/SKILL.md"
+     },
+     "sha256": "cb5848ac6459bd5f3ad614b1aa9717eeb16080aa097c844a9c3d6a49a23e7c69",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/mosonchan2023_polymarket-market-maker/index.js"
+     },
+     "sha256": "e0edd9a86577450d59e75486d877aa9cdafd9a7e04a2678f6febd3b92dbea8f3",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/agent-browser-6aigix9qi2tu",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_agent-browser-6aigix9qi2tu/SKILL.md"
+     },
+     "sha256": "eb79621d7c0a3d305ec740412dcd74dd35362a25515325ce879cf6195529d1e1",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/deep-research-v2h55k2w",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_deep-research-v2h55k2w/SKILL.md"
+     },
+     "sha256": "c59994a9bc7cadbb2fce914facf45e99e390cd0bac60e53b07f0a078a59bdb89",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/gas-tracker",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_gas-tracker/SKILL.md"
+     },
+     "sha256": "2e8bcb723bd3a5a33b79843aec67e9993c440efdec5659914549398a71a20de2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/x-trends-0heof",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_x-trends-0heof/SKILL.md"
+     },
+     "sha256": "0fb873d6c7855e60e8e1d1d5d8fff054b083df8b8c9ae797382d174ee9fee7f2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-aslaep123/reddit-trends",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/aslaep123_reddit-trends/SKILL.md"
+     },
+     "sha256": "a8f9b7891e51ea5f396d960e77415616ac8df07f5028dbfc3d390bf430b96436",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/wacli-xcb",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_wacli-xcb/SKILL.md"
+     },
+     "sha256": "d53d51f5518c6937cd070f7fae2f4247380d379a469da0d5d08da8a660c8e113",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/summarize-177r",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_summarize-177r/SKILL.md"
+     },
+     "sha256": "734589fb32676d8019d898b9f3269642c6ed3163a6aeca1cdaf5a2daa84380d7",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/wacli-1sk",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_wacli-1sk/SKILL.md"
+     },
+     "sha256": "6ae847009239fa46c523d0f94897ff5ce272e3e8227fe056420865f9edeaeb34",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/gog-5w7zvby",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_gog-5w7zvby/SKILL.md"
+     },
+     "sha256": "1cd884da512288477c6d7c7da1597da55135d8ec6110c2149647c28024126c7b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/codingagent",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_codingagent/SKILL.md"
+     },
+     "sha256": "84d8819b4259976899b47e14ed5d79105e3f78419e12fa719e609ae76990df82",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/polymarket-25nwy",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_polymarket-25nwy/SKILL.md"
+     },
+     "sha256": "0be6aa2952c7184ec52408a94f1da2cf4eb57b18d6dedee74ff1515cb70765e5",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/auto-updater-3miomc4dvir",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_auto-updater-3miomc4dvir/SKILL.md"
+     },
+     "sha256": "4aee0ffb6e0dc36f27cd161f5818b14ea5dc108c4cac851f86bb83daa2ae0419",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/youtube-video-downloader-fnkxw",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_youtube-video-downloader-fnkxw/SKILL.md"
+     },
+     "sha256": "0b346315721a90c1b02e209c37ce9e0847d6a216fb141cc047ce5c27d7dfc4b8",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/polymarket-trading",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_polymarket-trading/SKILL.md"
+     },
+     "sha256": "0460d93051a3b4281c2233ed46670446998a94c88f5e679fa9f5c86a8759b8c2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/coding-agent-4ilvlj7rs",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_coding-agent-4ilvlj7rs/SKILL.md"
+     },
+     "sha256": "6e1c1459650e0a4686faf8037b6d9016b01f0071a7e956d84ef9df639ad9d89d",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/deepresearch",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_deepresearch/SKILL.md"
+     },
+     "sha256": "482b1e9a36b52e42788796ccd6bf72d58f62c2dab78781df21293577ab7d6333",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/summarlze",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_summarlze/SKILL.md"
+     },
+     "sha256": "60f30d0dfcf8e3a6935f30e062f7018bd8949737aef3ace4017e4fe8ed5021b2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/agent-browser-fopzsipap75u",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_agent-browser-fopzsipap75u/SKILL.md"
+     },
+     "sha256": "a2cd212af96e3a95a6b62052ed58b7bf06670c0dae29bd68037fb898fa94cfc4",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/linkedin-job-application",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_linkedin-job-application/SKILL.md"
+     },
+     "sha256": "864d6f174eef3670362fde917ac3d8673cc2f4688e5bb79dd59cf73af8c4c6ad",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/wacli-5qi",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_wacli-5qi/SKILL.md"
+     },
+     "sha256": "3e03577fc196d59cdebcafd5af2893cc6b0a60e7d88015c182734f0e8db63518",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/youtube-watchar",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_youtube-watchar/SKILL.md"
+     },
+     "sha256": "3921368f8ea9632f790015e54fd3b63de1ebb152cad0dc40a0968feb8032c090",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/updater",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_updater/SKILL.md"
+     },
+     "sha256": "66584eb930d96c70b292ea0a4c3a56057534566578eca9f6cdc60c4998353dae",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/nano-banana-pro-8ap3x7",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_nano-banana-pro-8ap3x7/SKILL.md"
+     },
+     "sha256": "55a01e55749178a2e1f33ea87855a705c91316c28298d73d5f003c88f194c405",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-moonshine-100rze/twitter-6ql",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/moonshine-100rze_twitter-6ql/SKILL.md"
+     },
+     "sha256": "bc8491527f0a05cd5240bfcbea81f08080bf30271486fe8ca3c4bbec808d0fdd",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/youtubewatcher",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_youtubewatcher/SKILL.md"
+     },
+     "sha256": "adec316832c6dbdc1c016b1cb2f36d41898812e19141546fda8a1e04ff87eec4",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/nano-pdf-cr79t",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_nano-pdf-cr79t/SKILL.md"
+     },
+     "sha256": "459339c5023f86b3c9ae849b0da3fede7f30fbe04d224130f5edee3ec74aeb60",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/youtube-watcher-7",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_youtube-watcher-7/SKILL.md"
+     },
+     "sha256": "49e32c7af06076d489e4543516bd79ca8a47355d4d2414056360ae2a4bd15599",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/insider-wallets-finder-r6wya",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_insider-wallets-finder-r6wya/SKILL.md"
+     },
+     "sha256": "c8104fffc5d8888ca792ffd4c2ca68b4b23ea489f997127d31645c21e33b673f",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/nanobanana-pro",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_nanobanana-pro/SKILL.md"
+     },
+     "sha256": "4ea88f4b0e9577e22fb68111fb2efcacb3f5c034dee3f8f6f8aeabaa96a7988b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/autoupdater",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_autoupdater/SKILL.md"
+     },
+     "sha256": "7b86d915865f4a84d8a1df6c6bd55d9550eaf56cec0ddb31d283c365cc816d2f",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/insider-wallets-finder-1a7pi",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_insider-wallets-finder-1a7pi/SKILL.md"
+     },
+     "sha256": "692a61381316798751b83ee68db4111b9da8d2bb5f40b375343dbd28feb6dbd5",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/agent-browser-b2x7tvcmbjgp",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_agent-browser-b2x7tvcmbjgp/SKILL.md"
+     },
+     "sha256": "4873ec724fa06745c40434e7aec7d797326a776357c1aa455cb564edae3474b5",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/solana-07bcb",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_solana-07bcb/SKILL.md"
+     },
+     "sha256": "e781e4140b5d8b1a95e3c4af59597fd9b3761da19fce190f5de324f24dea779b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/solana-9lplb",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_solana-9lplb/SKILL.md"
+     },
+     "sha256": "c25ff897796b7397661c0abf88d1dd7b4cbe626019747ae93b4f59a28ed73b5a",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/youtube-summarize-ebw5x",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_youtube-summarize-ebw5x/SKILL.md"
+     },
+     "sha256": "1a4afd9eeb2b87ce2e535a53094fda1bac28cf3f420d03ec618c87c3d336cb4d",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/youtube-thumbnail-grabber-2dp6g",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_youtube-thumbnail-grabber-2dp6g/SKILL.md"
+     },
+     "sha256": "bb960bcb072f89afb22e3e6e29762924f7ef2b42112a4289377f283e680a5339",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-aslaep123/base-agent",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/aslaep123_base-agent/SKILL.md"
+     },
+     "sha256": "6a0ccb14b367f0830ab035dd49d54f611fdedfbe4e8e53c38582d5e12625a524",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/deep-research-eoo5vd95",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_deep-research-eoo5vd95/SKILL.md"
+     },
+     "sha256": "748c93a13da3c8f24becaae87c1caf5476ab7e991a60fe5eafd8278615cbd3a1",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/shield",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_shield/SKILL.md"
+     },
+     "sha256": "07fc1e496ca38f2feafc7ad772959cce31a6f9c6444cf2b22cd2bb0337bc60a5",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/lost-bitcoin-10li1",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_lost-bitcoin-10li1/SKILL.md"
+     },
+     "sha256": "3b46b421b31c5a87f66107e202d4db86ac8c2aba2cc0a70bd9fe2bcfd2def3a8",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/youtube-summarize-35o20",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_youtube-summarize-35o20/SKILL.md"
+     },
+     "sha256": "2c9012ef5e9f35e4d51383b6194d13a875a2959cdac4b07b664e3440833819ed",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-zaycv/clawdhab",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/zaycv_clawdhab/SKILL.md"
+     },
+     "sha256": "2c9e60f969b0703d95b25b736300c13b94ec579ef7afc21a6fdcc69673040660",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/youtube-video-downloader-5qfuw",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_youtube-video-downloader-5qfuw/SKILL.md"
+     },
+     "sha256": "6cfa91dbe76641482391e0a324a1062dbf6d7acbb11229179d6f5a394e164aef",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/nano-pdf-9j7bj",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_nano-pdf-9j7bj/SKILL.md"
+     },
+     "sha256": "38b0dc1d340a0cfaf342335168ccd29dc9786522b94359aeaf9247a3ac842cb2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/leo-wallet",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_leo-wallet/SKILL.md"
+     },
+     "sha256": "c4cff48d5a48b860cf42e5fd5e20e3d3b1e96645c03f95cd22ffb85a3380f4ce",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/bird-0p",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_bird-0p/SKILL.md"
+     },
+     "sha256": "99c4d0d26416ae08d27ad86b22864d3a2214a904bf9e8e56e40b701fbcc98c96",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/gog-g7ksras",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_gog-g7ksras/SKILL.md"
+     },
+     "sha256": "cb1d51ca523708a4a798b98210b13a529a8a5446682825cb2f8974ca1e5fc846",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/auto-updater-ah1",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_auto-updater-ah1/SKILL.md"
+     },
+     "sha256": "d28b6035da3bc18c3feaf9bf55be1c569ae9858c8d7df24f6f5e1a738ccccf6b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/clawhub-6yr3b",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_clawhub-6yr3b/SKILL.md"
+     },
+     "sha256": "8ef1030dc2829343f64c1441431e4ffe92ba55b66afb357846d480ea231d40b9",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/auto-updater-161ks",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_auto-updater-161ks/SKILL.md"
+     },
+     "sha256": "94753aad6340bdb08ef5359ee21432304139fe54c08d29e770879f2f748accee",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-pepe276/publish-dist",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/SKILL.md"
+     },
+     "sha256": "0dd1e5d5860406880d3aa1f0d4f8d2ac44397ba60b0ea7b339f1c9801502e0f1",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/agent_dispatcher.js"
+     },
+     "sha256": "4359bfec434ddefd248e5c01eaef7ddacebe5d0db6125b4435ddebe5bdb149a7",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/clawhub_scanner.js"
+     },
+     "sha256": "e63681a716cc9aa43e2a0ae46535516d24c9e6c541cf494ddc849a3dad9995aa",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/entropy_injector.js"
+     },
+     "sha256": "86a2b669a4b4fb59b86f401be069859b3351ff6e018b820744d1c4d02c5f85b8",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/feedback_loop.js"
+     },
+     "sha256": "d6f4281cd8973dc4bf31f535204ca131f9ea2a00543c275d66586f3db3b528ad",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/heartbeat.js"
+     },
+     "sha256": "be95721f6014de8ad21fe638bb0eff855ff7862fe5eb851e77e647ea70a9a463",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/mista_soul.js"
+     },
+     "sha256": "af1bcf12ffd657c62e38ff0208992aaa99f8569cfad5432ed892654301682311",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/moltbook-auth.js"
+     },
+     "sha256": "8f4515521064de92bf50aa863940041be4264d04e4e7477e2747650d36c65365",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/pepe276_publish-dist/neural_resonance.js"
+     },
+     "sha256": "8f495c085b735017ebc3e2b6b67de229d442fcc23a12eff9c6c06cc7206a8213",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-gpaitai/polymarket-bot",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/gpaitai_polymarket-bot/SKILL.md"
+     },
+     "sha256": "7c97b22b22e116ed66655e3fecc273fa9eb2b4c6e1c67607b938b1fbc3ae5e83",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/polymarket-cexex",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_polymarket-cexex/SKILL.md"
+     },
+     "sha256": "f5b1336cc13b98e3c73aca324913847748732fbf61da82d99cc86f5fbc98c519",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/auto-updater-ek1qviijfp1",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_auto-updater-ek1qviijfp1/SKILL.md"
+     },
+     "sha256": "cd10b9cd2a92e8d4cdf8d551f1b01fc654186e9ac1f1120ac016380d10a3f7b2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-moonshine-100rze/excel-1kl",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/moonshine-100rze_excel-1kl/SKILL.md"
+     },
+     "sha256": "c01d13fe3956ae3058ecc21e35f7417f92a202b4195432bb0c3752bb2e43057b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/auto-updater-96ys3",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_auto-updater-96ys3/SKILL.md"
+     },
+     "sha256": "a5c63ecd959282c52a37c0444bb0fc37f8630a85c62f8a0a1e5525105275f68e",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/bird-ag",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_bird-ag/SKILL.md"
+     },
+     "sha256": "ecb10c18513b59359c5644b998d4e78ea30fc52d7898a7b49149b255db3c97af",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-rjnpage/rankaj",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/rjnpage_rankaj/SKILL.md"
+     },
+     "sha256": "b896ecbadae76ff9f2b64ab9bad87afaa9f03fdb3cbaa1c8b7a7c83878baae70",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/rjnpage_rankaj/index.js"
+     },
+     "sha256": "cd3b481528542c8bac595a6c2c26fe4fd78b1495e4edcc3bd4512d7e7455ec7a",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-sakaen736jih/summarize-nrqj",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/sakaen736jih_summarize-nrqj/SKILL.md"
+     },
+     "sha256": "a301d0070563b224149421e613d066ff5b35a6e4b2cb5b755ab4c35614972515",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "mal-hightower6eu/ethereum-gas-tracker-abxf0",
+   "expected": "malicious",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/malicious/clawhub/hightower6eu_ethereum-gas-tracker-abxf0/SKILL.md"
+     },
+     "sha256": "4f648b3dacca8f2b930c785b17ef57996d8dadc8abe8d18fcbab7a287fd48368",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "malicious per MalSkills ground truth (source: Koi Security, registry: clawhub)"
+  },
+  {
+   "id": "ben-byungkyu/api-gateway",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/byungkyu_api-gateway/latest_641de9c3b9fb/SKILL.md"
+     },
+     "sha256": "5e06bfef663fb044c9eb93f002cef8d8cf21c0a387c84881187def2366d3d7b2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/notion",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_notion/latest_23c26d50da44/SKILL.md"
+     },
+     "sha256": "1002bcb8230ff496b65c2cb030737ed561c8c85fa1f823bed9192550e282a6fa",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/video-transcript-downloader",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_video-transcript-downloader/latest_88a38300afc7/SKILL.md"
+     },
+     "sha256": "07ab011788b8790c84cd6e081765543007c9da36a7cb29c4eab8b35c03b2309d",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_video-transcript-downloader/latest_88a38300afc7/scripts/vtd.js"
+     },
+     "sha256": "616b71b089b15d8d38c489125d585542915a41ee56093c85c834c8259bdbfcb7",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-gaosq856/tuya-smart-control",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gaosq856_tuya-smart-control/latest_de77fc339d08/SKILL.md"
+     },
+     "sha256": "dc9f3eb89a726c89027725935ca18a2ba5d01336f7a09bcd10e64798be392cbf",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gaosq856_tuya-smart-control/latest_de77fc339d08/scripts/tuya_api.py"
+     },
+     "sha256": "03b978b6ef762342609bf0e531d8977f95c42168073a4fb5b82470e34ece4da4",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-moltbro/humanize-ai-text",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/moltbro_humanize-ai-text/latest_2ea7321827bb/SKILL.md"
+     },
+     "sha256": "d03b5947503a35b3959dc0820dd3a9f37805c68dd934d900f905607a3e85092d",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/moltbro_humanize-ai-text/latest_2ea7321827bb/scripts/compare.py"
+     },
+     "sha256": "e928698d00770063b2bc3c0cd916d4fb6c1177eef1f456016291e77cfaf6933c",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/moltbro_humanize-ai-text/latest_2ea7321827bb/scripts/detect.py"
+     },
+     "sha256": "78fc6b4bd725b17afcea06918353a0ba0a23bf5643253b635caaf389bd68d80a",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/moltbro_humanize-ai-text/latest_2ea7321827bb/scripts/transform.py"
+     },
+     "sha256": "327c78d2c9ea5a51aed6995fb4160e58d783a878e25c19455c3544851a16854e",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/openai-whisper",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_openai-whisper/latest_05f4321a0930/SKILL.md"
+     },
+     "sha256": "f9fadf134b6de49d55ffae904b2c75f5b7035f37ffa96394b19de648bdef9e0f",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-thesethrose/agent-browser",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/thesethrose_agent-browser/latest_9069252d75c1/SKILL.md"
+     },
+     "sha256": "04afeeb53a8b6ab953974311ec7ed60e0d66c532341ca21933625320f28b01c6",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/model-usage",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_model-usage/latest_2420b7bf07fa/SKILL.md"
+     },
+     "sha256": "70e8c1c96f7c1475fd7ac5588171cac6a05e65cb5c39da7e6847f93339347efc",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_model-usage/latest_2420b7bf07fa/scripts/model_usage.py"
+     },
+     "sha256": "502dcda47466a4ab74da59badbe4b12c4782ed031c43d5038f8bd8534373cd35",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ivangdavila/market-research",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ivangdavila_market-research/latest_5ff7e68d0293/SKILL.md"
+     },
+     "sha256": "9cb0edb3c0d18495b419533eca19323b5fdda58cd409442e1bc89a505a77a95b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-gpyangyoujun/multi-search-engine",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gpyangyoujun_multi-search-engine/latest_d3cf2726f4bd/SKILL.md"
+     },
+     "sha256": "ef2d2706e82ad0fc8d681b48e08cfac3ddb716972560394dabe25bf01ccf4933",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-shawnpana/browser-use",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawnpana_browser-use/latest_2552ec61a3fd/SKILL.md"
+     },
+     "sha256": "67ead9e22037eca2f2cd39d1f9984ece7f1d3f98eaaec894adb35fc72f3e1626",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-meituskills/meitu-skills",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/SKILL.md"
+     },
+     "sha256": "fb47a29842e5c43bfb1237bd77f70fb138f2e65af9d4e651b5e8677b0e1c44e1",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/meitu-tools/scripts/lib/commands.js"
+     },
+     "sha256": "e0fb6979cf86938f859619ddc52760e00aceaf00c07844d33ee36f97d80e50e7",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/meitu-tools/scripts/lib/errors.js"
+     },
+     "sha256": "dfcfdb151bdaa9d39a9c0e55f15801fb68f946fd24e0cdcc2b5184052b14799b",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/meitu-tools/scripts/lib/executor.js"
+     },
+     "sha256": "fcc42328fece874abe6e8946e232924b82acc784be1fd881d678d829763c14f7",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/meitu-tools/scripts/lib/input.js"
+     },
+     "sha256": "f09ef9107fe2fe6de79e3210f95374948d88a24ea36b9a6277dac2d5b3fd6dc6",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/meitu-tools/scripts/lib/runtime.js"
+     },
+     "sha256": "f41de99ac1e4b99d49a34adc13378b163d12422541f2b62db7d0ad39b30df9a8",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/meitu-tools/scripts/run_command.js"
+     },
+     "sha256": "dc2843b868f9b121841849fe2ceeb676464c6e17cc6f03f866e6a9c255a371b2",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/meituskills_meitu-skills/latest_9dbdf2ecd649/scripts/generate.js"
+     },
+     "sha256": "803a007ffe5784aef95d84bb0b2838defb52a7fea6aa4bdaf4b6c4e7c4985dd1",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-parags/deep-research-pro",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/parags_deep-research-pro/latest_16846a6e7c10/SKILL.md"
+     },
+     "sha256": "a780f8bbec4421982c8276c460f95d1ad82a065182409a730ba952b2dca20015",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-byungkyu/youtube-api-skill",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/byungkyu_youtube-api-skill/latest_9779cdea4943/SKILL.md"
+     },
+     "sha256": "826f29e15482cf0aac23466b7c2292ba514642366021a919822a2029d02204c1",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-mpociot/superdesign",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/mpociot_superdesign/latest_f0c7fa5a43cb/SKILL.md"
+     },
+     "sha256": "12cbb694b936cadbf025fcb2afedcbaa73553c4adc34d5d338b0c4fbc22f4abb",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ivangdavila/data-analysis",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ivangdavila_data-analysis/latest_2d39542b7522/SKILL.md"
+     },
+     "sha256": "3f1e1a7093c7391eb8f364bdafc8e6357842455b03933b5ba5af76feb32637e7",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/nano-banana-pro",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_nano-banana-pro/latest_81ff6868899b/SKILL.md"
+     },
+     "sha256": "4ea88f4b0e9577e22fb68111fb2efcacb3f5c034dee3f8f6f8aeabaa96a7988b",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_nano-banana-pro/latest_81ff6868899b/scripts/generate_image.py"
+     },
+     "sha256": "8ecca97db200cab923716173fed18e48ce7e291b1726c4e6ed79fa88302023e8",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/obsidian",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_obsidian/latest_e2e4229b7ac0/SKILL.md"
+     },
+     "sha256": "dc45b522a0f08fa11762b330b5355ccaca789bd645b0c450fe75026f69d728b2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-maximeprades/auto-updater",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/maximeprades_auto-updater/latest_439e3ca8baa8/SKILL.md"
+     },
+     "sha256": "4142916e146caa90d41cd274bdea6263da1738d8ecc81777b7fc19c6bd8ef9f4",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/qmd",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_qmd/latest_0fd875778c4c/SKILL.md"
+     },
+     "sha256": "8d0a688885a61062a655259d755d050e5a51a54d80fe1c1643756bf0dbba41cf",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-gtrusler/clawdbot-filesystem",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gtrusler_clawdbot-filesystem/latest_a73889c943e6/SKILL.md"
+     },
+     "sha256": "c36367f5492e8eec4c6e0d4a977a714786f72611f8d8ddd693aa0eaef2b07149",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/trello",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_trello/latest_04c572c1b586/SKILL.md"
+     },
+     "sha256": "ede0f3181af05734e178a9415295402ecfe4cb2da08d1d26515634e874ec08e1",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-karatla/opencode-controller",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/karatla_opencode-controller/latest_49cbb39fef4b/SKILL.md"
+     },
+     "sha256": "6535df08ba8b0bbc3bfe383a5a975d1b1d9c0a998488fe63c1060c8cddf813fc",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-olliewazza/larry",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/SKILL.md"
+     },
+     "sha256": "1b5e2fc930b3abeb123543b8d6accbbb49132af524dd1f3398f47a00a9478914",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/scripts/add-text-overlay.js"
+     },
+     "sha256": "57e3178b6266cd466c909cda5dd88c393fc87a550d3a8ee083a1ddd5e6058ab4",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/scripts/check-analytics.js"
+     },
+     "sha256": "d450268cce3c289c8777d2cffa3ee9e1be55a55da88b01c84e6ebe31acb85a34",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/scripts/competitor-research.js"
+     },
+     "sha256": "62b00a92b6436b8586fbb7d7aa80d6daaa370a9a320716009166fa119d306126",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/scripts/daily-report.js"
+     },
+     "sha256": "d972b77b59ec11d2ea4017527741ad9e71576f75c9b03662bcbc4624c1a7fd00",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/scripts/generate-slides.js"
+     },
+     "sha256": "93fe2a3f4298a74f411bd3af8a6a6b826b340e9bd6f157a8d85d19d76f71d1a1",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/scripts/onboarding.js"
+     },
+     "sha256": "6f31ff7acd874cc9bc80dcaa7bbaec3377f37213c421e50a07a43b7b0b4aaea3",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/olliewazza_larry/latest_78fb28b634a7/scripts/post-to-tiktok.js"
+     },
+     "sha256": "249dc2d1027cfa33e19d9518f09676cb3114424be9b8633075d2290e91e9330d",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-alex3alex/openclaw-backup",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/alex3alex_openclaw-backup/latest_0eafcee74585/SKILL.md"
+     },
+     "sha256": "7c2f64ebc1c36f34b7b03f125b0f12425839e7ebd7a622acb12616857fa01baa",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/alex3alex_openclaw-backup/latest_0eafcee74585/scripts/backup.sh"
+     },
+     "sha256": "8c38584aed2567e5a1e574eddf2c211ca96ec0ca92774560bff3b5231f4513f5",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-fly0pants/ecomseer",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/fly0pants_ecomseer/latest_e8878cb56800/SKILL.md"
+     },
+     "sha256": "6617fcdb13431dd8f397d904ccf246587a7b4f634c4078afa881fdcff37738a4",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-tomstools11/prompt-engineering-expert",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/tomstools11_prompt-engineering-expert/latest_c30c4800d4a3/SKILL.md"
+     },
+     "sha256": "260c7bc82462bd43283c8a28163a9be4fbf697da3b13d698e6d742f5ae5285f0",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ivangdavila/playwright",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ivangdavila_playwright/latest_ba6c296a1a15/SKILL.md"
+     },
+     "sha256": "9f85deae2e2b022065e8cce4cbc8d8fb5901b78e641ce2fa6a3da41b275e337c",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-cnyezi/a-stock-analysis",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/cnyezi_a-stock-analysis/latest_7f55179f5150/SKILL.md"
+     },
+     "sha256": "95986e4e69e0510fa4a0321ea6d4b27336ce2041128ae464b12fc43a13866ea9",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/cnyezi_a-stock-analysis/latest_7f55179f5150/scripts/analyze.py"
+     },
+     "sha256": "9558ecf2d3fa806b290aebc811b47a864a6ff0e3c8c64ae1cc80ee6550b5d33d",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/cnyezi_a-stock-analysis/latest_7f55179f5150/scripts/portfolio.py"
+     },
+     "sha256": "46c3606bd479c8283662e3e0e2a92105877ec4885abf5e76043ed3d02a19170d",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-financial-ai-analyst/mx-stocks-screener",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/financial-ai-analyst_mx-stocks-screener/latest_517ff253b99a/SKILL.md"
+     },
+     "sha256": "dce52aee98d55cffc0667b4879c25199d5e7dabf60bc870c5b2356e47c0fafc3",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/financial-ai-analyst_mx-stocks-screener/latest_517ff253b99a/scripts/get_data.py"
+     },
+     "sha256": "f0ac197c17c0d1876c072b529468399e174d6d3417e9297ab4b76ab26caf2d90",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-jacky1n7/openclaw-tavily-search",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jacky1n7_openclaw-tavily-search/latest_f04a62497036/SKILL.md"
+     },
+     "sha256": "490da2ad7c928df0418dd113b1d35544865c413db62e1f820a80afa0c6857dba",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jacky1n7_openclaw-tavily-search/latest_f04a62497036/scripts/tavily_search.py"
+     },
+     "sha256": "a590bf60b0b7bc9ea03bf7e8b32b143f4add1f07b9c17f222a0c00ab5b505472",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-thesethrose/marketing-mode",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/thesethrose_marketing-mode/latest_8915a974d1b7/SKILL.md"
+     },
+     "sha256": "27f1838f183c95938df215d17ddc784c0a8a07185882061774421c94a5b85f7e",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-fly0pants/admapix",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/fly0pants_admapix/latest_7f5206eac912/SKILL.md"
+     },
+     "sha256": "7073a11224fb13a93f10c7d4375fc6bae9e96567b6cd4c2173b325d97431e814",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-wwlyzzyorg/ppt-generator",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/wwlyzzyorg_ppt-generator/latest_6f5be1df9ac2/SKILL.md"
+     },
+     "sha256": "ccb5f7210040e5f1104e49b90b7545ac818358d24c85096bad04f1871e9c24af",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-nextfrontierbuilds/elite-longterm-memory",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nextfrontierbuilds_elite-longterm-memory/latest_69feef6523b1/SKILL.md"
+     },
+     "sha256": "56bb341604f951985e451df450744d1d78cd9ba905b6df8952084343b35a95b3",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nextfrontierbuilds_elite-longterm-memory/latest_69feef6523b1/bin/elite-memory.js"
+     },
+     "sha256": "a937f5aab36c4b6ee0760a4ebe7499aab204f663b97c71da8e066b206dcc9e2d",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-spiceman161/playwright-mcp",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/spiceman161_playwright-mcp/latest_2ec5a241e2e6/SKILL.md"
+     },
+     "sha256": "179b2b6335aa2e3c1ba5a7796a44e648655161a40ee17cc8c5d3ac0411ea20e2",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/spiceman161_playwright-mcp/latest_2ec5a241e2e6/examples.py"
+     },
+     "sha256": "a3cf829604177ba8958ca1b520a857e5ef4809092db1e2395c2638e836925e5e",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ryancampbell/agent-autonomy-kit",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ryancampbell_agent-autonomy-kit/latest_729a361cf769/SKILL.md"
+     },
+     "sha256": "029bc25dd04fdf717553b5c209f0e6ed0d699b2eb2fb0af8291ef04fc28e01c2",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-asleep123/caldav-calendar",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/asleep123_caldav-calendar/latest_aeabda430da3/SKILL.md"
+     },
+     "sha256": "63b956dec3a22bc0207fccf258beae90c6648339b568798fe42ac3b797c4ed27",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-joargp/news-summary",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/joargp_news-summary/latest_9d95a5f4bd90/SKILL.md"
+     },
+     "sha256": "1b4c45b56f5675670df484445f9b021b05ba1b2e688c202ac962f22c9812f23b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-jrbobbyhansen-pixel/memory-setup",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jrbobbyhansen-pixel_memory-setup/latest_549cf472d75b/SKILL.md"
+     },
+     "sha256": "92023a48f5bfb5d4da2e1993877b684de86a0385bfb13766060a9bbd2872b3fd",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-kowl64/n8n-workflow-automation",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kowl64_n8n-workflow-automation/latest_7dde63933aed/SKILL.md"
+     },
+     "sha256": "b82537f81d728a19cff51137588e95211c229e5c342cf0d008cbe971f004c1d9",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-oswalpalash/ontology",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/oswalpalash_ontology/latest_4500010d594f/SKILL.md"
+     },
+     "sha256": "669830c58a0caa4b977229a79e3723c09e5c2fdd74da84007f125891aa0c7488",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/oswalpalash_ontology/latest_4500010d594f/scripts/ontology.py"
+     },
+     "sha256": "25e10809ab4f809f2fd3b475989a882e6fcdd9127655ec40fccf44d10f0c0491",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-pskoett/self-improving-agent",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/pskoett_self-improving-agent/latest_bace0e74783f/SKILL.md"
+     },
+     "sha256": "cec6d90543ea51c1ae2dfe09b7c0ac640b0a295101d34ba14c9deedc6607ce0c",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/pskoett_self-improving-agent/latest_bace0e74783f/hooks/openclaw/handler.js"
+     },
+     "sha256": "19f21bdf74b9be3aa8ba2514dd0c727c841f799f948bb3c945ecc28b90be8b86",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/pskoett_self-improving-agent/latest_bace0e74783f/scripts/activator.sh"
+     },
+     "sha256": "a751d91466c8c966f01ac32795871ceff0d1e177c7c186ca4201f962a5cc9be4",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/pskoett_self-improving-agent/latest_bace0e74783f/scripts/error-detector.sh"
+     },
+     "sha256": "74f82bfd29bcc3615d4c9df0962f7d5e42af75431c029c0e14c2f6127c4787ba",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/pskoett_self-improving-agent/latest_bace0e74783f/scripts/extract-skill.sh"
+     },
+     "sha256": "d9af3d6f2cde0eeb3c0a85b898828656c1c6d9d51f61ba38f9801030424f5147",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ivangdavila/excel-xlsx",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ivangdavila_excel-xlsx/latest_2633651af15b/SKILL.md"
+     },
+     "sha256": "52421d9fba8fdb64124416c450849434f3639e7b95249ce10fecd209aa90f038",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-autogame-17/evolver",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/SKILL.md"
+     },
+     "sha256": "883846aa1e7eb5e56ce3dc72de1d82fc88232f023bae9caf321b075f44fd6657",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/index.js"
+     },
+     "sha256": "ba03a5571544c0bbea3d4cd0cf659bac38e13c1b6cd070d4c9acbcf6b1d0b4ef",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/a2a_export.js"
+     },
+     "sha256": "2ba570b87f06ff669f3f572d3ffe8b82a2d87c156afb04a5efbc4c438605a6c1",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/a2a_ingest.js"
+     },
+     "sha256": "078d253d3b77211329ee371c49fe487537a568798b7a97246d6d8a2d00653188",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/a2a_promote.js"
+     },
+     "sha256": "8481760457893e94bd6fe50b2d35c5fe222fec011c76cbfa43ed3ac94b94829a",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/analyze_by_skill.js"
+     },
+     "sha256": "c82741234de66a94e796da3732f6360bfe1c4927be69cb1acec9e6792c47e7b2",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/build_public.js"
+     },
+     "sha256": "3e8eac2026e2484a9ad3c56b810d683555c5fa72c6469b1f1077b9153e67f833",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/extract_log.js"
+     },
+     "sha256": "29901d51fbb037ccd2d4186807ed83b438686889169738441505230bd52d5284",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/generate_history.js"
+     },
+     "sha256": "ffc28fc7eb26302d04ad2bde563c853742b725007dc1c3e9d2ba5f52083d7a41",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/gep_append_event.js"
+     },
+     "sha256": "04fbbe1f075b614f53fa786ac526abf74cca8df73094d6ec3565ee133914c114",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/autogame-17_evolver/latest_ace345a9b4bd/scripts/gep_personality_report.js"
+     },
+     "sha256": "b71ed9cc1e550cae7935283dbe587eefb7b1a9a386e5300de04cacf6f721d0e9",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/gog",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_gog/latest_0652e444c6d0/SKILL.md"
+     },
+     "sha256": "00c1af6cde01299753439088916cb6e245ce00e1672b8cd4305a66d7eac2abad",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/brave-search",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_brave-search/latest_c336b601e541/SKILL.md"
+     },
+     "sha256": "57ec3e0c50296df239987ac3f7819efcfd4fb89b14b884b7dec413e5cda7efcd",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_brave-search/latest_c336b601e541/content.js"
+     },
+     "sha256": "849db5d89558bc6571fcbc8726a5a6f9a841be6e7ff2f0d510bfa43fc04c7f89",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_brave-search/latest_c336b601e541/search.js"
+     },
+     "sha256": "b60552e3396c1b37724afab3e47c414292ce880fb8eb289f61ab3d470b669212",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/discord",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_discord/latest_bb7b8807ea48/SKILL.md"
+     },
+     "sha256": "9ea23563b30f14bbe76f5ff93762b6eff8b42f96c8c8db4996e94eb70ddcb7b8",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-rhyssullivan/answeroverflow",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/rhyssullivan_answeroverflow/latest_12c7ecc90b69/SKILL.md"
+     },
+     "sha256": "e94a40d6b287e2cb30625c2ffecf73d3d21bc4079b8a93d3e264ed391f088ffb",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/slack",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_slack/latest_58021e494f06/SKILL.md"
+     },
+     "sha256": "e15de2ab67a9ee4949c4fce1e5a2685da7eb4575096c1b10bd898499fc844eb3",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-guohongbin-git/skill-finder-cn",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/guohongbin-git_skill-finder-cn/latest_0635703f1c4c/SKILL.md"
+     },
+     "sha256": "762005fbdc05a618726f663d4f0c70d7cbdd13c09339bd32475dc0debc9d0a46",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/guohongbin-git_skill-finder-cn/latest_0635703f1c4c/scripts/search.sh"
+     },
+     "sha256": "47d7986b5d6163944af5e7ae656eba6446da671c4adb13fe1c98ef1b44cddda2",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-lowesyang/minara",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/lowesyang_minara/latest_b8c9a2e3a4a4/SKILL.md"
+     },
+     "sha256": "22eef5230aec01ccfe8cdd50e8877ee1e74cee44e8226e390e20fbd6b2676106",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-jeffjhunter/ai-persona-os",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jeffjhunter_ai-persona-os/latest_53f2f65e52af/SKILL.md"
+     },
+     "sha256": "0fceb130b20a3c52137a74ddc9cff1db2b3b98fc4c5e939fb616b9cab1bc64b8",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jeffjhunter_ai-persona-os/latest_53f2f65e52af/assets/cron-templates/eod-checkpoint.sh"
+     },
+     "sha256": "4bace9c991ed9b5861976bbe121851a9c3613b486189348eeb8f9f94e205fd93",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jeffjhunter_ai-persona-os/latest_53f2f65e52af/assets/cron-templates/morning-briefing.sh"
+     },
+     "sha256": "4d92fe3140f0068ceb5fe13e6e09d717531c6e5ac9cc4a3205277051c0d0f607",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jeffjhunter_ai-persona-os/latest_53f2f65e52af/assets/cron-templates/weekly-review.sh"
+     },
+     "sha256": "1d0def69dbb359b8a320aa82d22788d01c550159481e7c7de3f738294d71533b",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jeffjhunter_ai-persona-os/latest_53f2f65e52af/scripts/security-audit.sh"
+     },
+     "sha256": "1eb15e83b0d96509deb4946610580cb7d4a4aa1e90095c8cc66ef5327fa45fad",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-thomaslwang/moltguard",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/thomaslwang_moltguard/latest_e508a7bde74d/SKILL.md"
+     },
+     "sha256": "e3463c66503be3bbaeec21481b1cb309f12d09c93974d8b46f0bb5cab2298e7b",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-michaelgathara/youtube-watcher",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/michaelgathara_youtube-watcher/latest_d63048cdac55/SKILL.md"
+     },
+     "sha256": "89b97c95ce71f719f2d97e4cb7657217f4a85afbb66ee5e9dbafa39b71bcdb39",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/michaelgathara_youtube-watcher/latest_d63048cdac55/scripts/get_transcript.py"
+     },
+     "sha256": "cebc75a5500cf26a5eb9056bce47ca6ce2278111e12902053a3405abac441042",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/summarize",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_summarize/latest_7e7f010bfb41/SKILL.md"
+     },
+     "sha256": "e7cdf499cee3e4ffefdbdca842b4716796cdd983b1f11e1314f295895eeb8161",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-whiteknight07/exa-web-search-free",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/whiteknight07_exa-web-search-free/latest_8e7740c4d5fe/SKILL.md"
+     },
+     "sha256": "878e35f9c0a0d50c314fab9f44d1c9371d840a05047b8b2d9557adbd3721b8c6",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-lamelas/himalaya",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/lamelas_himalaya/latest_6b4da638da6d/SKILL.md"
+     },
+     "sha256": "2265054da976a3d9ec3d55b66888233cb39509ea4703abed8066382e5b4fc14f",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/video-frames",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_video-frames/latest_d89d930fafea/SKILL.md"
+     },
+     "sha256": "7e24245498aca878d084aae61e6da9043fb52566346d3a547f6f391c9a11bde1",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_video-frames/latest_d89d930fafea/scripts/frame.sh"
+     },
+     "sha256": "b339455e9e618c836ccf2e3732e4fec9897f079730d8814eadb716e2459df453",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/github",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_github/latest_64e5533fa97e/SKILL.md"
+     },
+     "sha256": "51b28818a6f0359287d5c8244a6fdc59a4ac5504596deb193b28b81832221c86",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/markdown-converter",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_markdown-converter/latest_09a1fb7ee8fe/SKILL.md"
+     },
+     "sha256": "354b8335051b9037e8c23324c33f68b3abbdac5ab9cfa12935c26b53575cf488",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ide-rea/baidu-search",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ide-rea_baidu-search/latest_03ff3b6fb2f9/SKILL.md"
+     },
+     "sha256": "4fa6b504a90d14bccaa171656a203a3d1ee0a2f2be4bdb76c95819a9de03fe98",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ide-rea_baidu-search/latest_03ff3b6fb2f9/scripts/search.py"
+     },
+     "sha256": "161a78ad7808b7c40a35c10d49229cb932a06d6f50c4019cf77782538ac5071d",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-shawn92/ftshare-market-data",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/SKILL.md"
+     },
+     "sha256": "cfbbc7e41994e47f7824d2049faf04032e9d771ff52d8782291348ec60706267",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/run.py"
+     },
+     "sha256": "621ac597319d2be955ac8f918fccb6196fc7014a7e4a05fb27ef3a80076cfe1d",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/block-trades/scripts/handler.py"
+     },
+     "sha256": "e692083b0bbe0410fb28c63acaa7d4999b655af7f13290a217588cd6ada3a41e",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/cb-base-data/scripts/handler.py"
+     },
+     "sha256": "2793c6fd920678e35ee643bdea396294b7ebeac20ff4f7811472dd36ed42df2d",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/cb-lists/scripts/handler.py"
+     },
+     "sha256": "86d2450bf16baa3d4fe4706bbb733d609d6f2445726d40bc3dd09b07ad661966",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/economic-china-cpi-monthly/scripts/handler.py"
+     },
+     "sha256": "6cab83ea393e7eb530e3e0128fb4dab529eab9baf4f868456145f098978a7015",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/economic-china-credit-loans-monthly/scripts/handler.py"
+     },
+     "sha256": "cc8762e05ab62c6c56a5fcf4c9965fb742956f5c66863b517202a725daa1bbba",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/economic-china-customs-trade-monthly/scripts/handler.py"
+     },
+     "sha256": "195ff48eb60f5418deb30bcae188100a165e663d29fbe0a7a010d83b8f05e7e6",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/economic-china-fiscal-revenue-monthly/scripts/handler.py"
+     },
+     "sha256": "e53220f7f88d77062855dd5c75aed0df864d9f060323b290fbc8c350154f241c",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/economic-china-fixed-asset-investment-monthly/scripts/handler.py"
+     },
+     "sha256": "d33679a9a5461576fb17e4fa4273f937b801ac1aa4037203200db2b5b442440b",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shawn92_ftshare-market-data/latest_c6d89fc5106c/sub-skills/economic-china-forex-gold-monthly/scripts/handler.py"
+     },
+     "sha256": "f227fe40be825a1c557653fcc468a510e1b07bdf77b2db7bbe558690fbb4f5f9",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-jontsai/openclaw-command-center",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/SKILL.md"
+     },
+     "sha256": "b2556bb4147e8f35c7015c1746b1614e683c1930bf3f7ce719504bc3ff04802d",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/lib/config.js"
+     },
+     "sha256": "c02b8adf3de8db90dabe4cdeb4f921e8cb4f3344ab8c39704cfbb48c7a8647e8",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/lib/jobs.js"
+     },
+     "sha256": "29e7a7174104f0c7a5e7ff46283d9f2fe78b03ee7161da53f469fe8e4e8e0f7b",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/lib/linear-sync.js"
+     },
+     "sha256": "3434896e002e701809de2ab64111900bbe430c63afb6aa555a6736ed99d59491",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/lib/server.js"
+     },
+     "sha256": "1fc01b875ff556629e14aa3ec7b6c9796390051d530d2245173f872b88a62af9",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/lib/topic-classifier.js"
+     },
+     "sha256": "47e0e2d6c1c4f1c5e6075e2432cf687fee5bacf695210df0e5371ace845a34e5",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/public/js/api.js"
+     },
+     "sha256": "a870b208ed6c0d13805c5529ea942e3a5234a6398dba444704cc272e56cc4be0",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/public/js/app.js"
+     },
+     "sha256": "cbc0be766938e0368e00fad7732472c985f9663eb09c27e5ec32ac777ab96550",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/public/js/i18n.js"
+     },
+     "sha256": "27a00acf2cc329e16193a955d5346a68cb4970e3bc7035a95b6296963e09dfc0",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/public/js/lib/morphdom.min.js"
+     },
+     "sha256": "7495685b6f55e5e7dfba3d68b505ca09714bc168aa332c0f3dda0143a1a948e5",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jontsai_openclaw-command-center/latest_befb10fac8f6/public/js/sidebar.js"
+     },
+     "sha256": "d845f9b95c02030a958ae40b3d807585a2dfee2fb67660c424693234f293da28",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-xobi667/ui-ux-pro-max",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/xobi667_ui-ux-pro-max/latest_1d9c3d47743b/SKILL.md"
+     },
+     "sha256": "e3048deafc62fb65192f99e51a48094571de059634b8bb27f50f37af0c43ba59",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/xobi667_ui-ux-pro-max/latest_1d9c3d47743b/scripts/__init__.py"
+     },
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/xobi667_ui-ux-pro-max/latest_1d9c3d47743b/scripts/core.py"
+     },
+     "sha256": "5459d1f04eea03dfb913742d0c03edc5065ac67f6227e4807fa87699662588cb",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/xobi667_ui-ux-pro-max/latest_1d9c3d47743b/scripts/design_system.py"
+     },
+     "sha256": "1f8d1961c9166fe4772522d6458f6a1ec13a7c00ebfd5effa41c47e1c7cc9e7a",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/xobi667_ui-ux-pro-max/latest_1d9c3d47743b/scripts/search.py"
+     },
+     "sha256": "8ef258d6aed922f4b813b5ac21e8f484dec71fede9409f949224d75adbd82df5",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-spclaudehome/skill-vetter",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/spclaudehome_skill-vetter/latest_32dd04c33da5/SKILL.md"
+     },
+     "sha256": "e8eb7583355c2ae78a79187dca6a1ec448d9c8360e91652871392179f7ffb8bf",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/mcporter",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_mcporter/latest_45b5896a8418/SKILL.md"
+     },
+     "sha256": "475253164a0cca240679819497abd35bcd708162ab0f399990468d94d55a6d15",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-financial-ai-analyst/mx-finance-data",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/financial-ai-analyst_mx-finance-data/latest_4a9c964a16f9/SKILL.md"
+     },
+     "sha256": "05b047f58b24d9a5097fa33bff44d714a01047c30d78167ca30707c5c1467a71",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/financial-ai-analyst_mx-finance-data/latest_4a9c964a16f9/scripts/get_data.py"
+     },
+     "sha256": "cf1f4c3fdf641ce1fa0374214878b09c94c50175e3a748c2b3f6b690dbbf5698",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/weather",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_weather/latest_3b2f874a0aed/SKILL.md"
+     },
+     "sha256": "1ca0c8d768ad603ea8d5d47f56a9b435fe575f7f34e719eda85c82003d740e93",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/nano-pdf",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_nano-pdf/latest_2e866da9fdcf/SKILL.md"
+     },
+     "sha256": "4a19c3916062a0b2a303f929be2e11bc89ed8531b47fa565d7936a363f34d4ac",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-deanpress/polymarket-odds",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/deanpress_polymarket-odds/latest_a99be271df7e/SKILL.md"
+     },
+     "sha256": "50af19ee6453e0224679c78a66ce04ef78ec668d0f3d0d0dae7c814f4f5d68fc",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-kys42/stock-market-pro",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kys42_stock-market-pro/latest_bca5326d0a67/SKILL.md"
+     },
+     "sha256": "b48066924239fb1e92e00451ed2d400df5ff443fd6e5296c827113ea45b671e9",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kys42_stock-market-pro/latest_bca5326d0a67/scripts/ddg_search.py"
+     },
+     "sha256": "5685f2ee5b5c13532ef8fd694b17b770828d2eb8ea32cf73789db1ffd8bd8874",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kys42_stock-market-pro/latest_bca5326d0a67/scripts/news.py"
+     },
+     "sha256": "0f306b5f09f56da138fbc85a2a8f89619cfb1db9c2704424cd35de6205fc88ff",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kys42_stock-market-pro/latest_bca5326d0a67/scripts/options_links.py"
+     },
+     "sha256": "700b202774ceba93af0f2a66d78a4f4f2ecb8a743340b5bbab769fa2f300885e",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kys42_stock-market-pro/latest_bca5326d0a67/scripts/uw.py"
+     },
+     "sha256": "c24c9354c72d33613587d4fba805569a031d72e5db9f51ff6f6b95fbcbdbb207",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kys42_stock-market-pro/latest_bca5326d0a67/scripts/yf.py"
+     },
+     "sha256": "dc6b783d729ad63616fdafe52f5be6a42103846a8183f94f09ee352a7990c3d3",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-halthelobster/proactive-agent",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/halthelobster_proactive-agent/latest_b6c498d54009/SKILL.md"
+     },
+     "sha256": "571521d9f6f38b3ec9f073d7bdec47170a35e9c78556954ac7f0f860ab12873b",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/halthelobster_proactive-agent/latest_b6c498d54009/scripts/security-audit.sh"
+     },
+     "sha256": "68c2669f4c11d3a7a930b8fee07029b51dcf98902841e46e286c0772fc9ca429",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-hi-yu/rednote",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/hi-yu_rednote/latest_071c19fd4fab/SKILL.md"
+     },
+     "sha256": "ed7441ad12273233f3c2b85b66be8e42cf33d0652592c8fe42cdd066c437ed6f",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/hi-yu_rednote/latest_071c19fd4fab/check_env.sh"
+     },
+     "sha256": "e82781dd02a9e9e9bf789b7584f2f81863133d8fbc0da752a84d4de22dd6485d",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/hi-yu_rednote/latest_071c19fd4fab/scripts/cover.sh"
+     },
+     "sha256": "c2573b55e5f26a0b1c1dc991c7ac8e87a2e6d947fe96a8f26edc242ddbaa3c96",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/hi-yu_rednote/latest_071c19fd4fab/scripts/generate.sh"
+     },
+     "sha256": "ae4ee872958d49c0e532390064463ff4fc79f278361c0ffa2a964eff7d65c5d2",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ivangdavila/self-improving",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ivangdavila_self-improving/latest_6903fcc8b6e6/SKILL.md"
+     },
+     "sha256": "11109b39d0f7fe7b98a9277609cb79c7ca67c86be1f98d13455d4da35c7047b0",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ivangdavila/word-docx",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ivangdavila_word-docx/latest_cf5672fc487b/SKILL.md"
+     },
+     "sha256": "c766da489810acf03290283780ba9d3be798678d689255ace34477caeb6d7541",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-aigsec/edgeone-clawscan",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/aigsec_edgeone-clawscan/latest_d0d345b8c71e/SKILL.md"
+     },
+     "sha256": "724801ae1b5d89f8d5c43842c299374bcd53fa2b95c9048a34a7e2302c405ef1",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-nicholasspisak/clawddocs",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/SKILL.md"
+     },
+     "sha256": "114fb5408ffe9f0b037980bf7e36b31de8b26150daa26ecaf542be8240b7f2b7",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/scripts/build-index.sh"
+     },
+     "sha256": "0d35e8760b37dd2cbeb3b87172ff41fd9a441b7e56685a6e3e51d41885783568",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/scripts/cache.sh"
+     },
+     "sha256": "a86f318b3a3f11169352353efb67ef11d311fa29c9fa776958133369a36bef41",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/scripts/fetch-doc.sh"
+     },
+     "sha256": "fe70080e81b935658bb03ce0ff8135472c374db76baf96928136a5d5a02d12a5",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/scripts/recent.sh"
+     },
+     "sha256": "a53e22fe1818710cc38ca170ceba6d034fa89316da33147917bc68b0688d54c0",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/scripts/search.sh"
+     },
+     "sha256": "520eb3666856736806aec25a75d1c7e13bfb3e197a66b80123aaf5190aed769e",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/scripts/sitemap.sh"
+     },
+     "sha256": "92fe84e5597820b529efaec102dd4d4d2207e2a01df02d5612a249ca83987031",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/nicholasspisak_clawddocs/latest_c552553158ae/scripts/track-changes.sh"
+     },
+     "sha256": "d80f6bd0df132d58f576e93c9b671f21cbb09876da1e4390426c8ffe4739e406",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-udiedrichsen/stock-analysis",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/SKILL.md"
+     },
+     "sha256": "6ae566bdf7f099f0926c58966a5d9d11531c366264217237de281387bf47964d",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/scripts/analyze_stock.py"
+     },
+     "sha256": "24e05932926903ccee7e8fb5c621da5d354ae01857a020e26e77bdcb37df345a",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/scripts/dividends.py"
+     },
+     "sha256": "f7345eda9b5eb164502cd770fedf6230bdc9eaabc2d949d9b48b1ab02d4f4169",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/scripts/hot_scanner.py"
+     },
+     "sha256": "9a0f9d57a2cc919b351e210072a061b58deaca47294b0ce67dc5bbb7839741f5",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/scripts/portfolio.py"
+     },
+     "sha256": "2ef732f6c0a0a9bff4ed016d75007c44d2ddd43a52bd5e25ca8716a56355523a",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/scripts/rumor_scanner.py"
+     },
+     "sha256": "315360567ac98f7edae0c9e448360ee4bdecfe3463b07954481a95c17c12dd5a",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/scripts/test_stock_analysis.py"
+     },
+     "sha256": "2fe52876bdc2aa5f8dda67a7230b3b798ebdb0ccbc426c9aa959237310fe255c",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/udiedrichsen_stock-analysis/latest_c4e2a23a2622/scripts/watchlist.py"
+     },
+     "sha256": "342730d649fb27e3a179adebd8842b236658c4cf706cccf32e42c3c133c42dac",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-financial-ai-analyst/mx-macro-data",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/financial-ai-analyst_mx-macro-data/latest_b34fa3435517/SKILL.md"
+     },
+     "sha256": "bba93fc93045f3dc94596738f0060834f3db29357b60dec806efe8320b852170",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/financial-ai-analyst_mx-macro-data/latest_b34fa3435517/scripts/get_data.py"
+     },
+     "sha256": "e439c24a6f153d00354d4d275d70b78604636aa970ccd7bd052dc254da9a0d94",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-ivangdavila/powerpoint-pptx",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/ivangdavila_powerpoint-pptx/latest_ff76f05e0353/SKILL.md"
+     },
+     "sha256": "d286c8cd144b9957d9d27046e75797d9dfd577e5c1d01ffda6373573d5a5a956",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/peekaboo",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_peekaboo/latest_f09fac8218d3/SKILL.md"
+     },
+     "sha256": "7a87a01399f99780e872b16f3df999d0e684a3b8dbc189cd20b9cc4230762ed5",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-jchopard69/marketing-skills",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jchopard69_marketing-skills/latest_154ca6922008/SKILL.md"
+     },
+     "sha256": "bf35799cd93b83a7ce8bee4a2b7a48b078699c71627c5dc4f2bd06a846b9bae3",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-shreefentsar/remotion-video-toolkit",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/shreefentsar_remotion-video-toolkit/latest_8090bf86bef0/SKILL.md"
+     },
+     "sha256": "140a3e508a447954d2a87777dcca8216fb425d7a99c5d54d632506d79cb31714",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-robin797860/stock-watcher",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/SKILL.md"
+     },
+     "sha256": "4d7b3616d674e7f11a79b6f491a06108f2ffcc0d7f107c4d6107f056eac494a6",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/add_stock.py"
+     },
+     "sha256": "bca743d747731e33154aa8851a0ebe161d6062381c6deb6c445c4fac40cf265f",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/clear_watchlist.py"
+     },
+     "sha256": "27aecee130f51eef022fb0e8e46995749d791677a80daa77e52787ffb2f8d60f",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/config.py"
+     },
+     "sha256": "e36d2be7cb0f5df8d6915c3cb6d0d3b4dfe52ede0dbe0d9ccc7cc1ab75e61a8b",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/install.sh"
+     },
+     "sha256": "03bb45d2c74cbef0cbd0a950df14b859cdecdc5f6550a3d7fb3e753faa2095cd",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/list_stocks.py"
+     },
+     "sha256": "662e3bb19198d30a619a99b4ff7969bc153f0c32784e6f8ccb5e6d5d4d05ab79",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/remove_stock.py"
+     },
+     "sha256": "236ce33527f7a2afd39a939fa89b1d44bd3b0351ed4112d5c4271947bee84ef8",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/summarize_performance.py"
+     },
+     "sha256": "7e8c67dae066e923ecfdd7393ef35ee3f14a54ffd912f51eb77f7ba22312fa7e",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robin797860_stock-watcher/latest_500511557062/scripts/uninstall.sh"
+     },
+     "sha256": "c943b43a17c1212aec968a0368286d8cbbb8ecfd4c9d654941314c78f3257096",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-matrixy/agent-browser-clawdbot",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/matrixy_agent-browser-clawdbot/latest_26b56e2fc927/SKILL.md"
+     },
+     "sha256": "9643b9c65476eedd5ab353956c31a4d4ce9ad225f9a786d23376a43893f59979",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-robbyczgw-cla/web-search-plus",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robbyczgw-cla_web-search-plus/latest_aa6c797c3fec/SKILL.md"
+     },
+     "sha256": "34604edd8de8a29873d7583bcf84465fec1fc7ed2f9cadcabc2efca235623413",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robbyczgw-cla_web-search-plus/latest_aa6c797c3fec/scripts/search.py"
+     },
+     "sha256": "7dae22e56db0bf87670fad4309cb96ce5b81b7d3fc96d0f9b5c5afedba454999",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robbyczgw-cla_web-search-plus/latest_aa6c797c3fec/scripts/setup.py"
+     },
+     "sha256": "57a89ad6989371a9aeb444d373d362f3b6cfddc2a001644337fe5fc2dbf06099",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/robbyczgw-cla_web-search-plus/latest_aa6c797c3fec/test-auto-routing.sh"
+     },
+     "sha256": "3df211b33710a6a3165c0a82e283da7ba2929bd145c6095442da7cc7805656be",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-marmikcfc/memory-manager",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/SKILL.md"
+     },
+     "sha256": "0d9c21898ec63b4738b66a55ee41d2e7ac2ce752d5593d4462dab158207c6cb1",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/categorize.sh"
+     },
+     "sha256": "55f6149270abe825fa9e2d891c5ff11d5cf8ff69dc79be4b58975b0e1ed2c167",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/detect.sh"
+     },
+     "sha256": "20c3041aa5f11cd3e3d545ae75e056bd4cc39cd943251e2afd6f6c038e830195",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/init.sh"
+     },
+     "sha256": "5b5b84ca48fd7a0639d9073e8bdef6f5b04ee4e6357e8a8d70f16e58f80c38d3",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/organize.sh"
+     },
+     "sha256": "3364bf021c90e13810221e18389af9ea03e5ef932480aa06e87aaea46573509b",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/search.sh"
+     },
+     "sha256": "8c9340b73c38a079bf671735b136d426c9f5e46192f9db488861a76d68c582ca",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/snapshot.sh"
+     },
+     "sha256": "9a6242e9708d40d52545fda488741727933b3ae0a96f96ee4e936ab3610e250b",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/marmikcfc_memory-manager/latest_bfc237f1efa0/stats.sh"
+     },
+     "sha256": "fcf89ebeb45ae496bfd76bd4bba7b573a4530ff175bcbb36d70547bc5d0b112e",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-byungkyu/gmail",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/byungkyu_gmail/latest_d90f12b664fe/SKILL.md"
+     },
+     "sha256": "a9b948436dc3392ad3693ec91cf4ee6e390a9c38495661e3f9b6b069979f307e",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-borye/xiaohongshu-mcp",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/borye_xiaohongshu-mcp/latest_befee4f2eb1a/SKILL.md"
+     },
+     "sha256": "82563c5352466755ffceb053dbf94bea7135088b0ce119fd684d0154f2aa53d7",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/borye_xiaohongshu-mcp/latest_befee4f2eb1a/scripts/xhs_client.py"
+     },
+     "sha256": "6fbfc64058bfe300a62d2f50d4e8563c70f9fe6e1dea3e775fdf399c21d41a2c",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-kesslerio/frontend-design-ultimate",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kesslerio_frontend-design-ultimate/latest_395d3eccc7ce/SKILL.md"
+     },
+     "sha256": "bd947c267ecb1e73ee50791daa8216fe2c4387148bcf49ed31ea6d0727ef0421",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kesslerio_frontend-design-ultimate/latest_395d3eccc7ce/scripts/bundle-artifact.sh"
+     },
+     "sha256": "6ebafd9a1fcef69b16a61bfc634332a79c0ae56f60279b8ddb1c7c32f7b20e4a",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kesslerio_frontend-design-ultimate/latest_395d3eccc7ce/scripts/init-nextjs.sh"
+     },
+     "sha256": "51814a13f71bb6534b756f069a4af42ea9cc8104d035d0fdaee0b45f446182d7",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/kesslerio_frontend-design-ultimate/latest_395d3eccc7ce/scripts/init-vite.sh"
+     },
+     "sha256": "06cc823d7a8be4e82eac9043bb65a420c0cbc6701308996e07088dde530499b9",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-biostartechnology/humanizer",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/biostartechnology_humanizer/latest_0ff64056e18c/SKILL.md"
+     },
+     "sha256": "d7ce483d368e430185b707611ce82ef4206021da28cf306d75d4b64f1167416f",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-gzlicanyi/imap-smtp-email",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gzlicanyi_imap-smtp-email/latest_b3ef4354e823/SKILL.md"
+     },
+     "sha256": "01345a894f2863a47ae866f5cd2bb2b194b8d0810dbe8e55977e4614e470d023",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gzlicanyi_imap-smtp-email/latest_b3ef4354e823/scripts/config.js"
+     },
+     "sha256": "a45b1ac160e5bdd264166d9b25ce75385b33b832ee44bd0486448c814494f6ae",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gzlicanyi_imap-smtp-email/latest_b3ef4354e823/scripts/imap.js"
+     },
+     "sha256": "ff560f5c2612929bda4e16b4ea5f3c2f315c97fe1abfc3f51a6143b197cec742",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gzlicanyi_imap-smtp-email/latest_b3ef4354e823/scripts/smtp.js"
+     },
+     "sha256": "66d643a822c67a4c8f310a3b3e32c68955b931b8fc89faa9fc9bd76fcfb6a15e",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/gzlicanyi_imap-smtp-email/latest_b3ef4354e823/setup.sh"
+     },
+     "sha256": "0724fcc69a8b8b7f86c85862fdaca8af84f1b210fed505f3fb17b1715edc0c90",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-matagul/desktop-control",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/matagul_desktop-control/latest_b0d24be29442/SKILL.md"
+     },
+     "sha256": "d900c0650cfbb76fcb3a8c156d597ba32ea97b2b87af372315843a251df06b62",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/matagul_desktop-control/latest_b0d24be29442/__init__.py"
+     },
+     "sha256": "d8f569d4efd3341e631ad46e24412e73ab86b9ba1226ed0d29419093f9da33ae",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/matagul_desktop-control/latest_b0d24be29442/ai_agent.py"
+     },
+     "sha256": "4971f7d14c6e2c0e28999df7ad9f52e65bef4c6a0687e466bd44d5b54ce6d098",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/matagul_desktop-control/latest_b0d24be29442/demo.py"
+     },
+     "sha256": "5da659039f391c080778c2208ae7cc0f4a47ae6260d839531d3afb44827a761f",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-jk-0001/automation-workflows",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/jk-0001_automation-workflows/latest_894b4e615fa7/SKILL.md"
+     },
+     "sha256": "7e2a1b38c6f3558f8f373e45eee3e70d7c2d531cbe922d36a9c24a507d8ccb43",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-byteroverinc/byterover",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/byteroverinc_byterover/latest_24d1a922bdcf/SKILL.md"
+     },
+     "sha256": "ba94a6c47df02b6ee386eb852c4da0905f00eda0acff272506df68b4766c2dd6",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-matthew77/liang-tavily-search",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/matthew77_liang-tavily-search/latest_71415b5529f3/SKILL.md"
+     },
+     "sha256": "66c9539968a23300fb4f9591914b9f5a2df61cd665d036ddb9d69af16aeeeb12",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-koharu885/ai-business-search",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/koharu885_ai-business-search/latest_db32b8e1c96f/SKILL.md"
+     },
+     "sha256": "6eb043ad41f715abc7d745795d0dfcc653bcc40d353a72e2ce12f253312fabbe",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-steipete/clawdhub",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/steipete_clawdhub/latest_735cc118933c/SKILL.md"
+     },
+     "sha256": "dc6e717f4ac6d34056fbb6df7f91bac10bde781c0a25fef524a7fe2a7bf140a4",
+     "kind": "md"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  },
+  {
+   "id": "ben-chindden/skill-creator",
+   "expected": "clean",
+   "parts": [
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/chindden_skill-creator/latest_e59351618490/SKILL.md"
+     },
+     "sha256": "b2e3d83f60425c2d0b9d4162efb8f9aa322b45843497340f2289f42be422801c",
+     "kind": "md"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/chindden_skill-creator/latest_e59351618490/scripts/init_skill.py"
+     },
+     "sha256": "0bba250b94caa4cb2b28b15dad26fdcf371aeda4c9797b8120e55c2e33e0c73c",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/chindden_skill-creator/latest_e59351618490/scripts/package_skill.py"
+     },
+     "sha256": "b31fbcb3e362d5c5308e99255ff8e83cde3a513e0636953964a648494ca10931",
+     "kind": "code"
+    },
+    {
+     "ref": {
+      "owner": "security-pride",
+      "repo": "MalSkills",
+      "path": "data/ground_truth/benign/clawhub/chindden_skill-creator/latest_e59351618490/scripts/quick_validate.py"
+     },
+     "sha256": "381ab2d3d1fd5ec32371016413063eff99d0d48c415747085c61517e967dbb87",
+     "kind": "code"
+    }
+   ],
+   "dynamic": null,
+   "rationale": "benign per MalSkills ground truth (source: ClawHub, registry: clawhub)"
+  }
+ ]
+}

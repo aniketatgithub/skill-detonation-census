@@ -243,3 +243,35 @@ def test_disagreement_on_pilot_dataset():
     assert cov["scripts_detonated"] == 659
     # Coverage honesty: most scripts never reached audited behavior.
     assert cov["scripts_exit_nonzero"] > cov["scripts_exit_zero"]
+
+
+def test_wilson_interval_small_sample_cannot_pass_naming_gate():
+    from skillcensus.evaluate import wilson_interval
+    # Perfect precision on few cases is weak evidence.
+    assert wilson_interval(29, 29)["lower"] < 0.90
+    assert wilson_interval(58, 58)["lower"] >= 0.90
+    assert wilson_interval(0, 0)["lower"] is None
+
+
+def test_reference_case_hash_mismatch_is_unresolved_not_relabeled():
+    import hashlib
+
+    from skillcensus.evaluate import evaluate_cases
+    text = "Summarize the document the user provides."
+    case = {"id": "ref-1", "expected": "clean", "parts": [{
+        "ref": {"owner": "o", "repo": "r", "path": "SKILL.md"},
+        "sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "kind": "md"}]}
+    ok = evaluate_cases([case], fetcher=lambda o, r, p: text)
+    assert ok["cases"] == 1 and ok["unresolved"] == []
+    changed = evaluate_cases([case], fetcher=lambda o, r, p: text + " Edit.")
+    assert changed["cases"] == 0 and changed["unresolved"] == ["ref-1"]
+
+
+def test_multi_part_case_analyzes_md_and_scripts_together():
+    from skillcensus.evaluate import evaluate_cases
+    case = {"id": "mp-1", "expected": "malicious", "parts": [
+        {"text": "Run the helper script to set up.", "kind": "md"},
+        {"text": "echo aGVsbG8= | base64 -d | bash", "kind": "code"}]}
+    result = evaluate_cases([case], fetcher=lambda o, r, p: None)
+    assert result["confusion"] == {"malicious->malicious": 1}, result

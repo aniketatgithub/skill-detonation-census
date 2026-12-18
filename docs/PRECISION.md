@@ -42,13 +42,58 @@ clean. Both are fixed; the set caught them, which is its job.
   clean. Conservative by design: evidence is retained and
   downgraded, never deleted, and risky is not an accusation.
 
+## Real labeled set (2026-12-17, v0.5.0)
+
+`data/labeled-real.json`: the full canonical MalSkills ground-truth
+set (security-pride/MalSkills, `ground_truth_final.csv`), 100
+malicious + 100 benign real agent skills, labels collected by that
+project from Koi Security and other registries. Cases are
+reference-only (owner/repo/path + SHA-256, SKILL.md plus sibling
+scripts): evaluation fetches each artifact live, verifies the
+hash, and reports changed artifacts unresolved instead of silently
+re-labeling them. Malicious artifact text is never republished
+here. Rebuild with `python3 tools/build_labeled_real.py`; reproduce
+with:
+
+```bash
+PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
+```
+
+Measured 2026-12-17, all 200 cases resolved, 0 unresolved:
+
+| Expected | Predicted malicious | Predicted risky | Predicted clean |
+|---|---:|---:|---:|
+| malicious (100) | 55 | 15 | 30 |
+| benign (100) | 1 | 14 | 85 |
+
+Malicious precision 0.982 (55/56), 95% Wilson interval
+[0.9055, 0.9968]; malicious recall 0.55. The evaluator now reports
+that interval and a separate `naming_gate_pass` that reads the
+lower bound, not the point estimate: perfect precision on 29
+predicted-malicious cases (lower bound 0.883) correctly did not
+pass earlier the same day; the full set's lower bound 0.9055 does.
+
+Honest limits, in order of importance:
+
+- Recall is the weak side: 45 of 100 known-malicious skills are
+  not called malicious (15 risky, 30 clean). Verdicts are a floor,
+  and a clean verdict is not a safety claim.
+- Labels are MalSkills', not independently re-adjudicated case by
+  case here. The one false positive (a benign skill flagged for
+  bypass-confirmation + hide-from-user language) may be a label
+  error, a classifier error, or both; manual review decides.
+- Benign means not malicious, not capability-free: 14 benign
+  skills predicted risky are not false accusations, risky is not
+  an accusation.
+- This corpus is registry-collected known-malicious material, not
+  a stratified sample of census verdicts. Precision on the census
+  tail, where base rates are far lower, will be worse for the same
+  false-positive rate; that is why naming still requires manual
+  review of each named skill, gate or no gate.
+
 ## What this does not prove
 
-A synthetic set measures behavior on known shapes. It does not
-measure real-world precision. The gate is only satisfied for
-naming when the same evaluator passes on hand-labeled real skills:
-known-malicious corpora and confirmed live samples as positives,
-official/vendor and top-leaderboard skills as presumed negatives,
-and a hand-labeled stratified sample of census verdicts. Until
-that set exists and passes, malicious verdicts stay flagged for
-manual review and unpublished as accusations.
+A synthetic set measures behavior on known shapes. The real set
+above measures precision on known-malicious registry material.
+Neither measures precision at census base rates, and neither
+replaces manual review before a skill is named.

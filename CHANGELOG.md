@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 - 2026-12-17
+- Real labeled-set precision gate: `data/labeled-real.json`, the
+  full MalSkills ground-truth set (100 malicious + 100 benign real
+  skills) as reference-only cases (path + SHA-256, fetched live,
+  hash-verified, malicious text never republished; changed
+  artifacts report unresolved). Evaluator gains multi-part
+  (SKILL.md + scripts) and reference cases, parallel prefetch, a
+  95% Wilson interval for malicious precision, and a
+  `naming_gate_pass` that reads the interval lower bound.
+  Measured: malicious precision 0.982 (55/56, Wilson lower bound
+  0.9055, naming gate passes), recall 0.55 (45/100 known-malicious
+  not called malicious; clean is not a safety claim). Labels are
+  MalSkills', not re-adjudicated here; manual review still gates
+  naming. See docs/PRECISION.md.
+
 ## 0.4.0 - 2026-12-17
 - Audit-disagreement analysis (`skillcensus disagreement`,
   docs/AUDIT-DISAGREEMENT.md): the reframed headline, measured on
