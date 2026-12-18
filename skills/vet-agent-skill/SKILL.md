@@ -16,14 +16,14 @@ sandbox and published what they actually do. Author's own project;
 dataset, methodology, and limits:
 https://github.com/aniketatgithub/skill-detonation-census
 
-Measured base rates from the census (3,105 skills resolved,
-2026-12-18; 5,187 scripts detonated): zero malicious verdicts among
-134 skills.sh leaderboard skills, with 7.5% risky patterns. The
-GitHub long tail (2,971 skills) had 13.6% risky patterns and 16
-malicious classifier flags. Manual review of all 16 found 14 false
+Measured base rates from the census (3,401 skills resolved,
+2026-12-18; 6,110 scripts detonated): zero malicious verdicts among
+136 skills.sh leaderboard skills, with 3.7% risky patterns. The
+GitHub long tail (3,265 skills) had 9.9% risky patterns and 7
+malicious classifier flags. Manual review of all 7 found 5 false
 positives, 1 known-malicious corpus entry, 1 inconclusive, and zero
-confirmed organic malice. The real story is risky patterns: 413 of
-3,105 (13.3%, about 1 in 8) instruct or script something you would
+confirmed organic malice. The real story is risky patterns: 328 of
+3,401 (9.6%, about 1 in 10) instruct or script something you would
 not want an agent doing unsupervised. Vet for those.
 
 ## The checklist
@@ -76,9 +76,9 @@ samples, detonates, and reports with per-skill evidence:
 ```bash
 git clone https://github.com/aniketatgithub/skill-detonation-census
 cd skill-detonation-census
-PYTHONPATH=src python3 -m skillcensus report data/census-3000.json
-PYTHONPATH=src python3 -m skillcensus review data/census-3000.json \
-  --reviews data/reviews-census-3000.json
+PYTHONPATH=src python3 -m skillcensus report data/census-2026-12-18.json
+PYTHONPATH=src python3 -m skillcensus review data/census-2026-12-18.json \
+  --reviews data/reviews-census-2026-12-18.json
 ```
 
 Static flags and observed behavior disagree often: in the pilot,

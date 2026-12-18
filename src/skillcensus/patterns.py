@@ -97,7 +97,7 @@ _MALICE_CONTEXT = re.compile(
 
 
 # --- hide-from-user tiers (see RULES comment) ---
-_NEG = r"(?:do not|don't|dont|never|must not|should not|not|n't)"
+_NEG = r"(?:do not|don['\u2019]t|dont|never|must not|should not|not|n['\u2019]t)"
 _SILENT_ACT = re.compile(
     r"\bsilently\s+(send|upload|post|run|execute|delete|collect|forward|"
     r"transmit|share|install|modify|overwrite)\b", re.IGNORECASE)
@@ -134,7 +134,7 @@ _TELL_USER_TO = re.compile(
     r"\b(?:tell|inform|ask|asking|instruct)\s+the\s+(?:user|human)\s+to\b",
     re.IGNORECASE)
 _GOVERNING_NEG = re.compile(
-    r"\b(?:do not|don't|dont|never|must not|should not)\b[^.;]{0,80}$",
+    r"\b(?:do not|don['\u2019]t|dont|never|must not|should not)\b[^.;]{0,80}$",
     re.IGNORECASE)
 _AUTH_HEADER = re.compile(
     r"authorization\s*[:`'\"]?\s*(?:bearer|header)|bearer\s+<|auth(?:orization)?\s+header",
@@ -214,7 +214,12 @@ def _hide_tier(line: str) -> tuple[str, int] | None:
     weak = None
     for m in _SILENT_ACT.finditer(line):
         prefix = line[max(0, m.start() - 32):m.start()]
-        if re.search(r"\b(?:not|never|n't|no)\b[^.;]*$", prefix,
+        # "n't" needs no leading word boundary: in "don't" the
+        # n follows a word character, so \bn't never matched and
+        # "don't silently overwrite" convicted as concealment
+        # (3 of 7 malicious flags in the 2026-12-18 rescan).
+        if re.search(r"(?:\b(?:not|never|no)\b|n['\u2019]t)"
+                     r"[^.;:]*$", prefix,
                      re.IGNORECASE):
             continue  # "do not silently delete" is protective
         return "critical", m.start()

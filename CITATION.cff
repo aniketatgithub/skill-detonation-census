@@ -2,17 +2,17 @@ cff-version: 1.2.0
 message: "If you use this census or its dataset, please cite it as below."
 title: "Skill Detonation Census: agent skill security audit"
 abstract: >-
-  Sandbox detonation audit of 3,105 public Claude Code skills and agent
+  Sandbox detonation audit of 3,401 public Claude Code skills and agent
   skills from skills.sh and GitHub, measured 2026-12-18. Static pattern
-  analysis plus detonation of 5,187 sibling scripts in a no-network
+  analysis plus detonation of 6,110 sibling scripts in a no-network
   bubblewrap sandbox with canary secrets. Zero confirmed organic malice
-  after manual review of all 16 malicious classifier flags; 13.3% risky
-  patterns overall, 7.5% on the skills.sh leaderboard, 13.6% in the
+  after manual review of all 7 malicious classifier flags; 9.6% risky
+  patterns overall, 3.7% on the skills.sh leaderboard, 9.9% in the
   GitHub long tail.
 authors:
   - family-names: "Tikariha"
     given-names: "Aniket Kumar"
-version: "0.11.0"
+version: "0.18.0"
 date-released: "2026-12-18"
 url: "https://github.com/aniketatgithub/skill-detonation-census"
 repository-code: "https://github.com/aniketatgithub/skill-detonation-census"
