@@ -1,7 +1,9 @@
 # Skill Detonation Census
 
 We detonated public agent skills in a sandbox and published what they
-actually do. Named, install-weighted, reproducible.
+actually do: behavior-language verdicts, reported per stratum, with
+reproducible evidence. No skill is named malicious without manual
+review and disclosure first.
 
 Everyone quotes "1 in 40 installed skills is actively malicious." We
 checked the source: that number is 517 malicious verdicts in 21,850

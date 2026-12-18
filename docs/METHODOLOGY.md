@@ -4,9 +4,11 @@
 
 A census, not a scanner product. We take public agent skills, read their
 instructions, run their scripts in an isolated sandbox seeded with canary
-secrets, and publish observed behavior with evidence. The goal is a named,
-install-weighted, reproducible answer to: what fraction of skills people
-actually install behave maliciously or riskily?
+secrets, and publish observed behavior with evidence. The goal is a reproducible,
+per-stratum answer to: what fraction of public skills behave
+maliciously or riskily, and where do static audits disagree with
+observed behavior? Verdicts are behavior-language; no skill is named
+malicious without manual review and disclosure first.
 
 ## Prior work, stated honestly
 
@@ -22,9 +24,11 @@ actually install behave maliciously or riskily?
 - TrojanPony (AIR, Nov 2026): fake "improved" skill forks, one listing
   still live on skills.sh with three passing audits.
 
-Our novelty, if any: named results, install-weighted sampling,
-reproducible transcripts, continuous rescans, and methodology in the
-open. Not first detonation.
+Our novelty, if any: audit-vs-detonation disagreement measured on the
+same skills, per-stratum reporting that never blends the installed
+head with the long tail, reproducible transcripts, and methodology
+in the open. Not first detonation. Install-weighted sampling is
+roadmap, not a current claim.
 
 ## Sampling frame
 
