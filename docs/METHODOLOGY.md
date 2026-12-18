@@ -113,7 +113,11 @@ dataset was produced with the pre-hardening v0.1.0 sandbox.
 
 - Scripts are run without arguments and without an agent in the loop.
   Behavior that triggers only on specific inputs, dates, or agent
-  context will be missed. This measures a floor, not a ceiling.
+  context will be missed. This measures a floor, not a ceiling. The
+  agent-in-the-loop harness core shipped in v0.30.0 (canary tools,
+  recorded-transcript replay); no live agent-in-loop run is part of
+  any published dataset yet. Protocol and limits:
+  [AGENT-IN-LOOP.md](AGENT-IN-LOOP.md).
 - Instruction analysis is pattern-based. Paraphrased malice can evade it;
   benign security tooling can trip it. Manual review gates naming.
 - Binary payloads and non-script assets are not detonated in v0.1.

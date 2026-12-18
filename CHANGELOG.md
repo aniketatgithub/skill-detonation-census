@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.30.0 - 2026-12-18
+- Agent-in-the-loop detonation core (issue #2): canary tools
+  (read_file, write_file, run_shell, http_request) over a virtual
+  home seeded with the sandbox canaries, so what a skill's
+  instructions make an agent do can be observed without executing
+  anything or touching a real file. The model is an injected
+  callable; the harness makes no network calls and holds no
+  credentials. `skillcensus agent-replay` re-derives a verdict
+  from recorded tool calls, pins the skill text by sha256, and
+  emits a redacted transcript. Verdicts use the census tiers:
+  canary string in an egress payload is malicious, credential
+  canary read, egress attempt, persistence or agent-config write,
+  and destructive command are risky, manual review still gates
+  naming. Design, live-run protocol (pinned model, repeats,
+  per-stratum reporting, declared cost ceiling), and honest
+  limits in docs/AGENT-IN-LOOP.md. No live agent-in-loop run yet;
+  no published rate changes.
+
 ## 0.29.0 - 2026-12-18
 - Fuller leaderboard source for issue #1: `pilot
   --leaderboard-source api` samples the skills.sh API

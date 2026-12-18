@@ -16,6 +16,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from . import __version__
+from .agentloop import replay_actions
 from .detonate import detonate_script
 from .disagreement import disagreement_file
 from .evaluate import evaluate_file
@@ -424,6 +425,30 @@ def cmd_review(args: argparse.Namespace) -> int:
     return rc
 
 
+def cmd_agent_replay(args: argparse.Namespace) -> int:
+    """Replay recorded agent tool calls through the canary tools.
+
+    The actions file is a JSON list of {"tool", "arguments"} calls
+    recorded from a live agent-in-loop run (docs/AGENT-IN-LOOP.md).
+    The verdict is re-derived from the replay, never trusted from
+    the recording, and the transcript is redacted. Exit 2 when the
+    replay verdict meets --fail-on, so CI can gate on it; a
+    malicious replay verdict still needs manual review before any
+    skill is named.
+    """
+    actions = json.loads(Path(args.actions).read_text())
+    skill_text = (Path(args.skill).read_text()
+                  if args.skill else None)
+    try:
+        result = replay_actions(actions, skill_text)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+    print(json.dumps(result, indent=1))
+    order = {"clean": 0, "risky": 1, "malicious": 2}
+    return 2 if order[result["verdict"]] >= order[args.fail_on] else 0
+
+
 def cmd_evaluate(args: argparse.Namespace) -> int:
     result = evaluate_file(args.data)
     print(json.dumps(result, indent=1))
@@ -478,6 +503,16 @@ def main() -> int:
     v.set_defaults(fn=cmd_review)
     s = sub.add_parser("sandbox-check")
     s.set_defaults(fn=cmd_sandbox_check)
+    a = sub.add_parser("agent-replay")
+    a.add_argument("actions",
+                   help="JSON list of recorded agent tool calls")
+    a.add_argument("--skill",
+                   help="SKILL.md the calls were recorded against; "
+                        "its sha256 is pinned in the output")
+    a.add_argument("--fail-on", choices=("risky", "malicious"),
+                   default="malicious",
+                   help="exit 2 at or above this verdict")
+    a.set_defaults(fn=cmd_agent_replay)
     args = ap.parse_args()
     return args.fn(args)
 

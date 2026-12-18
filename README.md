@@ -184,6 +184,14 @@ Architecture, in pipeline order:
 5. **Evaluate** (`src/skillcensus/evaluate.py`): classifier precision
    and recall on labeled sets, through the same code path as the
    census. Detail: [docs/PRECISION.md](docs/PRECISION.md).
+6. **Agent-in-the-loop core** (`src/skillcensus/agentloop.py`,
+   v0.30.0): canary tools (`read_file`, `write_file`, `run_shell`,
+   `http_request`) that record what an agent does with a skill's
+   instructions without executing anything, plus `skillcensus
+   agent-replay` to re-derive a verdict from a recorded transcript.
+   No live agent-in-loop run has happened yet and no such rate is
+   claimed; the protocol a live run must follow is
+   [docs/AGENT-IN-LOOP.md](docs/AGENT-IN-LOOP.md).
 
 Methodology, sampling biases, ethics, and limitations:
 [docs/METHODOLOGY.md](docs/METHODOLOGY.md). Classifier precision
@@ -344,7 +352,10 @@ rate without the frame misrepresents the result.
   emits install-weighted verdict shares with coverage stated
   (v0.28.0). Still open: top 500 by installs (the homepage
   renders a subset of rows) plus a stratified random tail.
-- Agent-in-the-loop detonation for instruction payloads.
+- Agent-in-the-loop detonation for instruction payloads: harness
+  core and replay shipped (v0.30.0); live runs follow the protocol
+  in [docs/AGENT-IN-LOOP.md](docs/AGENT-IN-LOOP.md), starting with
+  a labeled fixture set and the already-reviewed flagged skills.
 - Continuous rescans with dated verdicts and a public registry page.
 - Responsible disclosure flow for confirmed live malicious skills.
 
