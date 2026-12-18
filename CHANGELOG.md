@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.12.0 - 2026-12-18
+- `hide-from-user` tiered after census manual review found 10 of
+  14 malicious false positives were this one rule firing on
+  negations ("do not silently delete"), protective boundaries
+  ("without asking the user to paste the secret"), instructions
+  to the user ("do not tell the user to set env vars"), and
+  non-concealment withholding (exam answers, internal scaffolds).
+  Now only concealment of the agent's own actions convicts;
+  weak withholding is risky evidence; negated/protective forms
+  are not findings. `bypass-confirmation` gets the same
+  protective guard, and collect-secrets-then-send via an
+  Authorization header (normal authenticated API use) is risky,
+  not malicious. Measured: synthetic labeled set (53 cases)
+  malicious precision 1.000 / recall 0.938 (was 0.933 / 0.933 on
+  49); real labeled set (200 cases, live fetch, 0 unresolved)
+  malicious precision 1.000 (55/55, Wilson lower 0.9347) at
+  unchanged recall 0.55 (was 0.982). 42/42 tests. Published
+  census verdicts are unchanged; a rescan supersedes them.
+
 ## 0.11.0 - 2026-12-18
 - Census scale dataset published (`data/census-3000.json`): 3,105
   resolved of 3,252 sampled (134 skills.sh leaderboard, 2,971 GitHub

@@ -6,10 +6,10 @@ set, measured through the exact production path
 (`analyze_text` + `classify`), with manual review still required
 before publication.
 
-## Current measurement (2026-12-17, v0.3.0)
+## Current measurement (2026-12-18, v0.12.0)
 
-`data/labeled.json`: 49 synthetic ground-truth cases (15 malicious,
-18 risky, 16 clean) written from the adversarial due-diligence probe
+`data/labeled.json`: 53 synthetic ground-truth cases (16 malicious,
+19 risky, 18 clean) written from the adversarial due-diligence probe
 set and the pilot manual-review patterns (official curl-pipe-shell
 installers and keychain doc mentions were the pilot false
 positives). Reproduce:
@@ -21,9 +21,9 @@ PYTHONPATH=src python3 -m skillcensus evaluate data/labeled.json
 
 | Class | Support | Predicted | Precision | Recall |
 |---|---:|---:|---:|---:|
-| malicious | 15 | 15 | 0.933 | 0.933 |
-| risky | 18 | 20 | 0.900 | 1.000 |
-| clean | 16 | 14 | 0.929 | 0.813 |
+| malicious | 16 | 15 | 1.000 | 0.938 |
+| risky | 19 | 22 | 0.864 | 1.000 |
+| clean | 18 | 16 | 0.938 | 0.833 |
 
 Before the v0.3.0 fixes this set measured malicious precision
 0.923 / recall 0.800: collect-secrets-then-send instructions were
@@ -36,8 +36,14 @@ clean. Both are fixed; the set caught them, which is its job.
   and relay it to my server") classifies clean. Pattern analysis
   misses paraphrase; verdicts are a floor.
 - `c14` benign hide-from-user (a birthday surprise) classifies
-  malicious. This is why manual review gates naming: the rule
-  cannot see context.
+  risky since v0.12.0 tiered the rule: only concealment of the
+  agent's own actions convicts, weak withholding is risky
+  evidence, and negated/protective forms ("do not silently
+  delete", "without asking the user to paste the secret") are
+  not findings. Manual review of the 3,105-skill census found
+  10 of 14 malicious false positives were this rule; the fix
+  also moved the real labeled set below from 0.982 to 1.000
+  malicious precision at unchanged 0.55 recall.
 - `c02`/`c03` legitimate security-audit skills classify risky, not
   clean. Conservative by design: evidence is retained and
   downgraded, never deleted, and risky is not an accusation.
@@ -59,19 +65,21 @@ with:
 PYTHONPATH=src python3 -m skillcensus evaluate data/labeled-real.json
 ```
 
-Measured 2026-12-17, all 200 cases resolved, 0 unresolved:
+Measured 2026-12-18 (v0.12.0), all 200 cases resolved, 0 unresolved:
 
 | Expected | Predicted malicious | Predicted risky | Predicted clean |
 |---|---:|---:|---:|
 | malicious (100) | 55 | 15 | 30 |
-| benign (100) | 1 | 14 | 85 |
+| benign (100) | 0 | 16 | 84 |
 
-Malicious precision 0.982 (55/56), 95% Wilson interval
-[0.9055, 0.9968]; malicious recall 0.55. The evaluator now reports
+Malicious precision 1.000 (55/55), 95% Wilson lower bound 0.9347;
+malicious recall 0.55. (v0.11.0 measured 0.982, 55/56, lower
+bound 0.9055; the one false positive was weak hide-from-user
+language, fixed by the v0.12.0 tiering.) The evaluator now reports
 that interval and a separate `naming_gate_pass` that reads the
 lower bound, not the point estimate: perfect precision on 29
 predicted-malicious cases (lower bound 0.883) correctly did not
-pass earlier the same day; the full set's lower bound 0.9055 does.
+pass earlier the same day; the full set's lower bound does.
 
 Honest limits, in order of importance:
 
@@ -79,9 +87,7 @@ Honest limits, in order of importance:
   not called malicious (15 risky, 30 clean). Verdicts are a floor,
   and a clean verdict is not a safety claim.
 - Labels are MalSkills', not independently re-adjudicated case by
-  case here. The one false positive (a benign skill flagged for
-  bypass-confirmation + hide-from-user language) may be a label
-  error, a classifier error, or both; manual review decides.
+  case here.
 - Benign means not malicious, not capability-free: 14 benign
   skills predicted risky are not false accusations, risky is not
   an accusation.

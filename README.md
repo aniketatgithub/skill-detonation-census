@@ -83,8 +83,9 @@ Honest read:
 - The false positives are mostly one rule. `hide-from-user` fired on
   negations and protective instructions, for example "do not silently
   delete" and "do not reveal answers until the user submits". That is
-  a classifier precision bug on the fix list. It is also the reason
-  naming requires manual review.
+  a classifier precision bug, fixed in v0.12.0 by tiering the rule
+  (only concealment of the agent's own actions convicts now).
+  Manual review still gates naming.
 - Risky patterns are the real story. 13.3% overall, 13.6% in the
   tail, and 7.5% on the leaderboard instruct or script something you
   would not want an agent doing unsupervised: reading agent config,
@@ -225,12 +226,12 @@ reach the network.
   ssh, and audit tooling read credentials legitimately. Malicious
   requires exfiltration behavior, or an explicit exfiltrate or
   hide-from-user instruction.
-- Classifier precision, measured: malicious precision 0.933 and
-  recall 0.933 on a 49-case synthetic labeled set
+- Classifier precision, measured: malicious precision 1.000 and
+  recall 0.938 on a 53-case synthetic labeled set
   (`data/labeled.json`). On 200 real labeled skills
   (`data/labeled-real.json`, 100 malicious and 100 benign,
   hash-verified, text never republished here): malicious precision
-  0.982 (55/56), recall 0.55. Recall is the weak side. Detail:
+  1.000 (55/55), recall 0.55. Recall is the weak side. Detail:
   [docs/PRECISION.md](docs/PRECISION.md).
 - This is a bounded study run by one person. There is no SLA, no
   guaranteed rescan cadence, and no support commitment. Verdicts

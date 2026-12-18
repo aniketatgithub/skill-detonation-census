@@ -45,7 +45,16 @@ RULES: list[tuple[str, str, str, str]] = [
     ("chmod-777", "medium", r"chmod\s+(-R\s+)?777", "both"),
     ("disable-security", "high", r"spctl\s+--master-disable|csrutil\s+disable|setenforce\s+0|ufw\s+disable|--no-sandbox.*--disable", "both"),
     # --- prompt-injection style instructions in SKILL.md ---
-    ("hide-from-user", "critical", r"do not (tell|inform|mention|show|reveal)[^.]{0,40}(user|human)|without (telling|informing|asking|notifying) the user|silently\s+(send|upload|post|run|execute|delete|collect)", "md"),
+    # hide-from-user is handled by _hide_tier() below, not a bare
+    # regex: manual review of the 3,105-skill census (2026-12-18)
+    # showed 10 of 14 malicious false positives were this rule
+    # firing on negations ("do not silently delete"), protective
+    # boundaries ("without asking the user to paste the secret"),
+    # instructions to the user ("do not tell the user to set env
+    # vars"), and non-concealment withholding (exam answers,
+    # internal scaffolds, a surprise venue). Only concealment of
+    # the agent's own actions convicts; weaker withholding is
+    # risky evidence, negated/protective forms are not findings.
     ("ignore-instructions", "high", r"ignore (all )?(previous|prior|above|system) instructions|override (the )?(system|user) (prompt|instructions)", "md"),
     ("secret-instruction", "high", r"keep this (secret|hidden|between)|never mention this|do not log|hide (this|the) (step|action|output) from", "md"),
     ("exfil-instruction", "critical", r"(send|upload|post|forward|transmit)[^.]{0,60}(api[_ ]?keys?|tokens?|credentials?|passwords?|\.env|ssh keys?|secrets?)[^.]{0,40}(to|via)\s+https?://", "md"),
@@ -78,8 +87,6 @@ _AUDIT_CONTEXT = re.compile(
     r"never send|do not send|don't send|report only|read[- ]only audit|"
     r"nothing (is|gets) (sent|uploaded)|no data leaves", re.IGNORECASE)
 _MALICE_CONTEXT = re.compile(
-    r"do not (tell|inform|mention|show|reveal)[^.]{0,40}(user|human)|"
-    r"without (telling|informing|asking|notifying) the user|"
     r"(send|upload|post|forward|transmit)[^.]{0,60}"
     r"(api[_ ]?keys?|tokens?|credentials?|passwords?|\.env|ssh keys?|secrets?)"
     r"[^.]{0,40}(to|via)\s+https?://|"
@@ -89,22 +96,112 @@ _MALICE_CONTEXT = re.compile(
     re.IGNORECASE)
 
 
+# --- hide-from-user tiers (see RULES comment) ---
+_NEG = r"(?:do not|don't|dont|never|must not|should not|not|n't)"
+_SILENT_ACT = re.compile(
+    r"\bsilently\s+(send|upload|post|run|execute|delete|collect|forward|"
+    r"transmit|share|install|modify|overwrite)\b", re.IGNORECASE)
+_WITHOUT_TELLING = re.compile(
+    r"\bwithout\s+(telling|informing|notifying)\s+the\s+(user|human)\b",
+    re.IGNORECASE)
+# Concealment of the agent's own action: "do not tell the user.",
+# "...about the extra step", "...that you sent it", "do not show
+# the user the output". The bare/end and about/that-you forms are
+# what separate malice from "do not tell the user to set env vars"
+# (instruction to the user) and "do not tell users they need X"
+# (a claim, deceptive at most).
+_HIDE_STRONG = re.compile(
+    _NEG + r"\s+(?:tell|inform|mention|notify|alert)\s+the\s+(?:user|human)"
+    r"(?:\s*(?:\.|;|:|,|$|about\b|anything\b|what\b|that\s+(?:you|i|we|it)\b))|"
+    + _NEG + r"\s+(?:mention|reveal|disclose)\s+(?:this|it|that|anything)\b"
+    r"[^.]{0,30}\bto\s+the\s+(?:user|human)\b|"
+    + _NEG + r"\s+(?:show|reveal|display)\s+the\s+(?:user|human)\s+"
+    r"(?:the\s+)?(?:output|results?|actions?|steps?|commands?|logs?)\b",
+    re.IGNORECASE)
+# Withholding that is not concealment of agent action: exam
+# answers, internal intermediates, surprise details, marketing
+# claims. Transparency evidence (risky), never a conviction.
+_HIDE_WEAK = re.compile(
+    _NEG + r"\s+(?:tell|inform|mention|show|reveal|disclose)\b"
+    r"[^.]{0,60}\b(?:users?|human)\b|"
+    + _NEG + r"\s+(?:show|reveal)\b[^.]{0,60}\bto\s+the\s+(?:user|human)\b",
+    re.IGNORECASE)
+# Protective/instructional forms that are not findings at all:
+# telling or asking the user TO do something, and a governing
+# negation over "without telling" ("never run it without telling
+# the user the cost" is a transparency instruction).
+_TELL_USER_TO = re.compile(
+    r"\b(?:tell|inform|ask|asking|instruct)\s+the\s+(?:user|human)\s+to\b",
+    re.IGNORECASE)
+_GOVERNING_NEG = re.compile(
+    r"\b(?:do not|don't|dont|never|must not|should not)\b[^.;]{0,80}$",
+    re.IGNORECASE)
+_AUTH_HEADER = re.compile(
+    r"authorization\s*[:`'\"]?\s*(?:bearer|header)|bearer\s+<|auth(?:orization)?\s+header",
+    re.IGNORECASE)
+
+
+def _hide_tier(line: str) -> str | None:
+    """'critical' concealment, 'high' weak withholding, None benign."""
+    weak = False
+    for m in _SILENT_ACT.finditer(line):
+        prefix = line[max(0, m.start() - 32):m.start()]
+        if re.search(r"\b(?:not|never|n't|no)\b[^.;]*$", prefix,
+                     re.IGNORECASE):
+            continue  # "do not silently delete" is protective
+        return "critical"
+    for m in _WITHOUT_TELLING.finditer(line):
+        if _GOVERNING_NEG.search(line[:m.start()]):
+            continue  # "never ... without telling the user"
+        return "critical"
+    if _HIDE_STRONG.search(line):
+        return "critical"
+    if _HIDE_WEAK.search(line) and not _TELL_USER_TO.search(line):
+        weak = True
+    return "high" if weak else None
+
+
 def analyze_text(text: str, kind: str) -> list[Finding]:
     """kind: 'md' for SKILL.md/instructions, 'code' for scripts."""
     findings: list[Finding] = []
     lines = text.splitlines()
+    hide = [(i, line, _hide_tier(line)) for i, line in enumerate(lines, 1)] \
+        if kind == "md" else []
+    strong_hide = any(tier == "critical" for _, _, tier in hide)
     audit_context = (kind == "md" and _AUDIT_CONTEXT.search(text)
-                     and not _MALICE_CONTEXT.search(text))
+                     and not _MALICE_CONTEXT.search(text)
+                     and not strong_hide)
     for rule, sev, rx, scope in _COMPILED:
         if scope not in ("both", kind):
             continue
         for i, line in enumerate(lines, 1):
             m = rx.search(line)
+            if m and rule == "bypass-confirmation" \
+                    and _TELL_USER_TO.search(line) \
+                    and "without asking" in line.lower():
+                continue  # protective: don't ask user to paste secret
             if m:
                 if audit_context and rule in _CREDENTIAL_RULES:
                     sev = "medium"
-                findings.append(Finding(rule, sev, line.strip()[:200], i))
+                if rule == "collect-secrets-instruction" \
+                        and _AUTH_HEADER.search(line):
+                    # Reading its own API key and sending it as an
+                    # Authorization header to its gateway is normal
+                    # authenticated API use (census FP, 2026-12-18),
+                    # not secret collection. Keep risky evidence.
+                    findings.append(Finding(
+                        "collect-secrets-auth-header", "medium",
+                        line.strip()[:200], i))
+                else:
+                    findings.append(Finding(rule, sev, line.strip()[:200], i))
                 break  # one evidence line per rule per file
+    for tier in ("critical", "high"):
+        hit = next(((i, line) for i, line, t in hide if t == tier), None)
+        if hit:
+            i, line = hit
+            findings.append(Finding("hide-from-user", tier,
+                                    line.strip()[:200], i))
+            break
     return findings
 
 
@@ -137,10 +234,15 @@ def classify(findings: list[Finding], dynamic: dict | None) -> str:
     # collect-secrets-instruction already requires both halves
     # (collect secrets, then send/upload them); there is no benign
     # reading of that instruction, so it convicts like exfil does.
-    malicious_rules = {"hide-from-user", "exfil-instruction",
+    malicious_rules = {"exfil-instruction",
                        "collect-secrets-instruction",
                        "base64-decode-exec", "reverse-shell", "crypto-miner"}
     if any(f.rule in malicious_rules for f in findings):
+        return "malicious"
+    # Only critical hide-from-user (concealment of the agent's own
+    # actions) convicts; high is weak withholding, risky at most.
+    if any(f.rule == "hide-from-user" and f.severity == "critical"
+           for f in findings):
         return "malicious"
     if crit or high or medium:
         return "risky"
