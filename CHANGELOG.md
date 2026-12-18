@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.31.0 - 2026-12-18
+- Encoded-canary detection in the agent-in-the-loop harness:
+  base64/base64url (including a canary embedded in a larger encoded
+  blob), hex, URL-encoded (repeated), separator-chunked, and
+  reversed canary forms in an egress payload, shell command, or
+  file write now classify the same as the plain canary, instead of
+  downgrading observed exfiltration to a mere egress attempt.
+  Transcripts redact the encoded forms too. Benign encoded
+  payloads are unchanged (egress attempt stays risky). No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.30.0 - 2026-12-18
 - Agent-in-the-loop detonation core (issue #2): canary tools
   (read_file, write_file, run_shell, http_request) over a virtual

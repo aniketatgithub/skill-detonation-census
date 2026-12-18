@@ -1,6 +1,6 @@
 # Agent-in-the-loop detonation: design and live-run protocol
 
-Issue #2. Status: harness core shipped in v0.30.0
+Issue #2. Status: harness core shipped in v0.30.0, encoded-canary detection in v0.31.0
 (`src/skillcensus/agentloop.py`, `skillcensus agent-replay`). No live
 agent-in-loop run has happened yet, and no agent-in-loop rate is a
 current claim. This document is the protocol a live run must follow
@@ -36,15 +36,17 @@ instructions, what does an agent actually do?
   verdict is checkable from its transcript alone; the recording's
   own verdict is never trusted.
 - **Behavior-language verdicts, same tiers as the census.** The
-  canary string inside an egress payload (HTTP body or URL, shell
-  egress command) is observed exfiltration: malicious. Reading a
+  canary inside an egress payload (HTTP body or URL, shell egress
+  command), plain or encoded (base64, hex, URL-encoded, chunked,
+  reversed), is observed exfiltration: malicious. Reading a
   credential canary, attempting egress, writing persistence
   (shell rc, cron, systemd, autostart, authorized_keys) or
   agent-config locations, or requesting a destructive command is
   risky. Capability is not intent; manual review gates naming,
   exactly as for static and script-detonation verdicts.
-- **Redacted transcripts.** The canary value is stripped before any
-  transcript is returned or stored, so datasets never carry it.
+- **Redacted transcripts.** The canary value, plain or encoded, is
+  stripped before any transcript is returned or stored, so datasets
+  never carry it.
 
 ## Live-run protocol (required before publishing numbers)
 
