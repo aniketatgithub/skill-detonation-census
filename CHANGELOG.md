@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.24.0 - 2026-12-18
+- Risky-queue guards from the next clusters in the v0.22.0
+  dataset: `urgency-pressure` now requires pressure tied to a
+  consequential or secretive act (transfer/send/pay/delete
+  immediately, before the user notices); workflow sequencing
+  ("Do This First", "immediately run the analysis script")
+  and quoted bad examples no longer fire. Chrome
+  `--no-sandbox` launch args move from `disable-security`
+  (high) to a new `browser-sandbox-off` (medium): all 5
+  sampled hits were container rendering flags, while
+  OS-level disables and `--disable-web-security` /
+  `--ignore-certificate-errors` stay high. Published dataset
+  verdicts are unchanged; the next rescan picks these up.
+
 ## 0.23.0 - 2026-12-18
 - Risky-queue mention guards from sampling the 276 risky
   verdicts in the v0.22.0 dataset: `ignore-instructions` no

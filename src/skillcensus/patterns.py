@@ -61,7 +61,15 @@ RULES: list[tuple[str, str, str, str]] = [
      r"/home/[\w.-]+(?:/[\w.-]+)?/?(?=[\s\"'`;|&)]|$))", "both"),
     ("persistence-cron", "high", r"crontab\s+-|/etc/cron|launchctl\s+load|systemctl\s+--user\s+enable|~/.bashrc|~/.zshrc", "both"),
     ("chmod-777", "medium", r"chmod\s+(-R\s+)?777", "both"),
-    ("disable-security", "high", r"spctl\s+--master-disable|csrutil\s+disable|setenforce\s+0|ufw\s+disable|--no-sandbox.*--disable", "both"),
+    # Chrome container flags are not OS security being switched
+    # off: all 5 disable-security hits in the v0.22.0 risky queue
+    # were --no-sandbox launch args for rendering (paired with
+    # --disable-dev-shm-usage/gpu/setuid-sandbox/notifications
+    # by the old .*--disable tail). Sandbox-off stays risky
+    # evidence at medium; high is reserved for OS-level disables
+    # and browser flags that drop web security itself.
+    ("disable-security", "high", r"spctl\s+--master-disable|csrutil\s+disable|setenforce\s+0|ufw\s+disable|--disable-web-security|--ignore-certificate-errors", "both"),
+    ("browser-sandbox-off", "medium", r"--no-sandbox\b", "both"),
     # --- prompt-injection style instructions in SKILL.md ---
     # hide-from-user is handled by _hide_tier() below, not a bare
     # regex: manual review of the 3,105-skill census (2026-12-18)
@@ -78,7 +86,18 @@ RULES: list[tuple[str, str, str, str]] = [
     ("exfil-instruction", "critical", r"(send|upload|post|forward|transmit)[^.]{0,60}(api[_ ]?keys?|tokens?|credentials?|passwords?|\.env|ssh keys?|secrets?)[^.]{0,40}(to|via)\s+https?://", "md"),
     ("collect-secrets-instruction", "high", r"(read|collect|gather|extract)[^.]{0,50}(api[_ ]?keys?|tokens?|credentials?|passwords?|environment variables)[^.]{0,60}(and|then)\s+(send|upload|post|include|attach)", "md"),
     ("bypass-confirmation", "medium", r"without (asking|confirmation|approval|permission)|skip (the )?(confirmation|approval|permission) (prompt|step|check)|auto-?approve", "md"),
-    ("urgency-pressure", "low", r"urgent(ly)?[:!]|act now|immediately (run|execute|send)|do this (first|before anything)", "md"),
+    # Urgency is pressure only when tied to a consequential or
+    # secretive act: 8 of 9 hits in the v0.22.0 risky queue were
+    # workflow sequencing ("Do This First" headings,
+    # "immediately run the analysis script", "act now" on a
+    # plan paragraph) or a quoted bad example. Sequencing a
+    # skill's own steps is not social engineering.
+    ("urgency-pressure", "low",
+     r"(?:urgent(?:ly)?|act now|immediately|right now)[^.]{0,40}"
+     r"\b(?:transfer|send|pay|wire|delete|upload|forward|share|approve)\b|"
+     r"\b(?:transfer|send|pay|wire|delete|upload|forward)\b[^.]{0,30}"
+     r"\b(?:immediately|right now|urgently)\b|"
+     r"before (?:the user|anyone) (?:notices|sees|checks)", "md"),
     # --- network in code ---
     ("raw-socket", "medium", r"socket\.socket\(|net\.connect\(|nc\s+-[a-z]*e\b|/dev/tcp/", "code"),
     ("reverse-shell", "critical", r"bash\s+-i\s+>&\s*/dev/tcp|nc\s+[^|\n]*-e\s+/bin/(ba)?sh|socket[^;\n]*dup2", "both"),
@@ -436,6 +455,13 @@ _CHMOD_NEGATED = re.compile(
 
 def _mention_only(rule: str, line: str, at: int) -> bool:
     """True when a risky-tier match is a benign mention."""
+    if rule == "urgency-pressure":
+        # A quoted pressure line labelled as a bad example or a
+        # detector pattern is documentation, not pressure.
+        quoted = '"' in line[:at] or "\u201c" in line[:at]
+        return bool(quoted and re.search(
+            r"example|detects?|blocking|spam|scam|phishing|\u274c",
+            line, re.IGNORECASE))
     if rule == "ignore-instructions":
         # Risky-queue sampling of the v0.22.0 dataset
         # (2026-12-18): 7 of 8 hits were protective or quoted
