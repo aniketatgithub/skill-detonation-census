@@ -60,12 +60,18 @@ jobs:
       - name: Summarize
         if: always()
         run: |
-          PYTHONPATH=src python3 -m skillcensus report "${{ inputs.out }}" | head -40
-          PYTHONPATH=src python3 -m skillcensus disagreement "${{ inputs.out }}"
+          if [ -f "${{ inputs.out }}" ]; then
+            PYTHONPATH=src python3 -m skillcensus report "${{ inputs.out }}" | head -40
+            PYTHONPATH=src python3 -m skillcensus disagreement "${{ inputs.out }}"
+          else
+            echo "no dataset (pilot aborted); sample checkpoint is in the artifact"
+          fi
       - name: Upload dataset artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pilot-dataset
-          path: ${{ inputs.out }}
+          path: |
+            ${{ inputs.out }}
+            data/*.sample.json
           if-no-files-found: warn

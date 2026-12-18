@@ -446,7 +446,38 @@ def test_code_search_partitioned_tags_and_paces():
     assert [e["partition"] for e in out] == [
         "size:<250", "size:<250", "size:>=30000", "size:>=30000"]
     assert all("size%3A" in q for q in queries)
-    assert sleeps == [7, 7, 7]  # paced between requests, not before first
+    assert sleeps == [15, 15, 15]  # paced between requests, not before first
+
+
+def test_partitioned_defers_long_rate_limit_to_later_pass():
+    # First census-scale run: a ~730s secondary-limit wait slept
+    # inline, the page still failed, its partition truncated, and
+    # the run aborted 2,898/3,400 with no checkpoint. A long
+    # retry-after must defer the page to a later pass instead.
+    from skillcensus import fetch
+    calls = {"n": 0}
+    sleeps = []
+    real_gh, real_sleep = fetch.gh_api, fetch.time.sleep
+
+    def limited_once(path):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            fetch._last_gh_error = "gh: try again in 727.2s (HTTP 429)"
+            return None
+        return {"items": [{"repository": {"owner": {"login": "o"},
+                                          "name": "r"},
+                           "path": "skills/demo/SKILL.md"}]}
+
+    fetch.gh_api, fetch.time.sleep = limited_once, sleeps.append
+    try:
+        out = fetch.code_search_partitioned(
+            pages_per_partition=1, partitions=("<250", ">=30000"))
+    finally:
+        fetch.gh_api, fetch.time.sleep = real_gh, real_sleep
+        fetch._last_gh_error = ""
+    assert len(out) == 2  # deferred page recovered on pass 2
+    assert {e["partition"] for e in out} == {"size:<250", "size:>=30000"}
+    assert all(s < 180 for s in sleeps)  # never slept the 727s inline
 
 
 def test_pilot_aborts_on_short_partitioned_tail():

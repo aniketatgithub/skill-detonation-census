@@ -88,15 +88,33 @@ def skills_sh_leaderboard(limit: int = 200) -> list[dict]:
     return seen[:limit]
 
 
+# Returned instead of a page when the server asks for a long
+# secondary-rate-limit wait: the caller defers that page to a later
+# pass instead of sleeping inline while other partitions could run.
+DEFERRED = object()
+
+# Seconds between code-search requests. Code search allows ~10/min;
+# 7s pacing still drew repeated 429s on a shared runner IP in the
+# first census-scale run, so pace at 4/min and defer long waits.
+CODE_SEARCH_PACE = 15
+
+
 def _code_search_page(query: str, page: int, per_page: int,
-                      label: str) -> dict | None:
+                      label: str, defer_over: float | None = None):
     """One code-search page, retrying through 429s.
 
     Code search is rate-limited far below the core API (10/min).
     Second hardened pilot: page 1 returned 100, pages 2-5 all
     429'd inside seconds, tail silently shrank to one page and
-    resolved fell to 230. Callers pace requests 7s apart; here we
-    honor the server's retry-after instead of hammering.
+    resolved fell to 230. Callers pace requests apart; here we
+    honor the server's retry-after instead of hammering. With
+    defer_over set, a retry-after longer than that returns
+    DEFERRED immediately: first census-scale run (2026-12-17)
+    slept inline through repeated ~730s secondary-limit waits,
+    three partitions still failed after retries, and the run
+    aborted at 2,898/3,400 tail entries after ~2h with nothing
+    checkpointed. Deferring lets other partitions proceed and the
+    limit window pass in the meantime.
     """
     from urllib.parse import quote
     for attempt in range(8):
@@ -108,7 +126,13 @@ def _code_search_page(query: str, page: int, per_page: int,
             wait = min(10 * (attempt + 1), 60)
             m = re.search(r"try again in ([\d.]+)s", _last_gh_error)
             if m:
-                wait = max(wait, min(float(m.group(1)) + 1, 900))
+                retry_after = float(m.group(1)) + 1
+                if defer_over is not None and retry_after > defer_over:
+                    print(f"code search {label} page {page} deferred "
+                          f"(retry-after {retry_after:.0f}s)",
+                          file=sys.stderr)
+                    return DEFERRED
+                wait = max(wait, min(retry_after, 900))
             print(f"code search {label} page {page} attempt "
                   f"{attempt + 1} failed; waiting {wait:.0f}s",
                   file=sys.stderr)
@@ -148,7 +172,7 @@ def code_search_sample(pages: int = 5, per_page: int = 100) -> list[dict]:
     out: list[dict] = []
     for page in range(1, pages + 1):
         if page > 1:
-            time.sleep(7)
+            time.sleep(CODE_SEARCH_PACE)
         data = _code_search_page("filename:SKILL.md", page, per_page,
                                  "tail")
         if data is None:
@@ -184,24 +208,42 @@ def code_search_partitioned(pages_per_partition: int = 2,
 
     17 partitions x 2 pages x 100 = 3,400 sampled entries before
     dedupe, sized for the Dec 31 gate (3,000 resolved publishable;
-    the hardened pilot resolved 443/451 tail entries). A partition
-    that fails after retries contributes what it has; the caller
-    aborts if the total falls under 90% of requested, so a
-    rate-limited run cannot masquerade as a complete census.
+    the hardened pilot resolved 443/451 tail entries). Pages that
+    hit a long secondary-rate-limit wait are deferred to a later
+    pass (up to 4 passes, 60s cooldown between) instead of sleeping
+    inline or truncating their partition: the first census-scale
+    run lost 502 entries that way (one page-1 failure also skipped
+    its page 2). The caller still aborts if the total falls under
+    90% of requested, so a rate-limited run cannot masquerade as a
+    complete census.
     """
     out: list[dict] = []
+    pending = [(partition, page) for partition in partitions
+               for page in range(1, pages_per_partition + 1)]
     first = True
-    for partition in partitions:
-        for page in range(1, pages_per_partition + 1):
+    for pass_no in range(1, 5):
+        if not pending:
+            break
+        if pass_no > 1:
+            print(f"code search pass {pass_no}: retrying "
+                  f"{len(pending)} deferred pages", file=sys.stderr)
+            time.sleep(60)
+        still: list[tuple[str, int]] = []
+        for partition, page in pending:
             if not first:
-                time.sleep(7)
+                time.sleep(CODE_SEARCH_PACE)
             first = False
             data = _code_search_page(
                 f"filename:SKILL.md size:{partition}", page, per_page,
-                f"size:{partition}")
-            if data is None:
-                break
+                f"size:{partition}", defer_over=180)
+            if data is DEFERRED or data is None:
+                still.append((partition, page))
+                continue
             out += _search_entries(data, partition=f"size:{partition}")
+        pending = still
+    if pending:
+        print(f"code search gave up on {len(pending)} pages: "
+              f"{pending}", file=sys.stderr)
     return out
 
 

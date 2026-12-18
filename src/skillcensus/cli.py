@@ -113,6 +113,17 @@ def cmd_pilot(args: argparse.Namespace) -> int:
         tail_expected = args.tail_pages * 100
     else:
         tail, tail_expected = [], 0
+    # Checkpoint the sample before any abort/detonation: the first
+    # census-scale run aborted on a short tail after ~2h of
+    # rate-limited sampling and lost all 2,898 sampled entries.
+    # The workflow uploads this file even when the pilot fails.
+    sample_path = Path(args.out).with_suffix(".sample.json")
+    sample_path.parent.mkdir(parents=True, exist_ok=True)
+    sample_path.write_text(json.dumps(
+        {"leaderboard": leaderboard, "tail": tail,
+         "tail_expected": tail_expected}, indent=1))
+    print(f"sample checkpoint: {len(leaderboard)} leaderboard + "
+          f"{len(tail)}/{tail_expected} tail -> {sample_path}")
     # A stratum that silently returns zero entries produces a
     # biased dataset that looks complete (first hardened pilot:
     # tail search failed, leaderboard-only data, 73 resolved).

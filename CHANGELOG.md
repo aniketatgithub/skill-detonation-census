@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.0 - 2026-12-17
+- Census-scale sampling survives code-search secondary rate
+  limits. First scale run (leaderboard 177 + 17 partitions x 2
+  pages) aborted after ~2h at 2,898/3,400 tail entries: repeated
+  ~730s retry-after waits slept inline, three partitions still
+  failed after retries (a page-1 failure also skipped its page 2),
+  and no sample was checkpointed. Now a retry-after over 180s
+  defers that page to a later pass (up to 4 passes, 60s cooldown)
+  instead of sleeping inline, request pacing is 15s, and `pilot`
+  writes `<out>.sample.json` before any abort or detonation; the
+  pilot workflow uploads it even on failure. 40/40 tests.
+
 ## 0.9.0 - 2026-12-17
 - False-positive review queue (issue #3): every risky or malicious
   verdict now carries a review state in a versioned review file
