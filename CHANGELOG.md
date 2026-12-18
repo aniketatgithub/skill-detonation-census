@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.21.0 - 2026-12-18
+- `report --json`: machine-readable per-stratum summary (n,
+  malicious/risky/clean counts and rates, scripts detonated,
+  canary-read, canary-exfil-attempt, and egress-attempt counts),
+  with size partitions when the dataset carries them. The total
+  only ever ships in the same object as its strata, so a blended
+  rate cannot be quoted without the split. Plain `report` output
+  is unchanged. A test pins the published pilot table from
+  data/pilot-hardened.json alone (576 resolved; leaderboard 133
+  with 0 malicious and 10 risky; tail 443 with 2 malicious and
+  62 risky; 665 scripts detonated, 0 canary reads, 10 skills
+  with egress attempts). Classifier and published verdicts
+  unchanged.
+
 ## 0.20.0 - 2026-12-18
 - Last risky-queue mention guards. Sampling the remaining
   mention-heavy rules in the 3,401-skill rescan:

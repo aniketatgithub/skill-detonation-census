@@ -234,8 +234,73 @@ def summarize(data: dict) -> dict:
     }
 
 
+def _stratum(results: list[dict]) -> dict:
+    verdicts = Counter(r["verdict"] for r in results)
+    n = len(results)
+    dyn = [d for r in results for d in r.get("dynamic", [])]
+    return {
+        "n": n,
+        "malicious": verdicts.get("malicious", 0),
+        "risky": verdicts.get("risky", 0),
+        "clean": verdicts.get("clean", 0),
+        "malicious_rate": round(verdicts.get("malicious", 0) / n, 4)
+        if n else 0.0,
+        "risky_rate": round(verdicts.get("risky", 0) / n, 4)
+        if n else 0.0,
+        "scripts_detonated": len(dyn),
+        "canary_read_skills": sum(
+            1 for r in results if any(
+                d.get("credential_canary_read")
+                for d in r.get("dynamic", []))),
+        "canary_exfil_attempt_skills": sum(
+            1 for r in results if any(
+                d.get("canary_exfil_attempt")
+                for d in r.get("dynamic", []))),
+        "egress_attempt_skills": sum(
+            1 for r in results if any(
+                d.get("network_attempts")
+                for d in r.get("dynamic", []))),
+        "egress_attempts": sum(
+            len(d.get("network_attempts") or []) for d in dyn),
+    }
+
+
+def report_summary(data: dict) -> dict:
+    """Per-stratum rates with the total alongside, never alone.
+
+    A blended rate without its strata is how the installed head
+    and the long tail get averaged into a number that describes
+    neither, so `total` only ever ships in the same object as
+    `strata` (and `by_partition` when the dataset carries size
+    partitions).
+    """
+    results = data["results"]
+    by_source: dict[str, list[dict]] = {}
+    by_partition: dict[str, list[dict]] = {}
+    for r in results:
+        by_source.setdefault(r["source"], []).append(r)
+        if r.get("partition"):
+            by_partition.setdefault(r["partition"], []).append(r)
+    return {
+        **({"metadata": data["metadata"]} if data.get("metadata")
+           else {}),
+        **({"sampled": data["sampled"]} if "sampled" in data else {}),
+        **({"unresolved": data["unresolved"]}
+           if "unresolved" in data else {}),
+        "resolved": len(results),
+        "strata": {k: _stratum(v) for k, v in sorted(by_source.items())},
+        **({"by_partition": {k: _stratum(v) for k, v in
+                             sorted(by_partition.items())}}
+           if by_partition else {}),
+        "total": _stratum(results),
+    }
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     data = json.loads(Path(args.data).read_text())
+    if getattr(args, "json", False):
+        print(json.dumps(report_summary(data), indent=1))
+        return 0
     print(json.dumps(summarize(data), indent=1))
     for r in data["results"]:
         if r["verdict"] != "clean":
@@ -322,6 +387,9 @@ def main() -> int:
     p.set_defaults(fn=cmd_pilot)
     r = sub.add_parser("report")
     r.add_argument("data")
+    r.add_argument("--json", action="store_true",
+                   help="emit only the per-stratum summary as JSON "
+                        "(total always alongside its strata)")
     r.set_defaults(fn=cmd_report)
     e = sub.add_parser("evaluate")
     e.add_argument("data", nargs="?", default="data/labeled.json")

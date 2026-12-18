@@ -36,7 +36,7 @@ authenticated, `bubblewrap`, and `strace` on Linux:
 ```bash
 git clone https://github.com/aniketatgithub/skill-detonation-census
 cd skill-detonation-census
-PYTHONPATH=src python3 -m skillcensus report data/census-2026-12-18.json
+PYTHONPATH=src python3 -m skillcensus report --json data/census-2026-12-18.json
 PYTHONPATH=src python3 -m skillcensus review data/census-2026-12-18.json --reviews data/reviews-census-2026-12-18.json
 ```
 

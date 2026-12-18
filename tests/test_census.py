@@ -906,3 +906,29 @@ def test_local_post_own_bot_and_chmod_mentions_vs_real_forms():
         assert classify(analyze_text(text, kind), None) == "clean", text
     for text, kind in risky:
         assert classify(analyze_text(text, kind), None) == "risky", text
+
+
+def test_report_json_per_stratum_pilot_numbers():
+    # Issue #5: report --json reproduces the published pilot
+    # table from the dataset alone, total never without strata.
+    import json
+    from skillcensus import cli
+    data = json.loads(
+        (Path(__file__).parent.parent / "data"
+         / "pilot-hardened.json").read_text())
+    s = cli.report_summary(data)
+    assert s["resolved"] == 576 and s["total"]["n"] == 576
+    lead = s["strata"]["skills.sh-leaderboard"]
+    tail = s["strata"]["github-code-search"]
+    assert (lead["n"], lead["malicious"], lead["risky"]) == (133, 0, 10)
+    assert (tail["n"], tail["malicious"], tail["risky"]) == (443, 2, 62)
+    assert lead["clean"] + lead["risky"] + lead["malicious"] == lead["n"]
+    assert s["total"]["scripts_detonated"] == 665
+    assert s["total"]["canary_read_skills"] == 0
+    assert s["total"]["egress_attempt_skills"] == 10
+    # Partitions ride along when the dataset carries them.
+    part = cli.report_summary({"results": [
+        {"source": "github-code-search", "verdict": "risky",
+         "partition": "size:<250", "dynamic": []}]})
+    assert part["by_partition"]["size:<250"]["risky"] == 1
+    assert "by_partition" not in s
