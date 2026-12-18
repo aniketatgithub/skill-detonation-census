@@ -27,8 +27,11 @@ malicious without manual review and disclosure first.
 Our novelty, if any: audit-vs-detonation disagreement measured on the
 same skills, per-stratum reporting that never blends the installed
 head with the long tail, reproducible transcripts, and methodology
-in the open. Not first detonation. Install-weighted sampling is
-roadmap, not a current claim.
+in the open. Not first detonation. Install-weighted reporting
+exists as of v0.28.0 (weekly install series parsed per
+leaderboard row, shares reported with coverage), but no
+published dataset carries weights yet, so no install-weighted
+rate is a current claim.
 
 ## Sampling frame
 

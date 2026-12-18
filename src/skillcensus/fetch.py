@@ -69,23 +69,61 @@ def gh_api(path: str) -> dict | list | None:
         return None
 
 
-def skills_sh_leaderboard(limit: int = 200) -> list[dict]:
-    """Parse skill links (owner/repo/skill) from the skills.sh homepage."""
-    req = urllib.request.Request("https://skills.sh",
-                                 headers={"User-Agent": "skill-census/0.1"})
-    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+def parse_leaderboard_html(html: str, limit: int = 200) -> list[dict]:
+    """Parse leaderboard entries with rank and weekly installs.
+
+    Each rendered row links owner/repo/skill, shows its rank, and
+    carries an aria-label with the weekly install series
+    ("Weekly installs: 121,665, 115,285, ..."). The displayed
+    lifetime total is rounded ("4.9M"), so the weight we record
+    is installs_8w, the exact sum of that weekly series. Rows
+    without the series still parse, just without a weight: a
+    missing weight must shrink install-weighted coverage, never
+    silently count as zero installs.
+    """
+    matches = list(re.finditer(
+        r'href="/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)"',
+        html))
     seen: list[dict] = []
     keys = set()
-    for owner, repo, skill in re.findall(
-            r'href="/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)"', html):
+    for i, m in enumerate(matches):
+        owner, repo, skill = m.groups()
         if owner in ("agent", "_next") or (owner, repo, skill) in keys:
             continue
         if not (valid_name(owner) and valid_name(repo)):
             continue
         keys.add((owner, repo, skill))
-        seen.append({"owner": owner, "repo": repo, "skill": skill,
-                     "source": "skills.sh-leaderboard"})
+        end = matches[i + 1].start() if i + 1 < len(matches) \
+            else len(html)
+        segment = html[m.end():end]
+        entry = {"owner": owner, "repo": repo, "skill": skill,
+                 "source": "skills.sh-leaderboard"}
+        text = re.sub(r"\s+", " ",
+                      re.sub(r"<[^>]+>", " ", segment[:800])).strip()
+        rank = re.match(r">?\s*(\d+)\b", text)
+        if rank:
+            entry["leaderboard_rank"] = int(rank.group(1))
+        weekly = re.search(r'Weekly installs: ([0-9, ]+)"', segment)
+        if weekly:
+            # Series entries are separated by ", " while each
+            # entry carries its own thousands commas
+            # ("121,665, 115,285, ..."), so split on ", " only.
+            series = [int(n.replace(",", ""))
+                      for n in weekly.group(1).split(", ")
+                      if n.strip()]
+            if series:
+                entry["weekly_installs"] = series
+                entry["installs_8w"] = sum(series)
+        seen.append(entry)
     return seen[:limit]
+
+
+def skills_sh_leaderboard(limit: int = 200) -> list[dict]:
+    """Parse skill links (owner/repo/skill) from the skills.sh homepage."""
+    req = urllib.request.Request("https://skills.sh",
+                                 headers={"User-Agent": "skill-census/0.1"})
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    return parse_leaderboard_html(html, limit)
 
 
 # Returned instead of a page when the server asks for a long

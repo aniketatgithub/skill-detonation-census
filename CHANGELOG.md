@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.28.0 - 2026-12-18
+- Install-weighted reporting groundwork (issue #1): the
+  skills.sh leaderboard parser now records each row's rank and
+  weekly install series, with installs_8w (the exact series
+  sum) as the weight instead of the rounded lifetime total.
+  Census results carry those fields, and report --json adds an
+  install_weighted block (verdict install shares with
+  covered/total skill coverage) only when a dataset carries
+  weights, so published datasets report exactly as before.
+  Measured live 2026-12-18: the homepage renders 178 rows
+  (ranks 1-277, not contiguous), 177 with a nonzero series;
+  top-500 sampling still needs a fuller source than the
+  homepage, so issue #1 stays open. No published rate changes.
+
 ## 0.27.0 - 2026-12-18
 - Risky-queue guards from the next clusters in the v0.22.0
   dataset: `long-base64-blob` no longer fires on an embedded

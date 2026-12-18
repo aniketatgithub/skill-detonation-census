@@ -1178,3 +1178,44 @@ def test_html_template_blob_and_tunnel_mentions_vs_real_forms():
         assert classify(analyze_text(text, kind), None) == "clean", text
     for text, kind in risky:
         assert classify(analyze_text(text, kind), None) == "risky", text
+
+
+def test_leaderboard_parse_rank_and_weekly_installs():
+    # Issue #1: rows carry rank + weekly install series; the
+    # weight is the exact series sum, not the rounded lifetime
+    # total. Thousands commas inside entries must not split them.
+    from skillcensus.fetch import parse_leaderboard_html
+    html = (
+        '<a href="/vercel-labs/skills/find-skills"><span>1</span>'
+        '<svg aria-label="Weekly installs: 121,665, 115,285, 97,404">'
+        '</svg><span>4.9M</span></a>'
+        '<a href="/o/r/no-series"><span>2</span></a>'
+        '<a href="/agent/x/y"><span>3</span></a>')
+    rows = parse_leaderboard_html(html)
+    assert len(rows) == 2
+    assert rows[0]["leaderboard_rank"] == 1
+    assert rows[0]["weekly_installs"] == [121665, 115285, 97404]
+    assert rows[0]["installs_8w"] == 334354
+    assert "installs_8w" not in rows[1]
+
+
+def test_install_weighted_report_states_coverage():
+    from skillcensus import cli
+    data = {"results": [
+        {"source": "skills.sh-leaderboard", "verdict": "risky",
+         "installs_8w": 300, "dynamic": []},
+        {"source": "skills.sh-leaderboard", "verdict": "clean",
+         "installs_8w": 700, "dynamic": []},
+        {"source": "github-code-search", "verdict": "malicious",
+         "dynamic": []}]}
+    w = cli.report_summary(data)["install_weighted"]
+    assert w["skills_with_weight"] == 2
+    assert w["skills_total"] == 3
+    assert w["installs_8w_total"] == 1000
+    assert w["by_verdict"]["risky"]["install_share"] == 0.3
+    assert w["by_verdict"]["malicious"]["install_share"] == 0.0
+    # Datasets without weights (every published one) omit the
+    # block rather than reporting a fabricated zero rate.
+    plain = {"results": [{"source": "github-code-search",
+                          "verdict": "clean", "dynamic": []}]}
+    assert "install_weighted" not in cli.report_summary(plain)

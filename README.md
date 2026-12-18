@@ -339,9 +339,11 @@ rate without the frame misrepresents the result.
 
 ## Roadmap
 
-- Install-weighted sampling via the skills.sh API (top 500 by
-  installs plus stratified random tail), reported per-skill and
-  install-weighted.
+- Install-weighted sampling: rank and weekly installs are now
+  parsed from the skills.sh leaderboard and `report --json`
+  emits install-weighted verdict shares with coverage stated
+  (v0.28.0). Still open: top 500 by installs (the homepage
+  renders a subset of rows) plus a stratified random tail.
 - Agent-in-the-loop detonation for instruction payloads.
 - Continuous rescans with dated verdicts and a public registry page.
 - Responsible disclosure flow for confirmed live malicious skills.

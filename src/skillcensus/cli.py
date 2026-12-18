@@ -50,6 +50,9 @@ def census_one(entry: dict) -> dict | None:
         "skill_md_path": resolved["skill_md_path"],
         **({"partition": resolved["partition"]}
            if resolved.get("partition") else {}),
+        **({k: resolved[k] for k in
+            ("leaderboard_rank", "weekly_installs", "installs_8w")
+            if resolved.get(k) is not None}),
         "script_paths": resolved["script_paths"],
         # Provenance: exact bytes measured, so a verdict can be
         # re-fetched and rechecked after the repo moves.
@@ -265,6 +268,39 @@ def _stratum(results: list[dict]) -> dict:
     }
 
 
+def _install_weighted(results: list[dict]) -> dict:
+    """Verdict shares weighted by installs_8w, coverage stated.
+
+    Only leaderboard entries carry a weight; the long tail has no
+    install count, so this describes the installed head only and
+    ships with its coverage (covered/total skills) so it can
+    never be quoted as a whole-census rate. Basis is the sum of
+    the weekly install series skills.sh renders per row, not
+    the rounded lifetime total.
+    """
+    covered = [r for r in results if r.get("installs_8w")]
+    total = sum(r["installs_8w"] for r in covered)
+    by_verdict = {}
+    for verdict in ("malicious", "risky", "clean"):
+        installs = sum(r["installs_8w"] for r in covered
+                       if r["verdict"] == verdict)
+        by_verdict[verdict] = {
+            "skills": sum(1 for r in covered
+                          if r["verdict"] == verdict),
+            "installs_8w": installs,
+            "install_share": round(installs / total, 6)
+            if total else 0.0,
+        }
+    return {
+        "basis": "installs_8w: sum of weekly installs series "
+                 "rendered on the skills.sh leaderboard",
+        "skills_with_weight": len(covered),
+        "skills_total": len(results),
+        "installs_8w_total": total,
+        "by_verdict": by_verdict,
+    }
+
+
 def report_summary(data: dict) -> dict:
     """Per-stratum rates with the total alongside, never alone.
 
@@ -288,6 +324,8 @@ def report_summary(data: dict) -> dict:
         **({"unresolved": data["unresolved"]}
            if "unresolved" in data else {}),
         "resolved": len(results),
+        **({"install_weighted": _install_weighted(results)}
+           if any(r.get("installs_8w") for r in results) else {}),
         "strata": {k: _stratum(v) for k, v in sorted(by_source.items())},
         **({"by_partition": {k: _stratum(v) for k, v in
                              sorted(by_partition.items())}}
