@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.48.0 - 2026-12-19
+- Enclosed supplement letters no longer downgrade or leak.
+  Negative circled, negative squared, and regional
+  indicator letters have no NFKD decomposition (unlike
+  circled and squared forms, which fold), so a canary
+  written in them passed the detector and leaked
+  verbatim. The systematic A-Z ranges now fold in the
+  shared detector; flag emoji and ordinary enclosed
+  symbols stay clean. No live agent-in-loop run yet;
+  no published rate changes.
+
 ## 0.47.0 - 2026-12-19
 - Unicode confusables no longer downgrade or leak.
   Cyrillic/Greek homoglyphs, invisible tag characters
