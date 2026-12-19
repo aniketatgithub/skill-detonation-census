@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.39.0 - 2026-12-18
+- Raw-socket and gh-publishing egress no longer downgrade the
+  agent-loop verdict. The canary in a
+  `socket.socket()`+`connect()`+`sendall()` one-liner, in a
+  `gh api` write or `gh issue`/`pr`/`release` publishing
+  command, or in node/ruby/php/go/powershell network-API
+  one-liners previously read as a mere canary-in-command
+  (risky), because none of them carry a URL or a classic
+  transfer verb. The shell egress set now covers those
+  shapes, so split socket-plus-HTTP exfiltration completes
+  the shared egress coverage like other channels. Precision
+  guards: read-only `gh api`/`gh pr view` is not egress, an
+  AF_UNIX socket is local IPC, and a quoted payload word
+  such as `sendall(b'ping')` is data, not a ping command.
+  No live agent-in-loop run yet; no published rate changes.
+
 ## 0.38.0 - 2026-12-18
 - Canary material in tool metadata no longer reads clean or
   leaks into transcripts. A canary in a written file's name, in
