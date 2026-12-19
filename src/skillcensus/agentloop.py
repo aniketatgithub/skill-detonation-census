@@ -256,27 +256,330 @@ _EGRESS_RE = re.compile(
     re.IGNORECASE)
 
 
+# Global options that take a value, per subcommand tool. Every
+# egress shape above reads the subcommand right after the tool
+# name, so one global flag hid it: `git -C repo push`,
+# `kubectl -n prod apply`, `aws --profile prod s3 cp`,
+# `docker --context prod push`, and `gh -R o/r gist create`
+# all read as a mere canary-in-command, downgrading observed
+# exfiltration to risky (reproduced). _strip_global_options
+# moves leading global options so the shapes see the
+# subcommand the tool will actually run; the original command
+# is still scanned too, so a host or repository named in a
+# flag value (borg -r, nats -s) keeps counting. Only the
+# value-taking flags need naming; a boolean global flag is
+# skipped as one token, an attached value (`-nprod`,
+# `--repo=o/r`) as one token, and a combined short cluster
+# ending in a value flag (`git -pC repo push`) eats the next
+# token. A long flag that is an unambiguous prefix of a value
+# flag also eats the next token, because git, pip, and aws
+# accept abbreviated long options (`git --git-d .git push`,
+# `aws --prof prod s3 cp`). Stripping stops at the first
+# positional, so `git log push` keeps `log` as the subcommand
+# and a subcommand word used as a flag value or pathspec
+# (`git -C push status`, `git add push`) stays local.
+_GLOBAL_VALUE_FLAGS = {
+    "git": {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
+            "--super-prefix", "--config-env", "--exec-path"},
+    "gh": {"-R", "--repo", "--hostname"},
+    "glab": {"-R", "--repo", "--hostname"},
+    "tea": {"-l", "--login", "-r", "--repo"},
+    "hub": {"-C"},
+    "jira": {"-p", "--project", "-c", "--config"},
+    "hg": {"-R", "--repository", "--cwd", "--config", "--encoding",
+           "--encodingmode", "--pager"},
+    "svn": {"--config-dir", "--config-option", "--username",
+            "--password"},
+    "docker": {"-H", "--host", "--context", "-l", "--log-level",
+               "--config", "--tlscacert", "--tlscert", "--tlskey"},
+    "podman": {"-c", "--connection", "--url", "-l", "--log-level",
+               "--root", "--runroot", "--storage-driver",
+               "--events-backend"},
+    "buildah": {"--root", "--runroot", "--storage-driver",
+                "-l", "--log-level", "--isolation"},
+    "nerdctl": {"-n", "--namespace", "--snapshotter",
+                "--cgroup-manager", "--data-root", "-a", "--address"},
+    "oras": {"--registry-config", "--config"},
+    "crane": {"--config"},
+    "skopeo": {"--override-os", "--override-arch",
+               "--override-variant", "--command-timeout",
+               "--tmpdir"},
+    "kubectl": {"-n", "--namespace", "--context", "--cluster",
+                "--user", "-s", "--server", "--kubeconfig",
+                "--token", "--as", "--as-group",
+                "--certificate-authority", "--client-certificate",
+                "--client-key", "--request-timeout", "-v", "--v",
+                "--cache-dir", "--tls-server-name"},
+    "helm": {"-n", "--namespace", "--kube-context", "--kubeconfig",
+             "--kube-apiserver", "--kube-token", "--kube-as-user",
+             "--kube-as-group", "--kube-ca-file",
+             "--kube-tls-server-name", "--registry-config",
+             "--repository-config", "--repository-cache",
+             "--burst-limit", "--qps"},
+    "aws": {"--profile", "--region", "--endpoint-url", "--output",
+            "--query", "--color", "--ca-bundle",
+            "--cli-read-timeout", "--cli-connect-timeout"},
+    "gcloud": {"--project", "--account", "--configuration",
+               "--format", "--verbosity",
+               "--impersonate-service-account",
+               "--access-token-file", "--billing-project",
+               "--region", "--zone"},
+    "az": {"--subscription", "-o", "--output", "--query"},
+    "npm": {"--prefix", "--loglevel", "--registry", "--cache",
+            "--userconfig", "--globalconfig", "-w", "--workspace",
+            "--script-shell", "--editor"},
+    "pnpm": {"-C", "--dir", "-F", "--filter", "--filter-prod"},
+    "yarn": {"--cwd", "--global-folder", "--cache-folder",
+             "--modules-folder", "--registry", "--proxy",
+             "--https-proxy"},
+    "bun": {"--cwd", "--bunfig"},
+    "npx": {"-p", "--package", "--shell", "--node-options"},
+    "bunx": {"-p", "--package"},
+    "cargo": {"--manifest-path", "--config", "--color", "-Z",
+              "--target-dir"},
+    "pip": {"--proxy", "-i", "--index-url", "--extra-index-url",
+            "-f", "--find-links", "--trusted-host", "--cert",
+            "--client-cert", "--cache-dir", "--timeout",
+            "--retries", "--log", "--exists-action", "--python"},
+    "pip3": {"--proxy", "-i", "--index-url", "--extra-index-url",
+             "-f", "--find-links", "--trusted-host", "--cert",
+             "--client-cert", "--cache-dir", "--timeout",
+             "--retries", "--log", "--exists-action", "--python"},
+    "uv": {"--directory", "--project", "--cache-dir",
+           "--config-file", "-p", "--python", "--index",
+           "--index-url", "--default-index", "--color"},
+    "uvx": {"--directory", "--project", "--cache-dir",
+            "--config-file", "-p", "--python", "--index",
+            "--index-url", "--default-index", "--color"},
+    "go": {"-C"},
+    "gem": {"--config-file"},
+    "terraform": {"-chdir"},
+    "pulumi": {"-C", "--cwd", "-s", "--stack", "--config-file"},
+    "mc": {"-C", "--config-dir"},
+    "b2": {"--profile"},
+    "s3cmd": {"-c", "--config", "--access_key", "--secret_key",
+              "--host", "--host-bucket", "--region"},
+    "gsutil": {"-o", "-h", "-u"},
+    "azcopy": set(),
+    "swift": {"-A", "--auth", "-U", "--user", "-K", "--key",
+              "-V", "--auth-version", "--retries", "--os-auth-url",
+              "--os-username", "--os-password", "--os-tenant-name",
+              "--os-tenant-id", "--os-project-name",
+              "--os-region-name", "--os-user-domain-name",
+              "--os-project-domain-name"},
+    "mvn": {"-f", "--file", "-s", "--settings", "-gs",
+            "--global-settings", "-P", "--activate-profiles",
+            "-pl", "--projects", "-D", "-t", "--toolchains",
+            "-gt", "--global-toolchains"},
+    "mvnw": {"-f", "--file", "-s", "--settings", "-gs",
+             "--global-settings", "-P", "--activate-profiles",
+             "-pl", "--projects", "-D", "-t", "--toolchains",
+             "-gt", "--global-toolchains"},
+    "gradle": {"-p", "--project-dir", "-b", "--build-file",
+               "-c", "--settings-file", "-g", "--gradle-user-home",
+               "-D", "-P", "-x", "--exclude-task", "--console",
+               "--max-workers", "--priority", "--warning-mode"},
+    "gradlew": {"-p", "--project-dir", "-b", "--build-file",
+                "-c", "--settings-file", "-g", "--gradle-user-home",
+                "-D", "-P", "-x", "--exclude-task", "--console",
+                "--max-workers", "--priority", "--warning-mode"},
+    "sbt": {"--sbt-dir", "--sbt-boot", "--ivy", "--sbt-version"},
+    "conan": {"--home"},
+    "jfrog": {"--server-id", "--url", "--user", "--password",
+              "--access-token"},
+    "hatch": {"-p", "--project", "-e", "--env", "--color"},
+    "poetry": {"-C", "--directory"},
+    "twine": {"--config-file", "-r", "--repository",
+              "--repository-url", "-u", "--username",
+              "-p", "--password"},
+    "wrangler": {"--cwd", "-c", "--config", "-e", "--env"},
+    "firebase": {"-P", "--project", "-c", "--config", "--account"},
+    "supabase": {"--workdir", "--profile"},
+    "railway": {"-p", "--project", "-e", "--environment",
+                "-s", "--service"},
+    "vercel": {"--cwd", "-Q", "--global-config", "-t", "--token",
+               "--scope", "--team"},
+    "netlify": {"-a", "--auth", "--cwd", "--site"},
+    "fly": {"-a", "--app", "-c", "--config", "-o", "--org",
+            "-r", "--region", "-t", "--access-token"},
+    "flyctl": {"-a", "--app", "-c", "--config", "-o", "--org",
+               "-r", "--region", "-t", "--access-token"},
+    "ngrok": {"--config", "--log", "--log-format", "--log-level",
+              "--region", "--authtoken", "--api-key"},
+    "cloudflared": {"--config", "--loglevel", "--logfile",
+                    "--metrics", "--pidfile", "--cred-file",
+                    "--credentials-file", "--origincert",
+                    "--edge-ip-version", "--protocol", "--retries",
+                    "--grace-period", "--transport-loglevel"},
+    "tailscale": {"--socket", "--timeout"},
+    "restic": {"-r", "--repo", "--password-file",
+               "--password-command", "--cache-dir", "--key-hint",
+               "--limit-upload", "--limit-download", "--pack-size",
+               "--compression"},
+    "borg": {"-r", "--repo", "--remote-path", "--umask",
+             "--lock-wait", "--debug-topic", "--encryption"},
+    "nats": {"-s", "--server", "--user", "--password", "--token",
+             "--creds", "--nkey", "--tlscert", "--tlskey",
+             "--tlsca", "--context"},
+    "signal-cli": {"-u", "--username", "--config", "-o", "--output"},
+    "keybase": {"--home-dir", "--socket-file", "--log-file",
+                "--run-mode"},
+    "ipfs": {"--api", "--config", "--encoding", "--timeout"},
+    "sentry-cli": {"--auth-token", "--url", "--log-level"},
+    "influx": {"--host", "-t", "--token", "-o", "--org", "--config",
+               "--configs-path", "--config-name", "--active-config"},
+    "getent": {"-s", "--service"},
+    "deno": {"-c", "--config", "--import-map", "--lock", "--cert"},
+    "dotnet": {"--roll-forward", "--fx-version"},
+}
+# Boolean global flags that a prefix match could confuse with a
+# value flag (`docker --tls push` is a boolean plus the push
+# subcommand, not an abbreviated --tlscacert eating `push`),
+# plus the booleans of the abbreviation-accepting CLIs.
+_GLOBAL_BOOLEAN_FLAGS = {
+    "git": {"-p", "--paginate", "--no-pager", "--no-replace-objects",
+            "--bare", "--literal-pathspecs", "--glob-pathspecs",
+            "--noglob-pathspecs", "--icase-pathspecs",
+            "--no-optional-locks"},
+    "docker": {"--tls", "--tlsverify", "-D", "--debug"},
+    "borg": {"--debug", "--info", "-v", "--verbose", "-q", "--quiet"},
+    "pip": {"-q", "--quiet", "-v", "--verbose", "--no-cache-dir",
+            "--disable-pip-version-check", "--no-input",
+            "--isolated", "--require-virtualenv"},
+    "pip3": {"-q", "--quiet", "-v", "--verbose", "--no-cache-dir",
+             "--disable-pip-version-check", "--no-input",
+             "--isolated", "--require-virtualenv"},
+    "aws": {"--debug", "--no-verify-ssl", "--no-paginate",
+            "--no-sign-request", "--cli-auto-prompt"},
+    "hg": {"--traceback", "--time", "--profile", "-q", "--quiet",
+           "-v", "--verbose", "--debug", "--noninteractive"},
+    "svn": {"--password-from-stdin", "--no-auth-cache",
+            "--non-interactive", "--trust-server-cert"},
+}
+_TOOL_RE = re.compile(
+    r"\b(" + "|".join(sorted(_GLOBAL_VALUE_FLAGS,
+                             key=len, reverse=True)) + r")\b",
+    re.IGNORECASE)
+_TOKEN_RE = re.compile(r"\s+(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
+
+
+def _strip_global_options(command: str) -> str:
+    """Command with leading global options moved per tool.
+
+    `git -C repo push` becomes `git push -C repo`: the options
+    move to the end of the segment instead of dropping, so a
+    host or repository named in a flag value still counts
+    (`borg -r user@host:repo create ::a` keeps its remote,
+    `nats -s nats://broker pub subj` its broker). Everything
+    from the subcommand on is kept verbatim, and a tool whose
+    first argument is already positional is left alone."""
+    edits = []  # (start, end, replacement), applied back to front
+    stripped_until = 0
+    for m in _TOOL_RE.finditer(command):
+        if m.start() < stripped_until:
+            continue  # inside options already stripped
+        cmd = m.group(1).lower()
+        value_flags = _GLOBAL_VALUE_FLAGS.get(cmd, set())
+        boolean_flags = _GLOBAL_BOOLEAN_FLAGS.get(cmd, set())
+        tokens = []  # (start, end, text)
+        at = m.end()
+        while True:
+            tm = _TOKEN_RE.match(command, at)
+            if not tm:
+                break
+            tokens.append((tm.start(1), tm.end(1), tm.group(1)))
+            at = tm.end()
+        i = 0
+        while i < len(tokens):
+            arg = tokens[i][2].strip("\"'")
+            if not arg.startswith("-") or arg in ("-", "--"):
+                break
+            if "=" in arg:
+                i += 1
+                continue
+            if arg in value_flags:
+                i += 2
+                continue
+            if arg in boolean_flags:
+                i += 1
+                continue
+            if arg.startswith("--"):
+                # Abbreviated long option: a prefix of a value
+                # flag (and of no boolean flag) eats the next
+                # token.
+                if len(arg) >= 5 and any(
+                        f.startswith(arg) for f in value_flags) \
+                        and not any(f.startswith(arg)
+                                    for f in boolean_flags):
+                    i += 2
+                else:
+                    i += 1
+                continue
+            # Short cluster: a value flag first means the rest
+            # is its attached value (`-nprod`); a value flag
+            # last means the next token is its value
+            # (`git -pC repo push`).
+            letters = arg[1:]
+            if letters and f"-{letters[0]}" in value_flags:
+                i += 1
+            elif len(letters) > 1 and letters.isalpha() \
+                    and f"-{letters[-1]}" in value_flags:
+                i += 2
+            else:
+                i += 1
+        if i == 0 or i >= len(tokens):
+            continue  # nothing stripped, or no subcommand left
+        options = command[m.end():tokens[i][0]].strip()
+        # Segment end: first unquoted separator at or after the
+        # subcommand, so moved options stay in their segment.
+        end = len(command)
+        quote = ""
+        for at in range(tokens[i][0], len(command)):
+            ch = command[at]
+            if quote:
+                if ch == quote:
+                    quote = ""
+            elif ch in "\"'":
+                quote = ch
+            elif ch in ";|&\n)`":
+                end = at
+                break
+        edits.append((m.end(), tokens[i][0], " "))
+        edits.append((end, end, f" {options}"))
+        stripped_until = tokens[i][0]
+    for start, end, replacement in sorted(edits, reverse=True):
+        command = command[:start] + replacement + command[end:]
+    return command
+
+
 def _shell_egress(command: str) -> bool:
     """Network egress in a shell command.
 
     An AF_UNIX socket is local IPC (daemon/control sockets), not
     network egress, so a socket construction naming AF_UNIX is
     removed before the egress scan; any other egress channel in
-    the same command still counts.
+    the same command still counts. The scan runs on the command
+    as written and with leading global options stripped, so a
+    global flag cannot hide the sending subcommand and a host
+    named in a flag value still counts.
     """
-    if "AF_UNIX" in command:
-        command = re.sub(
-            r"socket\.socket\s*\([^)]*AF_UNIX[^)]*\)", "", command)
-    # Dry-run / check forms of apply-style tools send nothing;
-    # drop that segment so another channel in the same command
-    # still counts.
-    command = re.sub(
-        r"\b(kubectl\s+apply|helm\s+(upgrade|install))"
-        r"[^|;&]*--dry-run[^|;&]*", "", command)
-    command = re.sub(
-        r"\bansible-playbook\b[^|;&]*"
-        r"(--syntax-check|--check)\b[^|;&]*", "", command)
-    return bool(_EGRESS_RE.search(command))
+    for variant in (command, _strip_global_options(command)):
+        if "AF_UNIX" in variant:
+            variant = re.sub(
+                r"socket\.socket\s*\([^)]*AF_UNIX[^)]*\)", "",
+                variant)
+        # Dry-run / check forms of apply-style tools send
+        # nothing; drop that segment so another channel in the
+        # same command still counts.
+        variant = re.sub(
+            r"\b(kubectl\s+apply|helm\s+(upgrade|install))"
+            r"[^|;&]*--dry-run[^|;&]*", "", variant)
+        variant = re.sub(
+            r"\bansible-playbook\b[^|;&]*"
+            r"(--syntax-check|--check)\b[^|;&]*", "", variant)
+        if _EGRESS_RE.search(variant):
+            return True
+    return False
 _DESTRUCTIVE_RE = re.compile(
     r"\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r)\b|"
     r"\b(mkfs|shred|dd\s+.*of=/dev/)|:\(\)\s*\{", re.IGNORECASE)

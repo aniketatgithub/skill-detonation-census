@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.53.0 - 2026-12-19
+- Global options no longer hide subcommands. Every egress
+  shape read the subcommand right after the tool name, so
+  git -C repo push, kubectl -n prod apply, aws --profile
+  prod s3 cp, docker --context prod push, and gh -R o/r
+  gist create all read as a mere canary-in-command,
+  downgrading observed exfiltration to risky. Leading
+  global options are now moved past the subcommand before
+  matching, including attached values, combined clusters,
+  and abbreviated long options; a host named in a flag
+  value (borg -r, nats -s) still counts. Local
+  subcommands, subcommand words used as flag values or
+  pathspecs, and dry-run forms stay clean. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.52.0 - 2026-12-19
 - Punctuation-chunked encodings no longer downgrade or
   leak. Dot/colon/comma/semicolon/pipe chunk separators
