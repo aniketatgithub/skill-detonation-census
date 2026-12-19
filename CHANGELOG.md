@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.43.0 - 2026-12-18
+- Cloud-publish, forge-CLI, and static-server egress no
+  longer downgrade in the agent loop. The canary in cloud
+  messaging (aws sqs/sns/lambda invoke/ses/kinesis/events,
+  gcloud pubsub/functions call, az webapp deploy), artifact
+  publish (s3cmd put, swift upload, mvn deploy, gradle
+  publish, dotnet nuget push, mix hex.publish, sbt publish,
+  conan upload, jfrog rt upload), forge CLIs (glab/tea/hub/
+  jira create), msmtp/tftp, or a static server (npx serve,
+  yarn dlx http-server, ruby httpd) previously read as a
+  mere canary-in-command (risky). List/package/build forms
+  and local publishes (publishToMavenLocal, publishLocal)
+  stay clean. No live agent-in-loop run yet; no published
+  rate changes.
+
 ## 0.42.0 - 2026-12-18
 - Remote-fetch and remote-database egress no longer downgrade
   in the agent loop. Fetching from a named remote carries the

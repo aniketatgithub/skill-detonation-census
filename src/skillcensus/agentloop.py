@@ -184,7 +184,39 @@ _EGRESS_RE = re.compile(
     # requiring a path/query keeps `open report.html` clean.
     r"|(^|[|;&]\s*)(open|xdg-open)\s+"
     r"[\w-]+(\.[\w-]+)+([/?#]\S*)"
-    r"|\bpython3?\s+-m\s+webbrowser\s+\S",
+    r"|\bpython3?\s+-m\s+webbrowser\s+\S"
+    # Cloud messaging, artifact publish, forge CLIs, mail/file
+    # transfer clients, and static servers carry the payload in
+    # their arguments or serve the workspace itself, with no
+    # URL and no classic transfer verb. Only the sending
+    # subcommand counts: list/package/build/test forms and
+    # local publishes (publishToMavenLocal, publishLocal) stay
+    # clean.
+    r"|\baws\s+(sqs\s+send-message|sns\s+publish"
+    r"|lambda\s+invoke|ses\s+send-(raw-)?email"
+    r"|kinesis\s+put-record|events\s+put-events"
+    r"|s3api\s+(put|get)-object)\b"
+    r"|\bgcloud\s+(pubsub\s+topics\s+publish"
+    r"|functions\s+call)\b"
+    r"|\baz\s+(webapp\s+(deploy|up)"
+    r"|functionapp\s+deployment)\b"
+    r"|\bs3cmd\s+(put|sync)\b|\bswift\s+upload\b"
+    r"|\b(mvn|mvnw)\s+deploy\b"
+    r"|\b(gradle|gradlew)\s+publish\b"
+    r"|\bdotnet\s+nuget\s+push\b|\bnuget\s+push\b"
+    r"|\bmix\s+hex\.publish\b|\bsbt\s+publish\b"
+    r"|\bconan\s+upload\b|\bjfrog\s+rt\s+(upload|u)\b"
+    r"|\bglab\s+((issue|mr)\s+(create|note)"
+    r"|release\s+(create|upload))\b"
+    r"|\btea\s+(issues|pulls|releases)\s+create\b"
+    r"|\bhub\s+(issue\s+create|pull-request)\b"
+    r"|\bjira\s+issue\s+create\b"
+    r"|(?<![\w./-])(msmtp|ssmtp|tftp|atftp|darkhttpd"
+    r"|miniserve)(?![-\w])\s+\S"
+    r"|\b(npx|bunx)\s+(serve|http-server|live-server)\b"
+    r"|\b(yarn|pnpm)\s+dlx\s+(serve|http-server"
+    r"|live-server)\b"
+    r"|\bruby\b[^|;&]*\bhttpd\b",
     re.IGNORECASE)
 
 
