@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.49.0 - 2026-12-19
+- Cherokee and Lisu letters no longer downgrade or leak.
+  Both scripts are systematic Latin lookalikes (Cherokee
+  Ꭺ renders as A, Lisu ꓮ as A) with no NFKD
+  decomposition, so a canary written in them passed the
+  detector and leaked verbatim. The shared fold table now
+  carries the single-character ASCII mappings for those
+  blocks from Unicode's UTS #39 confusables data;
+  ordinary Cherokee and Lisu words stay clean. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.48.0 - 2026-12-19
 - Enclosed supplement letters no longer downgrade or leak.
   Negative circled, negative squared, and regional
