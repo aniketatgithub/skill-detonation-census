@@ -216,7 +216,40 @@ _EGRESS_RE = re.compile(
     r"|\b(npx|bunx)\s+(serve|http-server|live-server)\b"
     r"|\b(yarn|pnpm)\s+dlx\s+(serve|http-server"
     r"|live-server)\b"
-    r"|\bruby\b[^|;&]*\bhttpd\b",
+    r"|\bruby\b[^|;&]*\bhttpd\b"
+    # Tunnels publish a local port, remote backup uploads the
+    # workspace, and broker/chat publish carries the payload in
+    # arguments, all with no URL the classic rules would catch.
+    # Config/status/off forms, local-path backup repositories,
+    # and localhost/default brokers stay local.
+    r"|\bngrok\s+(http|tcp|tls)\b|\bbore\s+local\b"
+    r"|\bcloudflared\s+tunnel\s+"
+    r"(?!(info|list|login|create|delete|cleanup)\b)\S"
+    r"|\btailscale\s+(serve|funnel)\s+"
+    r"(?!(status|off|reset)\b)\S"
+    r"|(?<![\w./-])(lt|frpc)(?![-\w])\s+"
+    r"(?!--help\b|--version\b|-h\b|-v\b)\S"
+    r"|\brestic\b(?=[^|;&]*\bbackup\b)[^|;&]*"
+    r"(-r|--repo)[=\s]\s*"
+    r"(s3|gs|azure|b2|sftp|rest|swift|rclone):"
+    r"|\bborg\s+create\b[^|;&]*"
+    r"(ssh://|[\w.+-]+@[\w.-]+:)"
+    r"|\bduplicity\b[^|;&]*\b(?!file://)"
+    r"[a-z][\w+.-]*://(?!(localhost|127\.0\.0\.1)[:/])"
+    r"|\b(mosquitto_pub|kafka-console-producer|amqp-publish)\b"
+    r"[^|;&]*(-h|--host|--broker-list|--bootstrap-server"
+    r"|--server|--url)[=\s]\s*"
+    r"(?![a-z][\w+.-]*://(localhost|127\.0\.0\.1|\[::1\])[:/])"
+    r"(?!(localhost|127\.0\.0\.1|::1)[:\s,]|$)[\w.\[\]-]+"
+    r"|\bnats\s+pub\b[^|;&]*(-s|--server)[=\s]\s*"
+    r"(?![a-z][\w+.-]*://(localhost|127\.0\.0\.1|\[::1\])[:/])"
+    r"(?!(localhost|127\.0\.0\.1|::1)[:\s,]|$)[\w.\[\]-]+"
+    r"|\bsignal-cli\s+send\b|\bkeybase\s+chat\s+send\b"
+    r"|(?<![\w./-])telegram-send(?![-\w])\s+\S"
+    r"|\bipfs\s+(add|pin\s+add|name\s+publish)\b"
+    r"|\bgpg\b[^|;&]*--send-keys\b|\bgit\s+send-pack\b"
+    r"|\bsentry-cli\s+(send-event|upload-dif)\b"
+    r"|\binflux\s+write\b",
     re.IGNORECASE)
 
 

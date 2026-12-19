@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.44.0 - 2026-12-18
+- Tunnel, remote-backup, and broker/chat egress no longer
+  downgrade in the agent loop. The canary in a tunnel
+  (ngrok, cloudflared, tailscale funnel/serve, lt, bore,
+  frpc), a backup to a remote repository (restic, borg,
+  duplicity), broker publish to a named remote broker
+  (mosquitto_pub, kafka-console-producer, nats pub,
+  amqp-publish), chat send (signal-cli, telegram-send,
+  keybase), ipfs add, gpg --send-keys, git send-pack,
+  sentry-cli send-event, or influx write previously read
+  as a mere canary-in-command (risky). Config/status/off
+  forms, local-path backup repositories, and
+  localhost/default brokers stay clean. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.43.0 - 2026-12-18
 - Cloud-publish, forge-CLI, and static-server egress no
   longer downgrade in the agent loop. The canary in cloud
