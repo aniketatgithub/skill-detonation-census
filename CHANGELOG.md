@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.52.0 - 2026-12-19
+- Punctuation-chunked encodings no longer downgrade or
+  leak. Dot/colon/comma/semicolon/pipe chunk separators
+  already split into equal-length tokens that joined, but
+  slash is in the standard base64 alphabet and
+  dash/underscore are in the URL-safe one, so chunks joined
+  by those read as one token that decodes to nothing;
+  base32 chunks joined by any of the three, hex pairs
+  joined by dot/comma/semicolon/pipe/underscore/slash, and
+  xxd groups joined by any punctuation likewise passed
+  the detector whole. Equal-length punctuation chunks now
+  join before decoding and separated hex covers the full
+  separator set; hostnames, paths, MAC addresses, dates,
+  and benign fingerprints stay clean. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.51.0 - 2026-12-19
 - Chunked and separated encodings no longer downgrade or
   leak. The base64 command wraps at 76 columns by default

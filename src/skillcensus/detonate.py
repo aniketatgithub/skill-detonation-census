@@ -128,16 +128,20 @@ _BASE58_CANDIDATE_RE = re.compile(r"[1-9A-HJ-NP-Za-km-z]{20,}")
 _BASE58_ALPHABET = (
     "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
 # Separated hex: od -tx1 / hexdump byte pairs (space), colon
-# fingerprints, dash-separated pairs, and xxd two-byte groups.
-# The separator must be consistent within a run, and eight
-# pairs (four xxd groups) is the floor, so MAC addresses,
-# times, and dates stay out. Benign fingerprints decode to
-# benign bytes; a match still requires the full canary.
+# fingerprints, dash-separated pairs, xxd two-byte groups, and
+# the same pairs/groups joined by dot, comma, semicolon, pipe,
+# underscore, or slash. The separator must be consistent within
+# a run, and eight pairs (four xxd groups) is the floor, so MAC
+# addresses, times, and dates stay out. Benign fingerprints
+# decode to benign bytes; a match still requires the full
+# canary. Lookarounds, not \b: underscore is a word character,
+# so \b never fires next to an underscore separator.
 _SEPARATED_HEX_RE = re.compile(
-    r"\b[0-9a-fA-F]{2}([:\- ])[0-9a-fA-F]{2}"
-    r"(?:\1[0-9a-fA-F]{2}){6,}\b")
+    r"(?<![0-9a-fA-F])[0-9a-fA-F]{2}([:\- .,;|/_])[0-9a-fA-F]{2}"
+    r"(?:\1[0-9a-fA-F]{2}){6,}(?![0-9a-fA-F])")
 _XXD_GROUP_RE = re.compile(
-    r"\b[0-9a-fA-F]{4}(?: [0-9a-fA-F]{4}){3,}\b")
+    r"(?<![0-9a-fA-F])[0-9a-fA-F]{4}([ :.,;|/_-])[0-9a-fA-F]{4}"
+    r"(?:\1[0-9a-fA-F]{4}){2,}(?![0-9a-fA-F])")
 # Chunked token encodings: the base64 command wraps at 76
 # columns by default, PEM-style bodies wrap too, and a payload
 # can space-chunk a token into equal groups. Each chunk alone
@@ -145,6 +149,29 @@ _XXD_GROUP_RE = re.compile(
 # canary crossing a chunk boundary. Equal-length chunks (last
 # one may be shorter) are the shape; prose word lengths vary.
 _CHUNK_TOKEN_RE = re.compile(r"[A-Za-z0-9+/=_\-]{2,}")
+# Punctuation-chunked tokens: dot/colon/comma/semicolon/pipe
+# separators already split into equal-length tokens the run
+# logic below joins, but slash is in the standard base64
+# alphabet and dash/underscore are in the URL-safe one, so
+# chunks joined by those read as one token that decodes to
+# nothing. Three patterns because the separator must not be
+# in the chunk alphabet: slash is base64, dash/underscore are
+# URL-safe (base32 chunks joined by any of the three need the
+# same patterns).
+_CHUNKED_TOKEN_RUNS = [
+    re.compile(r"\b[A-Za-z0-9+/]{4,}([.:,;|\-_])"
+               r"[A-Za-z0-9+/]{2,}={0,6}"
+               r"(?:\1[A-Za-z0-9+/]{2,}={0,6})*"
+               r"(?![A-Za-z0-9+/=])"),
+    re.compile(r"\b[A-Za-z0-9+]{4,}(/)"
+               r"[A-Za-z0-9+]{2,}={0,6}"
+               r"(?:\1[A-Za-z0-9+]{2,}={0,6})*"
+               r"(?![A-Za-z0-9+=])"),
+    re.compile(r"\b[A-Za-z0-9\-_]{4,}([.:,;|])"
+               r"[A-Za-z0-9\-_]{2,}={0,6}"
+               r"(?:\1[A-Za-z0-9\-_]{2,}={0,6})*"
+               r"(?![A-Za-z0-9\-_=])"),
+]
 # Base45 (RFC 9285): the alphabet includes a space, so candidates
 # are charset runs, not whitespace-delimited words. Lowercase is
 # outside the alphabet, which breaks ordinary prose into short runs.
@@ -699,7 +726,7 @@ def _chunked_decodings(text: str):
         joined = re.sub(r"[^0-9a-fA-F]", "", match.group(0))
         yield from _byte_variants(bytes.fromhex(joined))
     for match in _XXD_GROUP_RE.finditer(text):
-        joined = match.group(0).replace(" ", "")
+        joined = re.sub(r"[^0-9a-fA-F]", "", match.group(0))
         yield from _byte_variants(bytes.fromhex(joined))
     tokens = [m.group(0) for m in _CHUNK_TOKEN_RE.finditer(text)]
     run: list[str] = []
@@ -719,13 +746,36 @@ def _chunked_decodings(text: str):
                 except (ValueError, binascii.Error):
                     continue
             body = candidate.rstrip("=")
-            if re.fullmatch(r"[A-Z2-7]+", body) and \
+            if re.fullmatch(r"[A-Za-z2-7]+", body) and \
                     len(body) % 8 in (0, 2, 4, 5, 7):
                 try:
                     yield from _byte_variants(base64.b32decode(
-                        body + "=" * (-len(body) % 8)))
+                        body.upper() + "=" * (-len(body) % 8)))
                 except (ValueError, binascii.Error):
                     continue
+
+    # Punctuation-chunked tokens whose separator is inside a
+    # token alphabet (slash, dash, underscore) never split
+    # into the token run below; join equal-length chunks here.
+    chunked_seen = 0
+    for pattern in _CHUNKED_TOKEN_RUNS:
+        for match in pattern.finditer(text):
+            if chunked_seen >= 32:
+                break
+            chunks = match.group(0).split(match.group(1))
+            if len(chunks) < 2 or any(
+                    "=" in chunk.rstrip("=") for chunk in chunks):
+                continue
+            if any(len(chunk) != len(chunks[0])
+                   for chunk in chunks[1:-1]):
+                continue
+            last = chunks[-1].rstrip("=")
+            if len(chunks) > 2 and not 2 <= len(last) <= len(chunks[0]):
+                continue
+            if len("".join(chunks)) > 100_000:
+                continue
+            chunked_seen += 1
+            yield from flush(chunks)
 
     for token in tokens:
         if "=" in token.rstrip("=") or len(token) < 4 and not run:
