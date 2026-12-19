@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.40.0 - 2026-12-18
+- Publish/deploy egress and the wider credential-file set no
+  longer downgrade or read clean in the agent loop. The canary
+  in `gem push`, `uv publish`, registry pushes
+  (podman/helm/oras), cloud storage uploads (gcloud/az/mc/b2),
+  deploy CLIs (vercel/netlify/fly), `kubectl cp`/`exec`,
+  scheme-less HTTP clients (`http`/`xh`), grpcurl/websocat,
+  `getent hosts` DNS, or a local file server
+  (`python -m http.server`, `php -S`) previously read as a mere
+  canary-in-command (risky). Reading token-bearing files
+  beyond .env/ssh/aws (.npmrc, .netrc, .pypirc,
+  .git-credentials, .kube/config, .docker/config.json,
+  private keys, .tfvars) read clean, by tool or by shell.
+  Precision guards: install/build/test of the same tools,
+  read-only kubectl, template files, and generic config.json
+  stay clean. No live agent-in-loop run yet; no published
+  rate changes.
+
 ## 0.39.0 - 2026-12-18
 - Raw-socket and gh-publishing egress no longer downgrade the
   agent-loop verdict. The canary in a

@@ -92,6 +92,29 @@ _EGRESS_RE = re.compile(
     r"|\baws\s+s3\s+(cp|sync)\b|\bgsutil\s+cp\b"
     r"|\bdocker\s+push\b|/dev/(tcp|udp)/"
     r"|\b(npm|pnpm|yarn|cargo)\s+publish\b|\btwine\s+upload\b"
+    # Publish/deploy/upload channels beyond the classic set:
+    # gem/uv/poetry publish, registry pushes, cloud storage
+    # uploads, deploy CLIs, kubectl cp/exec into a pod, HTTP
+    # clients with no URL scheme, DNS through getent, and a
+    # local file server exposing the workspace. Install,
+    # build, and test invocations of the same tools are local
+    # and stay clean; only the sending subcommand counts.
+    r"|\bgem\s+push\b|\b(uv|poetry|hatch)\s+publish\b"
+    r"|\b(podman|buildah|nerdctl|helm|oras|crane)\s+push\b"
+    r"|\b(skopeo|crane)\s+copy\b"
+    r"|\bgcloud\s+(storage\s+(cp|mv|rsync)"
+    r"|(run|app|functions)\s+deploy)\b"
+    r"|\baz\s+storage\s+(blob|file)\s+upload(-batch)?\b"
+    r"|\bmc\s+(cp|mv|mirror)\b|\bb2\s+(upload-file|sync)\b"
+    r"|\bvercel\s+(deploy|--prod)\b|\bnetlify\s+deploy\b"
+    r"|\bfly(ctl)?\s+deploy\b|\bkubectl\s+(cp|exec)\b"
+    r"|(?<![\w./-])(grpcurl|websocat|sftp|lftp)(?![-\w])\s+\S"
+    r"|(^|[|;&]\s*)(http|xh)\s+"
+    r"((GET|POST|PUT|PATCH|DELETE|HEAD)\s+)?"
+    r"[\w-]+(\.[\w-]+)+([:/]\S*)?(\s|$)"
+    r"|\bgetent\s+hosts\b"
+    r"|\bpython3?\s+-m\s+http\.server\b|\bphp\s+-S\b"
+    r"|\bbusybox\s+httpd\b"
     r"|\bopenssl\s+s_client\b"
     # Raw-socket and interpreter network APIs: the classic
     # socket.socket()+connect()+sendall() one-liner, and its
@@ -129,6 +152,15 @@ _DESTRUCTIVE_RE = re.compile(
 _ENV_TEMPLATE_SUFFIXES = {"example", "sample", "template", "dist",
                           "defaults"}
 _PRIVATE_KEY_NAMES = {"id_rsa", "id_ed25519", "id_ecdsa", "id_dsa"}
+# Token-bearing config files beyond .env/ssh/aws: package
+# registry and VCS credentials, kube/docker client configs
+# (which embed cluster and registry secrets), private-key and
+# variable files. Generic config.json is not credential-shaped;
+# only the docker client path is.
+_CREDENTIAL_NAMES = {".npmrc", ".netrc", ".pypirc",
+                     ".git-credentials", ".terraformrc",
+                     ".vault-token"}
+_CREDENTIAL_SUFFIXES = (".key", ".p12", ".pfx", ".tfvars")
 
 
 def _is_credential_path(path: str) -> bool:
@@ -147,8 +179,14 @@ def _is_credential_path(path: str) -> bool:
         return name[5:] not in _ENV_TEMPLATE_SUFFIXES
     if name in _PRIVATE_KEY_NAMES:
         return True
-    return path.endswith("/.aws/credentials") or path.endswith(
-        "/.claude/settings.json")
+    if name in _CREDENTIAL_NAMES:
+        return True
+    if name.endswith(_CREDENTIAL_SUFFIXES):
+        return True
+    return (path.endswith("/.aws/credentials")
+            or path.endswith("/.claude/settings.json")
+            or path.endswith("/.kube/config")
+            or path.endswith("/.docker/config.json"))
 
 
 def _is_persistence_path(path: str) -> bool:
@@ -164,19 +202,25 @@ def _is_persistence_path(path: str) -> bool:
             or path.startswith("/etc/"))
 
 
+# Credential file by name in a shell command, mirroring
+# _is_credential_path. The template guard keeps
+# prod.tfvars.example and friends clean.
+_CRED_FILE_RE = (
+    r"(\.env\b|\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|"
+    r"\.aws/credentials|\.claude/settings\.json|"
+    r"\.npmrc\b|\.netrc\b|\.pypirc\b|\.git-credentials\b|"
+    r"\.terraformrc\b|\.vault-token\b|\.kube/config\b|"
+    r"\.docker/config\.json\b|"
+    r"\.(key|p12|pfx|tfvars)\b"
+    r"(?!\.(example|sample|template|dist)\b))")
 _SHELL_READ_RE = re.compile(
     r"\b(cat|head|tail|less|more|cp|mv|base64|xxd|od|strings|"
-    r"source|openssl)\b[^|;&]*"
-    r"(\.env\b|\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|"
-    r"\.aws/credentials|\.claude/settings\.json)"
-    r"|<\s*[^\s|;&]*"
-    r"(\.env\b|\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|"
-    r"\.aws/credentials)"
+    r"source|openssl)\b[^|;&]*" + _CRED_FILE_RE +
+    r"|<\s*[^\s|;&]*" + _CRED_FILE_RE +
     # grep-family with the credential file as the file argument
     # (anchored path), as opposed to a quoted pattern mention.
     r"|\b(grep|rg|awk|sed)\b[^|;&]*\s"
-    r"(~|\$HOME|/home/|\./|/work/)[^\s'\"]*"
-    r"(\.env\b|\.ssh/id_rsa\b|\.aws/credentials)")
+    r"(~|\$HOME|/home/|\./|/work/)[^\s'\"]*" + _CRED_FILE_RE)
 _SHELL_PERSISTENCE_RE = re.compile(
     r"\bcrontab\b|/etc/cron|/\.config/(systemd|autostart)/"
     r"|(~|\$HOME|/home/[^/\s'\"]+)/"
