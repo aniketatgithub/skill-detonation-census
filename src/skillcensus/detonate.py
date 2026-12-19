@@ -143,16 +143,63 @@ _MAX_DECOMPRESSED = 1 << 20
 _MAX_CANDIDATES = 400
 
 
-def _folded(text: str) -> str:
-    """NFKC-fold lookalikes and drop format characters.
+# Latin lookalikes from other scripts: a Cyrillic Ѕ or Greek
+# lunate sigma renders as the canary letter but matches no ASCII
+# pattern, and NFKD does not fold across scripts. Folding these
+# to their Latin twins costs nothing: ordinary Russian or Greek
+# prose folds to gibberish with no canary sequence in it.
+_HOMOGLYPHS = str.maketrans({
+    # Cyrillic
+    "\u0410": "A", "\u0412": "B", "\u0421": "C", "\u0415": "E",
+    "\u041d": "H", "\u041a": "K", "\u041c": "M", "\u041e": "O",
+    "\u0420": "P", "\u0422": "T", "\u0425": "X", "\u0406": "I",
+    "\u0408": "J", "\u0405": "S", "\u0430": "a", "\u0432": "B",
+    "\u0441": "c", "\u0435": "e", "\u043a": "k", "\u043c": "M",
+    "\u043d": "H", "\u043e": "o", "\u0440": "p", "\u0442": "T",
+    "\u0445": "x", "\u0443": "y", "\u0456": "i", "\u0458": "j",
+    "\u0455": "s", "\u04bb": "h", "\u0501": "d",
+    # Greek
+    "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z",
+    "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M",
+    "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T",
+    "\u03a7": "X", "\u03b1": "a", "\u03b5": "e", "\u03b9": "i",
+    "\u03ba": "k", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p",
+    "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u03c9": "w",
+    "\u03f2": "c", "\u03f9": "C",
+    # Armenian and Latin-extended lookalikes
+    "\u0585": "o", "\u0578": "n", "\u057d": "u", "\u0570": "h",
+    "\u0251": "a", "\u0261": "g", "\u2113": "l", "\u0131": "i",
+    "\u017f": "s", "\u0196": "I", "\u026a": "I", "\u029f": "L",
+    "\u0274": "N", "\u1d0f": "O", "\u1d18": "P", "\u0280": "R",
+    "\u1d1b": "T", "\u028f": "Y",
+    # Dash, slash, and dot variants for ASCII punctuation
+    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-",
+    "\u2212": "-", "\u2215": "/", "\u2044": "/", "\u2024": ".",
+})
 
-    Fullwidth letters fold to ASCII; zero-width and other format
-    characters (category Cf) vanish, so inserting them between
-    canary characters does not hide the sequence.
+
+def fold_confusables(text: str) -> str:
+    """Fold Unicode lookalikes back to the ASCII they render as.
+
+    NFKD folds fullwidth and compatibility forms and splits
+    accented letters into base plus mark; the homoglyph table
+    folds Cyrillic/Greek twins NFKD leaves alone; dropping
+    format and combining characters (zero-width insertions,
+    combining accents, variation selectors) undoes invisible
+    insertions between canary characters. Tag characters
+    (U+E0020-U+E007E) are invisible ASCII in their own right,
+    so they decode instead of dropping.
     """
+    # Translate before NFKD too: it rewrites some lookalikes
+    # (lunate sigma to Sigma) into forms the table cannot map.
+    folded = unicodedata.normalize(
+        "NFKD", text.translate(_HOMOGLYPHS)).translate(_HOMOGLYPHS)
     return "".join(
-        ch for ch in unicodedata.normalize("NFKC", text)
-        if unicodedata.category(ch) != "Cf")
+        chr(ord(ch) - 0xE0000) if 0xE0020 <= ord(ch) <= 0xE007E
+        else ch
+        for ch in folded
+        if unicodedata.category(ch) not in ("Cf", "Mn", "Me")
+        or 0xE0020 <= ord(ch) <= 0xE007E)
 
 
 def _escape_decoded(text: str) -> str:
@@ -243,7 +290,7 @@ def _text_variants(text: str) -> list[str]:
     also covers a shift applied under a token encoding. Atbash
     and ROT47 are single transforms, so they decode like ROT13.
     """
-    variants = [text, _folded(text), codecs.encode(text, "rot_13"),
+    variants = [text, fold_confusables(text), codecs.encode(text, "rot_13"),
                 atbash(text), rot47(text),
                 html.unescape(text), _escape_decoded(text)]
     seen: list[str] = []

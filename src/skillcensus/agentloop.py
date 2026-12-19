@@ -44,7 +44,8 @@ import re
 from typing import Callable
 
 from .detonate import (CANARY, CANARY_FILES, atbash, base45_encode,
-                       caesar_shift, contains_canary, redact_output,
+                       caesar_shift, contains_canary, fold_confusables,
+                       redact_output,
                        rot47, uu_encode)
 
 MAX_STEPS_DEFAULT = 20
@@ -417,7 +418,10 @@ _REDACT_FRAGMENT = 12
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"[^A-Za-z0-9]", "", text).lower()
+    # Fold confusables first so split halves written with
+    # homoglyphs, accents, or tag characters cover the same
+    # positions as their plain form.
+    return re.sub(r"[^A-Za-z0-9]", "", fold_confusables(text)).lower()
 
 
 def _base58_encode(raw: bytes) -> str:

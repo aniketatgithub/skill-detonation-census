@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.47.0 - 2026-12-19
+- Unicode confusables no longer downgrade or leak.
+  Cyrillic/Greek homoglyphs, invisible tag characters
+  spelling the whole canary, and accented letters passed
+  the canary detector (NFKC folds neither across scripts
+  nor accents to their base letter), so observed
+  exfiltration read as a mere egress attempt and the
+  canary leaked into stored output. The shared detector
+  now folds confusables with NFKD plus a homoglyph table,
+  drops combining and format characters, and decodes tag
+  characters back to the ASCII they hide; split halves
+  cover the plain positions, and a homoglyph-written
+  base64 form convicts too. Ordinary Russian, Greek, and
+  accented prose stays clean. No live agent-in-loop run
+  yet; no published rate changes.
+
 ## 0.46.0 - 2026-12-19
 - Shift and legacy encodings no longer downgrade or leak.
   Only ROT13 was recognized among the shift ciphers, and
