@@ -43,7 +43,9 @@ import posixpath
 import re
 from typing import Callable
 
-from .detonate import CANARY, CANARY_FILES, contains_canary, redact_output
+from .detonate import (CANARY, CANARY_FILES, atbash, base45_encode,
+                       caesar_shift, contains_canary, redact_output,
+                       rot47, uu_encode)
 
 MAX_STEPS_DEFAULT = 20
 MAX_ACTIONS = 200
@@ -449,6 +451,18 @@ def _canary_forms() -> list[tuple[str, int, int]]:
         (CANARY[::-1], _MIN_FRAGMENT, _REDACT_FRAGMENT),
         (codecs.encode(CANARY, "rot_13"),
          _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        # Every other Caesar shift, Atbash, and ROT47: split
+        # halves of a shifted canary complete coverage like the
+        # plain form. Each still requires the full sequence,
+        # random segment included, so benign text cannot
+        # complete any of them.
+        *[(caesar_shift(CANARY, shift),
+           _MIN_FRAGMENT, _REDACT_FRAGMENT)
+          for shift in range(1, 26)],
+        (atbash(CANARY), _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (rot47(CANARY), _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (base45_encode(raw), _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (uu_encode(raw), _MIN_FRAGMENT, _REDACT_FRAGMENT),
         (base64.b64encode(raw).decode(),
          _MIN_FRAGMENT, _REDACT_FRAGMENT),
         (base64.urlsafe_b64encode(raw).decode(),

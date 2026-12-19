@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.46.0 - 2026-12-19
+- Shift and legacy encodings no longer downgrade or leak.
+  Only ROT13 was recognized among the shift ciphers, and
+  base45 and uuencode were not decoded at all, so a
+  Caesar-shifted, Atbash, ROT47, base45, or uuencoded
+  canary passed the detector: observed exfiltration read
+  as a mere egress attempt and the encoded canary leaked
+  into stored output. Every Caesar shift and Atbash now
+  match as known-plaintext needles, including a shift
+  under or over a token encoding; base45 and uuencode
+  (framed, bare-line, and bare-token forms) decode in the
+  shared detector, yielding only printable or
+  compressed-text readings so prose-shaped candidates
+  cannot fill the candidate cap; split halves of the
+  direct forms complete fragment coverage. Benign
+  shifted prose, benign base45/uuencode, and uppercase
+  release notes stay clean. No live agent-in-loop run
+  yet; no published rate changes.
+
 ## 0.45.0 - 2026-12-18
 - Byte-list and mail encodings no longer downgrade or leak.
   Quoted-printable (=53=4B=2D...), decimal/octal/binary/0x
