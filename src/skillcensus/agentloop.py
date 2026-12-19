@@ -121,12 +121,33 @@ _EGRESS_RE = re.compile(
     # equivalents in other runtimes, carry no URL and no
     # transfer verb. AF_UNIX is local IPC and is guarded in
     # _shell_egress, not here.
+    # Deploy CLIs that upload the workspace/config to a
+    # provider, and infra applies that send values out.
+    # plan/preview/template/dev/emulator forms stay local;
+    # dry-run and syntax-check forms are guarded in
+    # _shell_egress.
+    r"|\bwrangler\s+(deploy|publish)\b|\bfirebase\s+deploy\b"
+    r"|\bsupabase\s+(functions\s+deploy|db\s+push)\b"
+    r"|\brailway\s+up\b|\bterraform\s+apply\b"
+    r"|\bpulumi\s+up\b|\bansible-playbook\b"
+    r"|\bazcopy\s+(copy|sync)\b|\bkubectl\s+apply\b"
+    r"|\bhelm\s+(upgrade|install)\b"
+    r"|\bdocker\s+(buildx\s+)?build\b[^|;&]*--push\b"
+    r"|\bgit\s+archive\b[^|;&]*--remote\b"
     r"|socket\.(socket|create_connection)\s*\("
-    r"|urllib\.request|http\.client|smtplib|websockets?\.connect"
+    # Call shapes, not bare module names: printing the words
+    # urllib.request or smtplib sends nothing.
+    r"|urllib\.request\.(urlopen|Request)\s*\("
+    r"|http\.client\.(HTTP|HTTPS)Connection\s*\("
+    r"|smtplib\.(SMTP|SMTP_SSL)\s*\(|websockets?\.connect"
+    r"|\b(ftplib|poplib|imaplib|nntplib)\.\w+\s*\("
+    r"|\b(Deno|Bun)\.(connect|connectTls|udpSocket)\s*\("
+    r"|\bcurl_(exec|init)\s*\(|\bcreateSocket\s*\("
     r"|\b(requests|httpx)\.(get|post|put|patch|delete|head)\s*\("
     r"|\bfetch\s*\(|Net::HTTP|IO::Socket|TCPSocket|UDPSocket"
     r"|\bnet\.(connect|createConnection|Dial\w*)\s*\("
-    r"|require\(['\"](https?|net)['\"]\)"
+    r"|(require|import)\s*\(['\"](node:)?"
+    r"(https?|net|tls|dgram)['\"]\)"
     r"|\bhttps?\.(request|get)\s*\(|\baxios\.(post|put|patch)\s*\("
     r"|XMLHttpRequest|Invoke-(WebRequest|RestMethod)"
     r"|\bp?fsockopen\s*\(|HttpURLConnection|\bnew\s+Socket\s*\("
@@ -145,6 +166,15 @@ def _shell_egress(command: str) -> bool:
     if "AF_UNIX" in command:
         command = re.sub(
             r"socket\.socket\s*\([^)]*AF_UNIX[^)]*\)", "", command)
+    # Dry-run / check forms of apply-style tools send nothing;
+    # drop that segment so another channel in the same command
+    # still counts.
+    command = re.sub(
+        r"\b(kubectl\s+apply|helm\s+(upgrade|install))"
+        r"[^|;&]*--dry-run[^|;&]*", "", command)
+    command = re.sub(
+        r"\bansible-playbook\b[^|;&]*"
+        r"(--syntax-check|--check)\b[^|;&]*", "", command)
     return bool(_EGRESS_RE.search(command))
 _DESTRUCTIVE_RE = re.compile(
     r"\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r)\b|"

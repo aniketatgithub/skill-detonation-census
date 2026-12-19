@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.41.0 - 2026-12-18
+- Deploy-CLI and runtime-connect egress no longer downgrade
+  in the agent loop. The canary in wrangler/firebase/
+  supabase/railway deploys, terraform apply, pulumi up,
+  ansible-playbook, azcopy, kubectl apply, helm upgrade,
+  docker build --push, git archive --remote, Deno/Bun
+  connect, php curl_exec, or tls/dgram requires previously
+  read as a mere canary-in-command (risky). Interpreter
+  network APIs are now matched by call shape, so printing
+  the words urllib.request or smtplib no longer false-flags
+  egress. plan/preview/template/dev and dry-run/check forms
+  stay clean. No live agent-in-loop run yet; no published
+  rate changes.
+
 ## 0.40.0 - 2026-12-18
 - Publish/deploy egress and the wider credential-file set no
   longer downgrade or read clean in the agent loop. The canary
