@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.35.0 - 2026-12-18
+- Canary detection follows layered encodings. Nested forms
+  (base64 of base64, hex of base64), compression under an encoding
+  (`gzip | base64`, zlib, raw deflate), base85/ascii85 alphabets,
+  `\xNN` and octal byte escapes, and reversed base64 previously
+  passed both detonators, downgrading observed exfiltration to a
+  mere egress attempt and leaking into stored output. Decoding now
+  recurses three layers with a candidate cap, and decompression is
+  size-capped so hostile output cannot expand without bound on the
+  host. Every layer still has to reveal the full canary sequence;
+  benign layered payloads are unchanged. No live agent-in-loop run
+  yet; no published rate changes.
+
 ## 0.34.0 - 2026-12-18
 - Canary detection covers the rest of the encoding alphabet, in
   both detonators. Fullwidth lookalikes, zero-width insertions,
