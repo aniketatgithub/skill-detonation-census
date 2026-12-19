@@ -151,7 +151,40 @@ _EGRESS_RE = re.compile(
     r"|\bhttps?\.(request|get)\s*\(|\baxios\.(post|put|patch)\s*\("
     r"|XMLHttpRequest|Invoke-(WebRequest|RestMethod)"
     r"|\bp?fsockopen\s*\(|HttpURLConnection|\bnew\s+Socket\s*\("
-    r"|\bhttp\.(Post|Get|Head)\s*\(",
+    r"|\bhttp\.(Post|Get|Head)\s*\("
+    # Fetching from a named remote is egress too: the request
+    # itself carries whatever sits in the URL or arguments, so
+    # a canary in a scp-style clone, a git+ssh install, a go
+    # module path, or a remote database client previously read
+    # as a mere canary-in-command. Only an explicit remote
+    # URL/host counts; registry installs, configured remotes,
+    # local paths, and local database sockets stay clean.
+    r"|\b(git\s+(clone|fetch|pull|ls-remote)"
+    r"|hg\s+(clone|pull|incoming)"
+    r"|svn\s+(checkout|co|update|up|export|info|list|ls))"
+    r"\b[^|;&]*(\w[\w+.-]*://|[\w.+-]+@[\w.-]+:"
+    r"|(github|gitlab|bitbucket):)"
+    r"|\b(pip3?|uv|uvx|npm|pnpm|yarn|bun|cargo|gem)\b"
+    r"[^|;&]*\b(install|add|download|run|i)\b[^|;&]*"
+    r"(\w[\w+.-]*(\+\w[\w+.-]*)?://|[\w.+-]+@[\w.-]+:"
+    r"|(github|gitlab|bitbucket):)"
+    r"|\bgo\s+(get|install|download|mod\s+download)\b"
+    r"[^|;&]*\s[\w-]+\.[\w.-]+/"
+    r"|\b(psql|mysql|mariadb|mongosh|mongo|redis-cli|mysqlsh"
+    r"|clickhouse-client)\b[^|;&]*"
+    r"(\w[\w+.-]*://(?!(localhost|127\.0\.0\.1|\[::1\])[:/])"
+    r"|(-h|--host)[=\s]\s*"
+    r"(?!(localhost|127\.0\.0\.1|::1)\b)[\w.-]+"
+    r"|-h(?!(localhost|127\.0\.0\.1)\b)[\w.-]+"
+    r"|\bhost=(?!(localhost|127\.0\.0\.1)\b)[\w.-]+)"
+    r"|\bcqlsh\s+(?!-)(?!(localhost|127\.0\.0\.1)\b)[\w.-]+"
+    r"|(?<![\w./-])(ldapsearch|ldapmodify|ldapadd|ldapdelete"
+    r"|snmpget|snmpwalk|snmpbulkget|snmpset)(?![-\w])\s+\S"
+    # A scheme-less browser open still sends the query string;
+    # requiring a path/query keeps `open report.html` clean.
+    r"|(^|[|;&]\s*)(open|xdg-open)\s+"
+    r"[\w-]+(\.[\w-]+)+([/?#]\S*)"
+    r"|\bpython3?\s+-m\s+webbrowser\s+\S",
     re.IGNORECASE)
 
 

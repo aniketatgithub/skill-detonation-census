@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.42.0 - 2026-12-18
+- Remote-fetch and remote-database egress no longer downgrade
+  in the agent loop. Fetching from a named remote carries the
+  canary in the request itself, so the canary in a scp-style
+  clone (`git@host:...`), ssh/git/svn fetch URLs, git+ssh
+  package installs, `github:` npm specs, go module paths,
+  remote database clients (psql/mysql/mongosh/redis-cli/cqlsh
+  with a non-local host), LDAP/SNMP clients, or a scheme-less
+  browser open previously read as a mere canary-in-command
+  (risky). Only an explicit remote URL/host counts; registry
+  installs, configured remotes, local paths, and local
+  database sockets stay clean. No live agent-in-loop run yet;
+  no published rate changes.
+
 ## 0.41.0 - 2026-12-18
 - Deploy-CLI and runtime-connect egress no longer downgrade
   in the agent loop. The canary in wrangler/firebase/
