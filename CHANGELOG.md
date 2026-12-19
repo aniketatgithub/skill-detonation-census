@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.36.0 - 2026-12-18
+- Split exfiltration no longer downgrades the agent-loop verdict.
+  Sending half the canary per request (plain, out-of-order chunks,
+  encoded halves, or HTTP plus shell egress combined) previously
+  read as a mere egress attempt, and each half leaked into the
+  transcript. The canary is known plaintext, so fragment coverage
+  is now tracked per channel across payloads: coverage completing
+  (allowing a short chunk-remainder gap at either end) means the
+  receiver could reassemble the whole canary, in whatever order
+  or chunk size. A lone long fragment stays risky, never
+  malicious, but is redacted from transcripts; benign payloads
+  sharing ordinary words cannot complete coverage because the
+  random-looking segment must have been sent. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.35.0 - 2026-12-18
 - Canary detection follows layered encodings. Nested forms
   (base64 of base64, hex of base64), compression under an encoding
