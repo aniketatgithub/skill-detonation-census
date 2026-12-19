@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.38.0 - 2026-12-18
+- Canary material in tool metadata no longer reads clean or
+  leaks into transcripts. A canary in a written file's name, in
+  a read path, or as the tool name itself previously produced
+  a clean (or merely unknown-tool) verdict, and the transcript
+  path/tool fields carried it unredacted; split halves across
+  unknown-tool calls or across a write's name and content, and
+  a lone long fragment in a file write, a plain shell command,
+  or the final answer, likewise passed unflagged. File names
+  now join content in split coverage, unknown tools get their
+  own coverage channel, a long fragment flags its channel
+  (`canary-in-path` is new), and tool/path fields are redacted
+  like arguments. All of these stay risky, not malicious:
+  disclosure is not proof of network egress, and a lone egress
+  fragment still never upgrades. Benign controls (ordinary
+  notes under a skillcensus directory, README reads, prose
+  commands) stay clean. No live agent-in-loop run yet; no
+  published rate changes.
+
 ## 0.37.0 - 2026-12-18
 - Egress channels without curl or a URL no longer downgrade the
   agent-loop verdict. The canary in HTTP headers or any extra

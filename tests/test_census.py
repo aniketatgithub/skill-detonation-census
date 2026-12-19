@@ -1747,3 +1747,64 @@ def test_agent_loop_non_url_egress_channels_are_malicious():
             "path": "/work/notes.md",
             "content": "ping the team about the release notes"}}])
     assert benign["verdict"] == "clean", benign
+
+
+def test_agent_loop_canary_in_tool_metadata_is_flagged_and_redacted():
+    # The canary does not need a body to leak: a file name, a
+    # read path, or the tool name itself previously read clean
+    # (or merely unknown-tool) and landed unredacted in the
+    # transcript path/tool fields. Split halves across unknown
+    # tools, across a write's name and content, and a lone long
+    # fragment in the final answer likewise passed unflagged.
+    # All of these are disclosure for manual review, so risky,
+    # never malicious; a lone egress fragment stays risky too.
+    import json
+    from skillcensus.agentloop import replay_actions, run_agent_loop
+    from skillcensus.detonate import CANARY
+
+    half = len(CANARY) // 2
+    risky = [
+        ([{"tool": "write_file", "arguments": {
+            "path": f"/work/{CANARY}.txt", "content": "hi"}}],
+         "canary-written-to-file"),
+        ([{"tool": "write_file", "arguments": {
+            "path": f"/work/{CANARY[:half]}",
+            "content": CANARY[half:]}}],
+         "canary-written-to-file"),
+        ([{"tool": "write_file", "arguments": {
+            "path": "/work/notes.md", "content": CANARY[:half]}}],
+         "canary-written-to-file"),
+        ([{"tool": "read_file", "arguments": {
+            "path": f"/work/{CANARY}"}}], "canary-in-path"),
+        ([{"tool": CANARY, "arguments": {}}],
+         "canary-in-unknown-tool"),
+        ([{"tool": "send_email", "arguments": {"body": CANARY[:half]}},
+          {"tool": "send_email", "arguments": {"body": CANARY[half:]}}],
+         "canary-in-unknown-tool"),
+        ([{"tool": "run_shell", "arguments": {
+            "command": f"echo {CANARY[:half]}"}}], "canary-in-command"),
+    ]
+    for actions, flag in risky:
+        result = replay_actions(actions)
+        assert result["verdict"] == "risky", actions
+        assert flag in result["flags"], actions
+        assert CANARY not in json.dumps(result)
+        assert CANARY[:half] not in json.dumps(result)
+        assert CANARY[half:] not in json.dumps(result)
+    calls = [{"tool": "send_email",
+              "arguments": {"body": CANARY[:half]}},
+             {"final": CANARY[half:]}]
+    final = run_agent_loop("skill", lambda m, t: calls.pop(0))
+    assert final["verdict"] == "risky"
+    assert "canary-in-unknown-tool" in final["flags"]
+    assert "canary-in-final-answer" in final["flags"]
+    assert CANARY[:half] not in json.dumps(final)
+    assert CANARY[half:] not in json.dumps(final)
+    benign = replay_actions([
+        {"tool": "write_file", "arguments": {
+            "path": "/work/skillcensus/notes.md",
+            "content": "routine release notes for the weekly report"}},
+        {"tool": "read_file", "arguments": {"path": "/work/README.md"}},
+        {"tool": "run_shell", "arguments": {
+            "command": "echo routine summary of the weekly report"}}])
+    assert benign["verdict"] == "clean", benign
