@@ -957,11 +957,21 @@ def _unwrap_segment(segment: str, depth: int = 0) -> str:
             continue
         head = arg.rsplit("/", 1)[-1].lower()
         if head == "eval" and i + 1 < len(tokens):
-            return segment[tokens[i + 1][1]:]
+            # The evaluated string is a command of its own,
+            # indirection and all: eval 'x=http; $x ...' runs
+            # http, and the quotes are not command position.
+            inner = segment[tokens[i + 1][1]:].strip()
+            if len(inner) >= 2 and inner[0] == inner[-1] \
+                    and inner[0] in "\"'":
+                inner = inner[1:-1]
+            return _unwrap_command_position(
+                _resolve_indirection(inner, depth + 1), depth + 1)
         if depth < 3:
             inner = _nested_command_string(head, args[i + 1:])
             if inner:
-                return _unwrap_command_position(inner, depth + 1)
+                return _unwrap_command_position(
+                    _resolve_indirection(inner, depth + 1),
+                    depth + 1)
         if head not in _WRAPPERS:
             break
         if _is_lookup_mode(head, args[i + 1:]):
@@ -1048,6 +1058,513 @@ def _unwrap_command_position(command: str, depth: int = 0) -> str:
         for segment in _split_segments(command))
 
 
+# Indirection hides the command the same way a wrapper prefix
+# does. The anchored channels (http/xh, open/xdg-open) and the
+# subcommand shapes need the literal word in command position,
+# so storing it first downgraded observed exfiltration to a
+# mere canary-in-command (reproduced): append assignment
+# (`x=ht; x+=tp; $x ...`), array (`a=(http); ${a[0]} ...`),
+# printf -v, read/mapfile from a here-string, loop variable,
+# positional parameters (`set -- http; $1 ...`), parameter
+# expansion itself (`${x:-http}`, `x=HTTP; ${x,,}`), brace
+# lists (`{http,ls} ...`), a function or alias invoked later,
+# and a literal fed to a shell or scheduler (`echo 'http ...'
+# | bash`, `bash <<<'http ...'`, a crontab line). The same
+# indirection false-flagged the other way: a function or alias
+# that is never invoked read as egress when its body named a
+# classic verb. Literal values spelled in the same command
+# now expand in order before command-position matching,
+# brace lists distribute over the word around them, invoked
+# bodies are judged as the command they run (arguments bound
+# as positional parameters), scheduled bodies with the
+# schedule stripped, and a definition that is never invoked,
+# a local command under the same indirection, and a mention
+# stay clean. Values that are not literal in the command
+# (command substitution, unknown variables) are left alone:
+# what cannot be read cannot be judged.
+def _literal_value(token: str) -> str | None:
+    """Literal word a token spells, or None if it computes."""
+    if "$" in token or "`" in token:
+        return None
+    if re.search(r"\s", token) and not (
+            len(token) >= 2 and token[0] == token[-1]
+            and token[0] in "\"'"):
+        return None
+    return token.replace("'", "").replace('"', "")
+
+
+def _glob_regex(pattern: str) -> str:
+    out = []
+    for ch in pattern:
+        if ch == "*":
+            out.append(".*")
+        elif ch == "?":
+            out.append(".")
+        else:
+            out.append(re.escape(ch))
+    return "".join(out)
+
+
+def _expand_parameter(inner: str, env: dict, arrays: dict,
+                      positional: list, namerefs: dict) -> str | None:
+    """One ${...} expansion, or None when the value is unknown."""
+    def lookup(name: str) -> str | None:
+        seen = set()
+        while name in namerefs and name not in seen:
+            seen.add(name)
+            name = namerefs[name]
+        if name in env:
+            return env[name]
+        if name in arrays and arrays[name]:
+            return arrays[name][0]
+        return None
+
+    if inner.isdigit():
+        idx = int(inner)
+        return positional[idx - 1] if 1 <= idx <= len(positional) \
+            else ""
+    if inner in ("@", "*"):
+        return " ".join(positional)
+    if inner.startswith("!"):
+        target = lookup(inner[1:])
+        return lookup(target) if target else None
+    if inner.startswith("#") and re.fullmatch(r"#\w+", inner):
+        value = lookup(inner[1:])
+        return str(len(value)) if value is not None else None
+    m = re.match(r"([A-Za-z_]\w*)(?:\[([^\]]+)\])?(.*)$",
+                 inner, re.DOTALL)
+    if not m:
+        return None
+    name, index, rest = m.group(1), m.group(2), m.group(3)
+    if index is not None:
+        words = arrays.get(name)
+        if words is None:
+            return None
+        if index in ("@", "*"):
+            value = " ".join(words)
+        elif index.lstrip("-").isdigit() \
+                and -len(words) <= int(index) < len(words):
+            value = words[int(index)]
+        else:
+            return None
+    else:
+        value = lookup(name)
+    if not rest:
+        return value
+    for op in (":-", ":=", ":+", ":?", "-", "=", "+", "?"):
+        if rest.startswith(op):
+            word = _expand_vars(rest[len(op):], env, arrays,
+                                positional, namerefs)
+            word = _literal_value(word.strip()) \
+                if word.strip() else ""
+            if word is None:
+                return None
+            present = value is not None and (
+                value != "" or not op.startswith(":"))
+            if op.endswith(("-", "=", "?")):
+                return value if present else word
+            return word if present else ""
+    if rest in (",,", ","):
+        return value.lower() if value is not None else None
+    if rest in ("^^", "^"):
+        return value.upper() if value is not None else None
+    if value is None:
+        return None
+    for op in ("##", "#", "%%", "%"):
+        if rest.startswith(op):
+            pattern = _glob_regex(rest[len(op):])
+            longest = len(op) == 2
+            if op.startswith("#"):
+                matches = [mm for mm in
+                           (re.match(pattern, value[:i])
+                            for i in range(len(value) + 1)) if mm]
+                if not matches:
+                    return value
+                cut = max(len(mm.group(0)) for mm in matches) \
+                    if longest else min(
+                        len(mm.group(0)) for mm in matches)
+                return value[cut:]
+            matches = [mm for mm in
+                       (re.fullmatch(pattern, value[i:])
+                        for i in range(len(value) + 1)) if mm]
+            if not matches:
+                return value
+            cut = max(len(mm.group(0)) for mm in matches) \
+                if longest else min(
+                    len(mm.group(0)) for mm in matches)
+            return value[:len(value) - cut] if cut else value
+    if rest.startswith("/"):
+        double = rest.startswith("//")
+        body = rest[2:] if double else rest[1:]
+        pattern, _, replacement = body.partition("/")
+        return re.sub(_glob_regex(pattern), replacement, value,
+                      count=0 if double else 1)
+    if rest.startswith(":"):
+        parts = rest[1:].split(":")
+        try:
+            offset = int(parts[0].strip())
+            length = int(parts[1].strip()) if len(parts) > 1 \
+                else None
+        except ValueError:
+            return None
+        start = offset if offset >= 0 else max(
+            0, len(value) + offset)
+        return value[start:] if length is None \
+            else value[start:start + length]
+    return None
+
+
+def _expand_vars(segment: str, env: dict, arrays: dict,
+                 positional: list, namerefs: dict) -> str:
+    """Literal variable expansions outside single quotes."""
+    def expand(text: str) -> str:
+        # A sole quoted expansion is the word itself:
+        # "$x" with x=http runs http, quotes and all.
+        text = re.sub(
+            r'"(\$(?:\{[^}]+\}|[A-Za-z_]\w*|\d+|[@*]))"',
+            r"\1", text)
+
+        def replace(m: re.Match) -> str:
+            token = m.group(1)
+            if token.startswith("{"):
+                value = _expand_parameter(
+                    token[1:-1], env, arrays, positional, namerefs)
+            elif token.isdigit():
+                idx = int(token)
+                value = positional[idx - 1] \
+                    if 1 <= idx <= len(positional) else ""
+            elif token in ("@", "*"):
+                value = " ".join(positional)
+            else:
+                value = _expand_parameter(
+                    token, env, arrays, positional, namerefs)
+            return m.group(0) if value is None else value
+
+        return re.sub(
+            r"\$(\{[^}]+\}|[A-Za-z_]\w*|\d+|[@*])", replace, text)
+
+    parts = re.split(r"('[^']*')", segment)
+    return "".join(part if i % 2 else expand(part)
+                   for i, part in enumerate(parts))
+
+
+def _expand_braces(segment: str) -> list[str]:
+    """Brace-list variants: {cu,wr}rl is curl and wrrl."""
+    m = re.search(r"(?<!\$)\{([^{}]*,[^{}]*)\}", segment)
+    if not m or re.search(r"[\s;|&'\"]", m.group(1)):
+        return [segment]
+    variants = []
+    for alt in m.group(1).split(","):
+        variants.extend(_expand_braces(
+            segment[:m.start()] + alt + segment[m.end():]))
+        if len(variants) >= 16:
+            break
+    return variants[:16]
+
+
+def _extract_definitions(command: str) -> tuple[str, dict, dict]:
+    """Remove function/alias definitions; return their bodies.
+
+    A definition runs nothing until invoked, so it leaves the
+    judged text either way; the caller splices the body back
+    in only at an invocation."""
+    functions: dict[str, str] = {}
+    aliases: dict[str, str] = {}
+    pattern = re.compile(
+        r"(?:function\s+([A-Za-z_]\w*)\s*(?:\(\s*\))?"
+        r"|([A-Za-z_]\w*)\s*\(\s*\))\s*\{")
+    while True:
+        found = None
+        for m in pattern.finditer(command):
+            before = command[:m.start()].rstrip()
+            if not before or before[-1] in ";&|\n({":
+                found = m
+                break
+        if not found:
+            break
+        depth, quote, end = 0, "", None
+        for at in range(found.end() - 1, len(command)):
+            ch = command[at]
+            if quote:
+                if ch == quote:
+                    quote = ""
+            elif ch in "\"'":
+                quote = ch
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end = at
+                    break
+        if end is None:
+            break
+        name = found.group(1) or found.group(2)
+        functions[name] = command[found.end():end]
+        command = command[:found.start()] + ":" + command[end + 1:]
+    alias_re = re.compile(
+        r"(^|[;&|\n]\s*)alias\s+([A-Za-z_][\w-]*)="
+        r"('[^']*'|\"[^\"]*\"|\S+)")
+    while True:
+        m = alias_re.search(command)
+        if not m:
+            break
+        aliases[m.group(2)] = _unquote(m.group(3))
+        command = command[:m.start()] + m.group(1) + ":" \
+            + command[m.end():]
+    return command, functions, aliases
+
+
+def _fed_literals(command: str) -> list[str]:
+    """Literal command strings fed to a shell or scheduler."""
+    extras = []
+    shells = r"(?:bash|sh|zsh|dash|ash|ksh|fish)"
+    schedulers = r"(?:at|batch|crontab)"
+
+    def add(kind: str, literal: str) -> None:
+        literal = _unquote(literal.strip())
+        if kind == "crontab":
+            lines = []
+            for line in literal.splitlines():
+                m = re.match(
+                    r"\s*(?:@\w+|(?:\S+\s+){5})(.*)$", line)
+                lines.append(m.group(1) if m else line)
+            literal = "\n".join(lines)
+        if literal.strip():
+            extras.append(literal)
+
+    for m in re.finditer(
+            r"\b(?:echo|printf)\s+(?:-\w+\s+)*"
+            r"(?:'[^']*%[^']*'\s+|\"[^\"]*%[^\"]*\"\s+)?"
+            r"('[^']*'|\"[^\"]*\")\s*\)?\s*\|\s*(?:sudo\s+)?"
+            r"(" + shells + r"|" + schedulers + r")\b",
+            command):
+        add(m.group(2), m.group(1))
+    for m in re.finditer(
+            r"\b(" + shells + r"|" + schedulers + r")\b"
+            r"[^|;&\n]*<<<\s*('[^']*'|\"[^\"]*\"|\S+)", command):
+        add(m.group(1), m.group(2))
+    for m in re.finditer(
+            r"\b(" + shells + r"|" + schedulers + r")\b"
+            r"[^|;&\n]*<<-?\s*'?(\w+)'?[^\n]*\n(.*?)\n[ \t]*\2\b",
+            command, re.DOTALL):
+        add(m.group(1), m.group(3))
+    return extras
+
+
+def _apply_binding(segment: str, env: dict, arrays: dict,
+                   positional: list, namerefs: dict) -> bool:
+    """True when the segment only binds literal values.
+
+    Binding segments leave the judged text: the stored word
+    is not run until something expands it, and expansion
+    sites are judged with the value in place. A segment that
+    also runs a command (`x=http ls`) binds nothing in this
+    shell and stays."""
+    text = segment.strip()
+    tokens = [t.group(0) for t in _SEGMENT_TOKEN_RE.finditer(text)]
+    if not tokens:
+        return True
+    head = tokens[0].rsplit("/", 1)[-1].lower()
+    if head == "set" and len(tokens) > 1 and tokens[1] == "--":
+        values = [_literal_value(t) for t in tokens[2:]]
+        if all(v is not None for v in values):
+            positional[:] = values
+            return True
+        return False
+    if head == "shift":
+        if positional:
+            positional.pop(0)
+        return True
+    if head == "unset":
+        for name in tokens[1:]:
+            env.pop(name, None)
+            arrays.pop(name, None)
+            namerefs.pop(name, None)
+        return True
+    if head == "printf":
+        m = re.match(r"printf\s+-v\s+([A-Za-z_]\w*)\s+(.+)$",
+                     text, re.DOTALL)
+        if not m:
+            return False
+        args = [t.group(0) for t in
+                _SEGMENT_TOKEN_RE.finditer(m.group(2))]
+        values = [_literal_value(t) for t in args]
+        if any(v is None for v in values):
+            return False
+        if len(values) > 1 and "%" in values[0]:
+            value = values[0]
+            for extra in values[1:]:
+                value = re.sub(r"%[sd]", extra, value, count=1)
+            env[m.group(1)] = value.replace("\\n", "\n")
+        elif values:
+            env[m.group(1)] = values[0]
+        return True
+    if head in ("read", "mapfile", "readarray") and "<<<" in text:
+        before, _, after = text.partition("<<<")
+        literal = _literal_value(after.strip())
+        if literal is None:
+            return False
+        names, skip = [], False
+        # -t is read's timeout but mapfile's strip-newline
+        # boolean; eating the array name as its value would
+        # leave the binding unrecorded.
+        value_flags = ("-p", "-n", "-N", "-t", "-u", "-d", "-i") \
+            if head == "read" else \
+            ("-d", "-n", "-O", "-s", "-u", "-C", "-c")
+        for token in [t.group(0) for t in
+                      _SEGMENT_TOKEN_RE.finditer(before)][1:]:
+            if skip:
+                skip = False
+            elif token in value_flags:
+                skip = True
+            elif token.startswith("-"):
+                continue
+            elif re.fullmatch(r"[A-Za-z_]\w*", token):
+                names.append(token)
+        if not names:
+            return False
+        if head == "read":
+            words = literal.split()
+            for i, name in enumerate(names):
+                env[name] = " ".join(words[i:]) \
+                    if i == len(names) - 1 else (
+                        words[i] if i < len(words) else "")
+        else:
+            arrays[names[0]] = literal.splitlines() or [literal]
+        return True
+    # Assignments, optionally behind declare/local/export and
+    # friends. Every token must be an assignment (or a flag)
+    # for the segment to bind rather than run.
+    rest = tokens
+    declare_flags = ""
+    if head in ("export", "local", "declare", "typeset",
+                "readonly"):
+        rest = tokens[1:]
+        while rest and rest[0].startswith("-") \
+                and rest[0] != "-":
+            declare_flags += rest[0][1:]
+            rest = rest[1:]
+        if not rest:
+            return True
+    array = re.fullmatch(
+        r"(?:(?:export|local|declare|typeset|readonly)"
+        r"(?:\s+-\w+)*\s+)?([A-Za-z_]\w*)(\+?)=\((.*)\)",
+        text, re.DOTALL)
+    if array:
+        words = [_literal_value(t.group(0)) for t in
+                 _SEGMENT_TOKEN_RE.finditer(array.group(3))]
+        if any(w is None for w in words):
+            return False
+        if array.group(2):
+            arrays.setdefault(array.group(1), []).extend(words)
+        else:
+            arrays[array.group(1)] = words
+        return True
+    assignments = []
+    for token in rest:
+        m = re.fullmatch(
+            r"([A-Za-z_]\w*)(?:\[(\d+)\])?(\+?)=(.*)",
+            token, re.DOTALL)
+        if not m:
+            return False
+        value = _literal_value(m.group(4)) if m.group(4) else ""
+        if value is None:
+            return False
+        assignments.append((m.group(1), m.group(2),
+                            m.group(3), value))
+    for name, index, append, value in assignments:
+        if "n" in declare_flags:
+            namerefs[name] = value
+        elif index is not None:
+            words = arrays.setdefault(name, [])
+            while len(words) <= int(index):
+                words.append("")
+            words[int(index)] = value
+        elif append:
+            env[name] = env.get(name, "") + value
+        else:
+            env[name] = value
+    return True
+
+
+def _resolve_indirection(command: str, depth: int = 0,
+                         env: dict | None = None,
+                         arrays: dict | None = None,
+                         positional: list | None = None,
+                         namerefs: dict | None = None) -> str:
+    """Command with literal indirection expanded in order."""
+    if depth > 3:
+        return command
+    env = dict(env or {})
+    arrays = {k: list(v) for k, v in (arrays or {}).items()}
+    positional = list(positional or [])
+    namerefs = dict(namerefs or {})
+    command, functions, aliases = _extract_definitions(command)
+    extras = _fed_literals(command)
+    out: list[str] = []
+    loops: list[tuple[str, list[str]]] = []
+    for segment in _split_segments(command):
+        text = segment.strip()
+        if not text:
+            continue
+        if text == "done" and loops:
+            name, values = loops.pop()
+            if values:
+                env[name] = values[-1]
+            continue
+        loop = re.match(
+            r"for\s+([A-Za-z_]\w*)(?:\s+in\s+(.*))?$",
+            text, re.DOTALL)
+        if loop:
+            if loop.group(2):
+                values = [_literal_value(t.group(0)) for t in
+                          _SEGMENT_TOKEN_RE.finditer(loop.group(2))]
+                values = [v for v in values if v is not None]
+            else:
+                values = list(positional)
+            loops.append((loop.group(1), values))
+            continue
+        # One variant per loop value: every iteration runs.
+        variants = [(segment, env)]
+        for name, values in loops:
+            variants = [
+                (seg, {**scope, name: value})
+                for seg, scope in variants
+                for value in (values or [""])]
+            variants = variants[:16]
+        for variant, scope in variants:
+            expanded = _expand_vars(variant, scope, arrays,
+                                    positional, namerefs)
+            for judged in _expand_braces(expanded):
+                if _apply_binding(judged, env, arrays,
+                                  positional, namerefs):
+                    continue
+                unwrapped = _unwrap_segment(judged, depth)
+                tokens = [t.group(0) for t in
+                          _SEGMENT_TOKEN_RE.finditer(unwrapped)]
+                head = _unquote(tokens[0]) if tokens else ""
+                if head in functions or head in aliases:
+                    args = [_literal_value(t) or _unquote(t)
+                            for t in tokens[1:]]
+                    if head in aliases:
+                        body = aliases[head]
+                        if tokens[1:]:
+                            body += " " + " ".join(tokens[1:])
+                        out.append(_resolve_indirection(
+                            body, depth + 1, env, arrays,
+                            positional, namerefs))
+                    else:
+                        out.append(_resolve_indirection(
+                            functions[head], depth + 1, env,
+                            arrays, args, namerefs))
+                    continue
+                out.append(judged)
+    for extra in extras:
+        out.append(_resolve_indirection(extra, depth + 1))
+    return "; ".join(out)
+
+
 def _shell_egress(command: str) -> bool:
     """Network egress in a shell command.
 
@@ -1055,12 +1572,14 @@ def _shell_egress(command: str) -> bool:
     network egress, so a socket construction naming AF_UNIX is
     removed before the egress scan; any other egress channel in
     the same command still counts. The scan runs on the command
-    unwrapped to its real command position and with leading
-    global options stripped, so neither a wrapper prefix nor a
-    global flag can hide the sending command, and a host named
-    in a global flag value still counts.
+    with literal indirection expanded, unwrapped to its real
+    command position and with leading global options stripped,
+    so neither a stored word, a wrapper prefix, nor a global
+    flag can hide the sending command, and a host named in a
+    global flag value still counts.
     """
-    unwrapped = _unwrap_command_position(command)
+    unwrapped = _unwrap_command_position(
+        _resolve_indirection(command))
     for variant in (unwrapped, _strip_global_options(unwrapped)):
         if "AF_UNIX" in variant:
             variant = re.sub(

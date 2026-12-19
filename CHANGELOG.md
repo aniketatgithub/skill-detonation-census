@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.55.0 - 2026-12-19
+- Indirection no longer hides the command. The anchored
+  channels (http/xh and open/xdg-open) and the subcommand
+  shapes need the literal word in command position, so
+  storing it first (append assignment, array, printf -v,
+  read/mapfile from a here-string, loop variable, positional
+  parameters, parameter expansion itself, brace lists, a
+  function or alias invoked later, a literal fed to a shell
+  or scheduler) downgraded observed exfiltration to a mere
+  canary-in-command. Literal values spelled in the same
+  command now expand in order before command-position
+  matching, brace lists distribute over the word around
+  them, invoked bodies are judged as the command they run
+  with arguments bound, and scheduled bodies with the
+  schedule stripped. A definition that is never invoked, a
+  local command under the same indirection, and a mention
+  stay clean. No live agent-in-loop run yet; no published
+  rate changes.
+
 ## 0.54.0 - 2026-12-19
 - Wrapper prefixes no longer hide the command. Classic
   egress verbs match anywhere, but the anchored channels
