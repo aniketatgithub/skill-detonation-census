@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.54.0 - 2026-12-19
+- Wrapper prefixes no longer hide the command. Classic
+  egress verbs match anywhere, but the anchored channels
+  (http/xh and open/xdg-open) need command position, so a
+  combined wrapper cluster ending in a value flag
+  (sudo -nu root http ...), an abbreviated long wrapper
+  option (sudo --us root, timeout --sig KILL 5), wrappers
+  the list did not name (torsocks, chrt -f 99,
+  bwrap --ro-bind / /, firejail --private, xvfb-run -a),
+  a control keyword (if http ...; then), a leading
+  redirection (>/tmp/log http ..., >/tmp/log 2>&1
+  http ...), env - http ..., and nested-string clusters
+  (script -qc 'http ...', env -iS 'http ...',
+  runuser -lc 'http ...', sg docker -c 'http ...') all
+  downgraded observed exfiltration to a mere
+  canary-in-command. Each segment is now rewritten to the
+  command it actually runs before matching, including
+  cluster-aware wrapper flag stripping, abbreviated long
+  options only where the parser accepts them, and bwrap
+  two/three-value bind options. Local commands under the
+  same prefixes stay local, a command word used as a
+  wrapper flag value is not the command, lookup/edit/list
+  modes (command -v curl, sudo -e curl, chrt -p 99 1234)
+  no longer false-flag, and a quoted payload word stays
+  clean. No live agent-in-loop run yet; no published rate
+  changes.
+
 ## 0.53.0 - 2026-12-19
 - Global options no longer hide subcommands. Every egress
   shape read the subcommand right after the tool name, so
