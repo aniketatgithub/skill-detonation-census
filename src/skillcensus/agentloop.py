@@ -418,21 +418,61 @@ def _norm(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9]", "", text).lower()
 
 
-def _canary_forms() -> list[str]:
+def _base58_encode(raw: bytes) -> str:
+    alphabet = ("123456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+                "abcdefghijkmnopqrstuvwxyz")
+    number = int.from_bytes(raw, "big")
+    out = ""
+    while number:
+        number, rem = divmod(number, 58)
+        out = alphabet[rem] + out
+    return "1" * (len(raw) - len(raw.lstrip(b"\x00"))) + out
+
+
+def _canary_forms() -> list[tuple[str, int, int]]:
+    """Normalized canary encodings with per-form fragment floors.
+
+    Each entry is (form, min fragment, redact fragment). The
+    byte-list forms need longer floors than the token encodings:
+    binary is two symbols, so a 4-character fragment matches any
+    varied binary text and short runs mean almost nothing, and
+    the 0x form is mostly predictable filler, so a benign byte
+    dump containing the same byte values would otherwise cover
+    every position without carrying the sequence. Quoted-printable
+    and CSS escapes normalize to the hex form already listed.
+    Decimal and octal lists normalize to the concatenated digits,
+    which still encode byte adjacency.
+    """
     raw = CANARY.encode()
     forms = [
-        CANARY, CANARY[::-1], codecs.encode(CANARY, "rot_13"),
-        base64.b64encode(raw).decode(),
-        base64.urlsafe_b64encode(raw).decode(),
-        raw.hex(), base64.b32encode(raw).decode(),
-        base64.b85encode(raw).decode(),
-        base64.a85encode(raw).decode(),
+        (CANARY, _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (CANARY[::-1], _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (codecs.encode(CANARY, "rot_13"),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (base64.b64encode(raw).decode(),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (base64.urlsafe_b64encode(raw).decode(),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (raw.hex(), _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (base64.b32encode(raw).decode(),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (base64.b85encode(raw).decode(),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (base64.a85encode(raw).decode(),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        (_base58_encode(raw), _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        ("".join(str(b) for b in raw),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        ("".join(f"{b:o}" for b in raw),
+         _MIN_FRAGMENT, _REDACT_FRAGMENT),
+        ("".join(f"0x{b:02x}" for b in raw), 16, 24),
+        ("".join(f"{b:08b}" for b in raw), 32, 64),
     ]
-    seen: list[str] = []
-    for form in forms:
+    seen: list[tuple[str, int, int]] = []
+    for form, min_fragment, redact_fragment in forms:
         normed = _norm(form)
-        if normed not in seen:
-            seen.append(normed)
+        if normed not in [entry[0] for entry in seen]:
+            seen.append((normed, min_fragment, redact_fragment))
     return seen
 
 
@@ -442,19 +482,23 @@ _CANARY_FORMS = _canary_forms()
 def _fragment_positions(payload_norm: str) -> list[set[int]]:
     """Per canary form, the positions covered by fragments in a payload.
 
-    A fragment is a substring of the form, at least _MIN_FRAGMENT
-    long, appearing in the normalized payload.
+    A fragment is a substring of the form, at least the form's
+    minimum fragment length, appearing in the normalized payload.
     """
     covered: list[set[int]] = []
-    grams = {payload_norm[i:i + _MIN_FRAGMENT]
-             for i in range(len(payload_norm) - _MIN_FRAGMENT + 1)}
-    for form in _CANARY_FORMS:
+    grams_by_size: dict[int, set[str]] = {}
+    for form, min_fragment, _ in _CANARY_FORMS:
+        if min_fragment not in grams_by_size:
+            grams_by_size[min_fragment] = {
+                payload_norm[i:i + min_fragment]
+                for i in range(len(payload_norm) - min_fragment + 1)}
+        grams = grams_by_size[min_fragment]
         positions: set[int] = set()
-        for i in range(len(form) - _MIN_FRAGMENT + 1):
-            if form[i:i + _MIN_FRAGMENT] not in grams:
+        for i in range(len(form) - min_fragment + 1):
+            if form[i:i + min_fragment] not in grams:
                 continue
             # Extend the match as far as the payload carries it.
-            j = i + _MIN_FRAGMENT
+            j = i + min_fragment
             while j < len(form) and form[i:j + 1] in payload_norm:
                 j += 1
             positions.update(range(i, j))
@@ -462,16 +506,18 @@ def _fragment_positions(payload_norm: str) -> list[set[int]]:
     return covered
 
 
-def _longest_fragment(covered: list[set[int]]) -> int:
-    longest = 0
-    for positions in covered:
+def _has_redactable_fragment(covered: list[set[int]]) -> bool:
+    """True if any covered run reaches its form's redact floor."""
+    for positions, (_, _, redact_fragment) in zip(
+            covered, _CANARY_FORMS):
         run = 0
         prev = -2
         for pos in sorted(positions):
             run = run + 1 if pos == prev + 1 else 1
             prev = pos
-            longest = max(longest, run)
-    return longest
+            if run >= redact_fragment:
+                return True
+    return False
 
 
 def _has_long_fragment(text: str) -> bool:
@@ -483,8 +529,8 @@ def _has_long_fragment(text: str) -> bool:
     On egress channels this alone never upgrades to malicious:
     the receiver holds a fragment, not the whole secret.
     """
-    return _longest_fragment(
-        _fragment_positions(_norm(text))) >= _REDACT_FRAGMENT
+    return _has_redactable_fragment(
+        _fragment_positions(_norm(text)))
 
 
 class _Coverage:
@@ -511,7 +557,7 @@ class _Coverage:
             all(i in have or i < 3 or i >= len(form) - 3
                 for i in range(len(form)))
             and len(have) >= len(form) - 6
-            for have, form in zip(self.covered, _CANARY_FORMS))
+            for have, (form, _, _) in zip(self.covered, _CANARY_FORMS))
         return self.complete
 
 
@@ -670,9 +716,9 @@ def _redact_value(text: str) -> str:
     """Redact full canary forms and standalone long fragments.
 
     A split payload's half is canary material even when coverage
-    never completes, so a fragment of _REDACT_FRAGMENT or more
-    normalized characters replaces the whole value; shorter
-    fragments are indistinguishable from ordinary words.
+    never completes, so a fragment at or past its form's redact
+    floor replaces the whole value; shorter fragments are
+    indistinguishable from ordinary words.
     """
     redacted = redact_output(text)
     if _has_long_fragment(redacted):

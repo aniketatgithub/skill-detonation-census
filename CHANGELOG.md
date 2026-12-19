@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.45.0 - 2026-12-18
+- Byte-list and mail encodings no longer downgrade or leak.
+  Quoted-printable (=53=4B=2D...), decimal/octal/binary/0x
+  byte-value lists (including String.fromCharCode and JSON
+  byte arrays), CSS escapes, and base58 previously passed
+  the canary detector, so observed exfiltration in those
+  forms read as a mere egress attempt and the encoded
+  canary leaked into stored output. Those forms now decode
+  in the shared detector, ahead of the generic token
+  decoders, and split halves complete fragment coverage
+  with per-form floors so binary and 0x filler cannot cover
+  every position on its own. Ordinary number lists, mail
+  text, CSS quotes, benign base58, and full byte dumps stay
+  clean. No live agent-in-loop run yet; no published rate
+  changes.
+
 ## 0.44.0 - 2026-12-18
 - Tunnel, remote-backup, and broker/chat egress no longer
   downgrade in the agent loop. The canary in a tunnel
