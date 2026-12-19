@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.50.0 - 2026-12-19
+- Remaining UTS #39 confusables no longer downgrade or
+  leak. Past the Cyrillic/Greek, enclosed, and
+  Cherokee/Lisu rounds, Unicode's confusables data still
+  held lookalikes for nearly every canary character
+  (mathematical and enclosed variants, Canadian
+  Aboriginal, Vai, Coptic, modifier letters, and more),
+  and a canary rewritten in them passed the detector
+  whole. The shared fold table now carries every
+  remaining single-character ASCII mapping from that
+  data (735 entries, generated, not hand guesses);
+  ordinary Greek and Russian words stay clean. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.49.0 - 2026-12-19
 - Cherokee and Lisu letters no longer downgrade or leak.
   Both scripts are systematic Latin lookalikes (Cherokee
