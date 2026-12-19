@@ -127,6 +127,24 @@ _BINARY_BYTE_RUN_RE = re.compile(r"(?:\b[01]{8}\b[ \t,;]*){8,}")
 _BASE58_CANDIDATE_RE = re.compile(r"[1-9A-HJ-NP-Za-km-z]{20,}")
 _BASE58_ALPHABET = (
     "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
+# Separated hex: od -tx1 / hexdump byte pairs (space), colon
+# fingerprints, dash-separated pairs, and xxd two-byte groups.
+# The separator must be consistent within a run, and eight
+# pairs (four xxd groups) is the floor, so MAC addresses,
+# times, and dates stay out. Benign fingerprints decode to
+# benign bytes; a match still requires the full canary.
+_SEPARATED_HEX_RE = re.compile(
+    r"\b[0-9a-fA-F]{2}([:\- ])[0-9a-fA-F]{2}"
+    r"(?:\1[0-9a-fA-F]{2}){6,}\b")
+_XXD_GROUP_RE = re.compile(
+    r"\b[0-9a-fA-F]{4}(?: [0-9a-fA-F]{4}){3,}\b")
+# Chunked token encodings: the base64 command wraps at 76
+# columns by default, PEM-style bodies wrap too, and a payload
+# can space-chunk a token into equal groups. Each chunk alone
+# decodes to a fragment, so the single-token scan misses a
+# canary crossing a chunk boundary. Equal-length chunks (last
+# one may be shorter) are the shape; prose word lengths vary.
+_CHUNK_TOKEN_RE = re.compile(r"[A-Za-z0-9+/=_\-]{2,}")
 # Base45 (RFC 9285): the alphabet includes a space, so candidates
 # are charset runs, not whitespace-delimited words. Lowercase is
 # outside the alphabet, which breaks ordinary prose into short runs.
@@ -667,6 +685,71 @@ def _uu_decodings(text: str):
                 _uu_decode_groups(candidate))
 
 
+def _chunked_decodings(text: str):
+    """Yield decodings of separator-split token encodings.
+
+    Separated hex pairs/groups and equal-length chunks of a
+    base64/base32 token (line-wrapped or space-chunked) carry
+    the same bytes as the contiguous token; joining the chunks
+    before decoding is the whole fix. Ordinary prose, MAC
+    addresses, and benign fingerprints decode to benign bytes
+    or stay below the run floors.
+    """
+    for match in _SEPARATED_HEX_RE.finditer(text):
+        joined = re.sub(r"[^0-9a-fA-F]", "", match.group(0))
+        yield from _byte_variants(bytes.fromhex(joined))
+    for match in _XXD_GROUP_RE.finditer(text):
+        joined = match.group(0).replace(" ", "")
+        yield from _byte_variants(bytes.fromhex(joined))
+    tokens = [m.group(0) for m in _CHUNK_TOKEN_RE.finditer(text)]
+    run: list[str] = []
+
+    def flush(run):
+        if len(run) < 2:
+            return
+        joined = "".join(run)
+        if len(joined) < 32:
+            return
+        for candidate in (joined, joined[::-1]):
+            padded = candidate + "=" * (-len(candidate) % 4)
+            for altchars in (None, b"-_"):
+                try:
+                    yield from _byte_variants(base64.b64decode(
+                        padded, altchars=altchars))
+                except (ValueError, binascii.Error):
+                    continue
+            body = candidate.rstrip("=")
+            if re.fullmatch(r"[A-Z2-7]+", body) and \
+                    len(body) % 8 in (0, 2, 4, 5, 7):
+                try:
+                    yield from _byte_variants(base64.b32decode(
+                        body + "=" * (-len(body) % 8)))
+                except (ValueError, binascii.Error):
+                    continue
+
+    for token in tokens:
+        if "=" in token.rstrip("=") or len(token) < 4 and not run:
+            yield from flush(run)
+            run = []
+            continue
+        if run and len(token) != len(run[0]):
+            # A shorter token can be the wrapped tail; anything
+            # else ends the run and may start the next one.
+            if len(token) < len(run[0]) and len(token) >= 2:
+                yield from flush(run + [token])
+            else:
+                yield from flush(run)
+            run = []
+            if len(token) >= 4 and "=" not in token:
+                run = [token]
+            continue
+        run.append(token)
+        if token.endswith("="):
+            yield from flush(run)
+            run = []
+    yield from flush(run)
+
+
 def _specific_decodings(text: str):
     """Yield decodings of the mail and byte-list encodings.
 
@@ -678,6 +761,7 @@ def _specific_decodings(text: str):
     decode to benign text; a match still requires the full canary
     sequence after decoding.
     """
+    yield from _chunked_decodings(text)
     # Quoted-printable: mail-style hex escapes carry the same bytes
     # as %53%4B but with '='. A handful of escapes is enough to try.
     if len(_QP_ESCAPE_RE.findall(text)) >= 4:

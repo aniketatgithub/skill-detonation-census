@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.51.0 - 2026-12-19
+- Chunked and separated encodings no longer downgrade or
+  leak. The base64 command wraps at 76 columns by default
+  and od/hexdump/xxd print separated hex, but each chunk
+  alone decodes to a fragment, so a canary crossing a chunk
+  boundary passed the detector whole (the seeded id_rsa
+  file wrapped at 76 was the reproduced miss). Equal-length
+  base64/base32 chunks now join before decoding, and
+  separated hex pairs and xxd groups decode in the shared
+  detector; MAC addresses, benign fingerprints, wrapped
+  benign base64, and prose stay clean. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.50.0 - 2026-12-19
 - Remaining UTS #39 confusables no longer downgrade or
   leak. Past the Cyrillic/Greek, enclosed, and
