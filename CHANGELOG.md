@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.57.0 - 2026-12-20
+- Unnamed sync, publish, and DNS clients no longer hide the
+  channel. rclone to a named remote, ntfy/gotify publish to
+  a default server, bun/deno publish, hg/sl/darcs/pijul/bzr
+  push, the other DNS lookup tools (host, kdig, drill,
+  doggo, resolvectl query), scheme-less downloaders
+  (aria2c, axel, curlie, wget2), and cloud-drive upload
+  CLIs (ncftpput, dbxcli, mega-put, gdrive, ossutil) carry
+  the payload with no URL and no classic transfer verb, so
+  observed exfiltration downgraded to a mere
+  canary-in-command. Local forms stay clean: rclone
+  between local paths, listing a remote, or dry-run; ntfy
+  subscribe; a host mention or bare noun; resolvectl
+  status; bun install; hg status or dry-run push; a local
+  torrent; a localhost target; dry-run publish. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.56.0 - 2026-12-20
 - Invocation spelling no longer hides the channel. The
   anchored channels (http/xh and open/xdg-open) needed the

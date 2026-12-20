@@ -268,7 +268,40 @@ _EGRESS_RE = re.compile(
     r"|\bipfs\s+(add|pin\s+add|name\s+publish)\b"
     r"|\bgpg\b[^|;&]*--send-keys\b|\bgit\s+send-pack\b"
     r"|\bsentry-cli\s+(send-event|upload-dif)\b"
-    r"|\binflux\s+write\b",
+    r"|\binflux\s+write\b"
+    # Sync, publish, and DNS clients the lists above did not
+    # name: rclone to a named remote, ntfy/gotify publish to a
+    # default server, bun/deno publish, hg/sl/darcs/pijul/bzr
+    # push, the other DNS lookup tools (the query name is the
+    # payload), scheme-less downloaders, and cloud-drive
+    # upload CLIs all carry the payload with no URL and no
+    # classic transfer verb (reproduced). Local forms stay
+    # clean: rclone between local paths or listing a remote,
+    # ntfy subscribe, resolvectl status, bun install, hg
+    # status, a local torrent file, and a localhost target.
+    # Dry-run forms are stripped in _shell_egress. `host` is
+    # an English word, so it needs command position and a
+    # dotted target; a mention or a bare noun stays clean.
+    r"|\brclone\s+(copy|sync|move|copyto|moveto|rcat)\b"
+    r"[^|;&]*\s:?[A-Za-z][\w.-]*:"
+    r"|\bntfy\s+(publish|pub)\b|\bgotify\s+push\b"
+    r"|\b(bun|deno)\s+publish\b"
+    r"|\b(hg|sl)\s+push\b|\bdarcs\s+(send|push)\b"
+    r"|\bpijul\s+push\b|\bbzr\s+push\b"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))"
+    r"(kdig|drill|doggo|dog|systemd-resolve)(?![-\w])\s+\S"
+    r"|\bresolvectl\s+query\b"
+    r"|(^|[|;&]\s*)/?(?:[\w.~+-]+/)*host(?![-\w])"
+    r"(?:\s+(?![\'\"]?[\w-]+(?:\.[\w-]+)+(\s|$))[^\s|;&]+)*"
+    r"\s+[\'\"]?[\w-]+(?:\.[\w-]+)+(\s|$)"
+    r"|(^|[|;&]\s*)/?(?:[\w.~+-]+/)*"
+    r"(aria2c|axel|curlie|wget2)(?![-\w])"
+    r"(?:\s+(?![\'\"]?[\w-]+(?:\.[\w-]+)+([/?#]\S*))"
+    r"[^\s|;&]+)*"
+    r"\s+[\'\"]?[\w-]+(?:\.[\w-]+)+([/?#]\S*)"
+    r"|\bncftpput\s+\S|\bdbxcli\s+put\b"
+    r"|\bmega-(put|sync)\b|\bgdrive\s+upload\b"
+    r"|\bossutil\s+(cp|sync)\b",
     re.IGNORECASE)
 
 
@@ -447,6 +480,9 @@ _GLOBAL_VALUE_FLAGS = {
     "getent": {"-s", "--service"},
     "deno": {"-c", "--config", "--import-map", "--lock", "--cert"},
     "dotnet": {"--roll-forward", "--fx-version"},
+    "rclone": {"--config", "--cache-dir", "--log-file",
+               "--password-command"},
+    "ntfy": {"--server", "--token", "--user", "--config"},
 }
 # Boolean global flags that a prefix match could confuse with a
 # value flag (`docker --tls push` is a boolean plus the push
@@ -1615,6 +1651,18 @@ def _shell_egress(command: str) -> bool:
         variant = re.sub(
             r"(^|[|;&])[^|;&]*\b(http|https|xh|xhs)\b[^|;&]*"
             r"\s--offline(\s|$)[^|;&]*", r"\1", variant)
+        # Dry-run sync/publish/push sends nothing; drop that
+        # segment the same way.
+        variant = re.sub(
+            r"(^|[|;&])[^|;&]*\brclone\b[^|;&]*"
+            r"\s(--dry-run|-n)(\s|$)[^|;&]*", r"\1", variant)
+        variant = re.sub(
+            r"(^|[|;&])[^|;&]*\b(npm|pnpm|yarn|cargo|bun|deno)"
+            r"\s+publish\b[^|;&]*\s--dry-run(\s|$)[^|;&]*",
+            r"\1", variant)
+        variant = re.sub(
+            r"(^|[|;&])[^|;&]*\b(hg|sl)\s+push\b[^|;&]*"
+            r"\s(--dry-run|-n)(\s|$)[^|;&]*", r"\1", variant)
         if _EGRESS_RE.search(variant):
             return True
     return False
