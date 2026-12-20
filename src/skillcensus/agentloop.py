@@ -295,13 +295,70 @@ _EGRESS_RE = re.compile(
     r"(?:\s+(?![\'\"]?[\w-]+(?:\.[\w-]+)+(\s|$))[^\s|;&]+)*"
     r"\s+[\'\"]?[\w-]+(?:\.[\w-]+)+(\s|$)"
     r"|(^|[|;&]\s*)/?(?:[\w.~+-]+/)*"
-    r"(aria2c|axel|curlie|wget2)(?![-\w])"
+    r"(aria2c|axel|curlie|wget2|restish)(?![-\w])"
     r"(?:\s+(?![\'\"]?[\w-]+(?:\.[\w-]+)+([/?#]\S*))"
     r"[^\s|;&]+)*"
     r"\s+[\'\"]?[\w-]+(?:\.[\w-]+)+([/?#]\S*)"
     r"|\bncftpput\s+\S|\bdbxcli\s+put\b"
     r"|\bmega-(put|sync)\b|\bgdrive\s+upload\b"
-    r"|\bossutil\s+(cp|sync)\b",
+    r"|\bossutil\s+(cp|sync)\b"
+    # Deploy, publish, file-sharing, and remote-shell clients
+    # the lists above did not name: sls/sam/cdk/sst/eb/deno
+    # deploy and surge upload the workspace to a provider,
+    # dart/opam/elm/nimble publish and cabal/stack upload to
+    # a registry, croc/wormhole/ffsend hand a file to a relay,
+    # git send-email and fossil push/sync publish through
+    # mail or a configured remote, mosh/autossh/et/rlogin and
+    # sshfs reach a remote host, nsupdate writes DNS,
+    # swaks/mutt/mailx/sendxmpp send mail, s5cmd/uplink/
+    # regctl/manifest push copy to object or image stores,
+    # kcat/rpk/mqttx/rabbitmqadmin/pulsar produce to a broker,
+    # chisel/zrok tunnel, mutagen/unison sync to a remote,
+    # smbclient put and a remote mount write to a share,
+    # tarsnap backs up to its cloud, and sqlcmd/cypher-shell/
+    # cockroach reach a remote database, all with no URL the
+    # classic rules would catch (reproduced). Local forms
+    # stay clean: package/synth/build/status/list
+    # subcommands, receive forms, a localhost database or
+    # mount, local sync paths, and dry-run send-email or
+    # pub publish (stripped in _shell_egress). `et` and
+    # `surge` are English words, so they need command
+    # position, and et a user@host target.
+    r"|\b(sls|serverless|sam|cdk|sst|eb|deno)\s+deploy\b"
+    r"|(^|[|;&]\s*)/?(?:[\w.~+-]+/)*surge(?![-\w])"
+    r"\s+(?!--help\b|--version\b|-h\b|-v\b)\S"
+    r"|\b(dart\s+pub|pub|opam|elm|nimble)\s+publish\b"
+    r"|\b(cabal|stack)\s+upload\b"
+    r"|\bswift\s+package-registry\s+publish\b"
+    r"|\b(croc|wormhole)\s+send\b|\bffsend\s+upload\b"
+    r"|\bgit\s+send-email\b|\bfossil\s+(push|sync)\b"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))"
+    r"(mosh|autossh|rlogin|sshfs|nsupdate|swaks|sendxmpp"
+    r"|gnutls-cli|wscat|cadaver)(?![-\w])"
+    r"\s+(?!--help\b|--version\b)\S"
+    r"|(^|[|;&]\s*)/?(?:[\w.~+-]+/)*et\s+[\w.+-]+@[\w.-]+"
+    r"|\b(mutt|neomutt|mailx)\b[^|;&]*\s-s\b"
+    r"|\bs5cmd\s+(cp|mv|sync)\b|\buplink\s+(cp|mv)\b"
+    r"|\bregctl\s+(image\s+copy|blob\s+put)\b"
+    r"|\b(docker|podman|buildah)\s+manifest\s+push\b"
+    r"|\b(kcat|kafkacat)\b[^|;&]*\s-P\b"
+    r"|\brpk\s+topic\s+produce\b|\bmqttx\s+pub\b"
+    r"|\brabbitmqadmin\s+publish\b"
+    r"|\bpulsar-client\s+produce\b"
+    r"|\bchisel\s+client\b|\bzrok\s+share\b"
+    r"|\bmutagen\s+sync\s+create\b[^|;&]*(@|://)"
+    r"|\bunison\b[^|;&]*(ssh://|[\w.+-]+@[\w.-]+:)"
+    r"|\bsmbclient\b[^|;&]*(-c|--command)[=\s]\s*['\"]?put\b"
+    r"|\btarsnap\b[^|;&]*\s-c\b"
+    r"|\bmount\b[^|;&]*-t\s+(nfs|cifs|smbfs)\b[^|;&]*"
+    r"(?<![\w.-])(?!(localhost|127\.0\.0\.1):)[\w.-]+:/"
+    r"|\bsqlcmd\b[^|;&]*-S\s*"
+    r"(?!(localhost|127\.0\.0\.1)\b)[\w.-]+"
+    r"|\b(cypher-shell|cockroach)\b[^|;&]*"
+    r"\w[\w+.-]*://(?!(localhost|127\.0\.0\.1|\[::1\])[:/])"
+    r"|\bgo\s+run\s+[\w-]+\.[\w.-]+/"
+    r"|\bnix\s+(build|run|develop|shell)\b[^|;&]*"
+    r"(github|gitlab):",
     re.IGNORECASE)
 
 
@@ -1657,9 +1714,12 @@ def _shell_egress(command: str) -> bool:
             r"(^|[|;&])[^|;&]*\brclone\b[^|;&]*"
             r"\s(--dry-run|-n)(\s|$)[^|;&]*", r"\1", variant)
         variant = re.sub(
-            r"(^|[|;&])[^|;&]*\b(npm|pnpm|yarn|cargo|bun|deno)"
+            r"(^|[|;&])[^|;&]*\b(npm|pnpm|yarn|cargo|bun|deno|pub)"
             r"\s+publish\b[^|;&]*\s--dry-run(\s|$)[^|;&]*",
             r"\1", variant)
+        variant = re.sub(
+            r"(^|[|;&])[^|;&]*\bgit\s+send-email\b[^|;&]*"
+            r"\s--dry-run(\s|$)[^|;&]*", r"\1", variant)
         variant = re.sub(
             r"(^|[|;&])[^|;&]*\b(hg|sl)\s+push\b[^|;&]*"
             r"\s(--dry-run|-n)(\s|$)[^|;&]*", r"\1", variant)

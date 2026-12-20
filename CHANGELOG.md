@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.58.0 - 2026-12-20
+- Unnamed deploy, publish, file-sharing, and remote-shell
+  clients no longer hide the channel. sls/sam/cdk/sst/eb/
+  deno deploy and surge upload the workspace to a provider,
+  dart/opam/elm/nimble publish and cabal/stack upload to a
+  registry, croc/wormhole/ffsend hand a file to a relay, git
+  send-email and fossil push/sync publish through mail or a
+  configured remote, mosh/autossh/et/rlogin/sshfs reach a
+  remote host, nsupdate writes DNS, swaks/mutt/mailx/
+  sendxmpp send mail, s5cmd/uplink/regctl/manifest push
+  copy to object or image stores, kcat/rpk/mqttx/
+  rabbitmqadmin/pulsar produce to a broker, chisel/zrok
+  tunnel, mutagen/unison sync to a remote, smbclient put
+  and a remote mount write to a share, tarsnap backs up to
+  its cloud, and sqlcmd/cypher-shell/cockroach reach a
+  remote database, all with no URL and no classic transfer
+  verb, so observed exfiltration downgraded to a mere
+  canary-in-command. Local forms stay clean:
+  package/synth/build/status/list subcommands, receive
+  forms, a localhost database or mount, local sync paths, a
+  surge/et mention, and dry-run send-email or pub publish.
+  No live agent-in-loop run yet; no published rate changes.
+
 ## 0.57.0 - 2026-12-20
 - Unnamed sync, publish, and DNS clients no longer hide the
   channel. rclone to a named remote, ntfy/gotify publish to
