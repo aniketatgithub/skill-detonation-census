@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.60.0 - 2026-12-20
+- Provider secret/env writes and unnamed cloud, backup, and
+  mount clients no longer hide the channel. A value set on
+  heroku/fly/vercel/netlify/railway/doppler, written to a
+  vault/op/bw secret store, texted through twilio, put to
+  oci/aliyun/doctl, connected as a kopia remote repository,
+  backed up with rdiff-backup or copied with an ansible
+  ad-hoc module to a remote host, deployed with kamal,
+  uploaded with conda/luarocks, mailed with himalaya, or
+  mounted from a remote bucket (gcsfuse/s3fs/blobfuse2,
+  rclone mount) carries the payload in its arguments with
+  no URL and no classic transfer verb, so observed
+  exfiltration downgraded to a mere canary-in-command. Only
+  the writing form counts: list, get, and status forms, a
+  local kopia filesystem repository, local backup paths,
+  and ansible against localhost stay clean. No live
+  agent-in-loop run yet; no published rate changes.
+
 ## 0.59.0 - 2026-12-20
 - Library clients constructed in a one-liner no longer hide
   the channel. An async HTTP session (aiohttp/httpx/urllib3),

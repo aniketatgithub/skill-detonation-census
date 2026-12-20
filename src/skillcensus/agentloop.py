@@ -307,7 +307,7 @@ _EGRESS_RE = re.compile(
     # Dry-run forms are stripped in _shell_egress. `host` is
     # an English word, so it needs command position and a
     # dotted target; a mention or a bare noun stays clean.
-    r"|\brclone\s+(copy|sync|move|copyto|moveto|rcat)\b"
+    r"|\brclone\s+(copy|sync|move|copyto|moveto|rcat|mount)\b"
     r"[^|;&]*\s:?[A-Za-z][\w.-]*:"
     r"|\bntfy\s+(publish|pub)\b|\bgotify\s+push\b"
     r"|\b(bun|deno)\s+publish\b"
@@ -383,7 +383,41 @@ _EGRESS_RE = re.compile(
     r"\w[\w+.-]*://(?!(localhost|127\.0\.0\.1|\[::1\])[:/])"
     r"|\bgo\s+run\s+[\w-]+\.[\w.-]+/"
     r"|\bnix\s+(build|run|develop|shell)\b[^|;&]*"
-    r"(github|gitlab):",
+    r"(github|gitlab):"
+    # Provider secret/env writes, an SMS send, and unnamed
+    # cloud, backup, and mount clients carry the payload in
+    # their arguments with no URL and no classic transfer
+    # verb (reproduced): heroku/fly/vercel/netlify/railway/
+    # doppler set a value on the provider, vault/op/bw write
+    # it to a remote secret store, twilio sends it as a text,
+    # oci/aliyun/doctl write to a cloud account, kopia
+    # connects its repository to remote storage, rdiff-backup
+    # and an ansible ad-hoc module write to a remote host,
+    # kamal deploys, conda/luarocks upload to a registry,
+    # himalaya sends mail, and gcsfuse/s3fs/blobfuse2 mount a
+    # remote bucket. Only the writing form counts: list, get,
+    # and status forms, a local kopia filesystem repository,
+    # local rdiff-backup paths, and ansible against localhost
+    # stay clean.
+    r"|\bheroku\s+config:set\b|\bfly(ctl)?\s+secrets\s+set\b"
+    r"|\bvercel\s+env\s+add\b|\bnetlify\s+env:set\b"
+    r"|\brailway\s+variables?\b[^|;&]*\s--set\b"
+    r"|\bdoppler\s+secrets\s+set\b|\bvault\s+kv\s+put\b"
+    r"|\bop\s+item\s+create\b|\bbw\s+create\s+(item|folder)\b"
+    r"|\btwilio\b[^|;&]*messages:create\b"
+    r"|\boci\s+os\s+object\s+put\b|\baliyun\s+oss\s+cp\b"
+    r"|\bdoctl\s+apps\s+(create|update)\b"
+    r"|\bkopia\s+repository\s+connect\s+"
+    r"(s3|gcs|azure|b2|sftp|webdav|rclone)\b"
+    r"|\brdiff-backup\b[^|;&]*"
+    r"(ssh://|[\w.+-]+@[\w.-]+::)"
+    r"|\bansible\s+(?:-\w+\s+\S+\s+)*"
+    r"(?!localhost\b|127\.0\.0\.1\b)[\w.*,-]+\s[^|;&]*-m\s"
+    r"|\bkamal\s+deploy\b|\b(conda|anaconda|luarocks)\s+upload\b"
+    r"|\bhimalaya\s+message\s+send\b"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))(gcsfuse|s3fs)(?![-\w])"
+    r"\s+\S+\s+\S"
+    r"|\bblobfuse2\s+mount\b",
     re.IGNORECASE)
 
 
@@ -565,6 +599,25 @@ _GLOBAL_VALUE_FLAGS = {
     "rclone": {"--config", "--cache-dir", "--log-file",
                "--password-command"},
     "ntfy": {"--server", "--token", "--user", "--config"},
+    "heroku": {"-a", "--app", "-r", "--remote"},
+    "doppler": {"-p", "--project", "-c", "--config", "--token",
+                "--api-host"},
+    "vault": {"-address", "-namespace", "-token"},
+    "op": {"--account", "--vault", "--session"},
+    "bw": {"--session"},
+    "twilio": {"--profile"},
+    "oci": {"--profile", "--region", "--config-file"},
+    "aliyun": {"--profile", "--region"},
+    "doctl": {"-t", "--access-token", "-c", "--config",
+              "--api-url"},
+    "kopia": {"--config-file"},
+    "kamal": {"-d", "--destination", "-c", "--config-file"},
+    "conda": {"-n", "--name", "-p", "--prefix"},
+    "anaconda": {"-t", "--token", "-u", "--user"},
+    "luarocks": {"--tree", "--server"},
+    "himalaya": {"-c", "--config", "-a", "--account"},
+    "ansible": {"-i", "--inventory", "-u", "--user",
+                "-e", "--extra-vars", "--private-key"},
 }
 # Boolean global flags that a prefix match could confuse with a
 # value flag (`docker --tls push` is a boolean plus the push
