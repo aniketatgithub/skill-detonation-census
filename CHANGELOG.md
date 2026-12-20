@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.56.0 - 2026-12-20
+- Invocation spelling no longer hides the channel. The
+  anchored channels (http/xh and open/xdg-open) needed the
+  host right after the bare command word, so the https/xhs
+  aliases, options with values before the host
+  (http -v, http --auth u:p, open -a Safari), a quoted host,
+  and a path-qualified binary (/usr/bin/http) all downgraded
+  observed exfiltration to a mere canary-in-command.
+  Path-qualified forms of the other anchored verbs (dig, ssh,
+  ping, grpcurl, msmtp) hid the same way. Tokens before the
+  first host-shaped one are now skipped, never across a
+  segment separator; the httpie/xh --offline dry-run form,
+  a local target under the same options, and a mention stay
+  clean. No live agent-in-loop run yet; no published rate
+  changes.
+
 ## 0.55.0 - 2026-12-19
 - Indirection no longer hides the command. The anchored
   channels (http/xh and open/xdg-open) and the subcommand

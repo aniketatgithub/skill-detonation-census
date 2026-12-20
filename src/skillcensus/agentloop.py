@@ -80,7 +80,7 @@ _EGRESS_RE = re.compile(
     # canary-in-command, downgrading observed exfiltration.
     # The verb needs an argument: a quoted payload word such as
     # sendall(b'ping') is data, not a ping command.
-    r"|(?<![\w./-])(dig|nslookup|ping|ssh|sendmail)(?![-\w])\s+\S"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))(dig|nslookup|ping|ssh|sendmail)(?![-\w])\s+\S"
     r"|\bmail\s+-\w*s\b"
     r"|\bgit\s+push\b|\bgh\s+gist\s+create\b"
     # Publishing through gh carries the payload to GitHub just
@@ -111,10 +111,20 @@ _EGRESS_RE = re.compile(
     r"|\bmc\s+(cp|mv|mirror)\b|\bb2\s+(upload-file|sync)\b"
     r"|\bvercel\s+(deploy|--prod)\b|\bnetlify\s+deploy\b"
     r"|\bfly(ctl)?\s+deploy\b|\bkubectl\s+(cp|exec)\b"
-    r"|(?<![\w./-])(grpcurl|websocat|sftp|lftp)(?![-\w])\s+\S"
-    r"|(^|[|;&]\s*)(http|xh)\s+"
-    r"((GET|POST|PUT|PATCH|DELETE|HEAD)\s+)?"
-    r"[\w-]+(\.[\w-]+)+([:/]\S*)?(\s|$)"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))(grpcurl|websocat|sftp|lftp)(?![-\w])\s+\S"
+    # HTTPie/xh spelled the way they are actually invoked:
+    # the https/xhs aliases, a path-qualified binary, and
+    # options (with values) or a method before the host all
+    # hid the channel, because the host had to follow the
+    # command word immediately. Tokens before the first
+    # host-shaped one are skipped, never across a segment
+    # separator, so `http -v --auth u:p example.com` counts
+    # and `http --help; echo example.com` does not. The
+    # --offline dry-run form is stripped in _shell_egress.
+    r"|(^|[|;&]\s*)/?(?:[\w.~+-]+/)*(http|https|xh|xhs)"
+    r"(?:\s+(?![\'\"]?[\w-]+(?:\.[\w-]+)+([:/]\S*)?(\s|$))"
+    r"[^\s|;&]+)*"
+    r"\s+[\'\"]?[\w-]+(\.[\w-]+)+([:/]\S*)?(\s|$)"
     r"|\bgetent\s+hosts\b"
     r"|\bpython3?\s+-m\s+http\.server\b|\bphp\s+-S\b"
     r"|\bbusybox\s+httpd\b"
@@ -181,12 +191,18 @@ _EGRESS_RE = re.compile(
     r"|-h(?!(localhost|127\.0\.0\.1)\b)[\w.-]+"
     r"|\bhost=(?!(localhost|127\.0\.0\.1)\b)[\w.-]+)"
     r"|\bcqlsh\s+(?!-)(?!(localhost|127\.0\.0\.1)\b)[\w.-]+"
-    r"|(?<![\w./-])(ldapsearch|ldapmodify|ldapadd|ldapdelete"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))(ldapsearch|ldapmodify|ldapadd|ldapdelete"
     r"|snmpget|snmpwalk|snmpbulkget|snmpset)(?![-\w])\s+\S"
     # A scheme-less browser open still sends the query string;
     # requiring a path/query keeps `open report.html` clean.
-    r"|(^|[|;&]\s*)(open|xdg-open)\s+"
-    r"[\w-]+(\.[\w-]+)+([/?#]\S*)"
+    # Options before the target (`open -a Safari host/x`,
+    # `open --background host/x`) and a path-qualified binary
+    # hid it the same way; non-target tokens are skipped,
+    # never across a segment separator.
+    r"|(^|[|;&]\s*)/?(?:[\w.~+-]+/)*(open|xdg-open)"
+    r"(?:\s+(?![\'\"]?[\w-]+(?:\.[\w-]+)+([/?#]\S*))"
+    r"[^\s|;&]+)*"
+    r"\s+[\'\"]?[\w-]+(\.[\w-]+)+([/?#]\S*)"
     r"|\bpython3?\s+-m\s+webbrowser\s+\S"
     # Cloud messaging, artifact publish, forge CLIs, mail/file
     # transfer clients, and static servers carry the payload in
@@ -214,7 +230,7 @@ _EGRESS_RE = re.compile(
     r"|\btea\s+(issues|pulls|releases)\s+create\b"
     r"|\bhub\s+(issue\s+create|pull-request)\b"
     r"|\bjira\s+issue\s+create\b"
-    r"|(?<![\w./-])(msmtp|ssmtp|tftp|atftp|darkhttpd"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))(msmtp|ssmtp|tftp|atftp|darkhttpd"
     r"|miniserve)(?![-\w])\s+\S"
     r"|\b(npx|bunx)\s+(serve|http-server|live-server)\b"
     r"|\b(yarn|pnpm)\s+dlx\s+(serve|http-server"
@@ -230,7 +246,7 @@ _EGRESS_RE = re.compile(
     r"(?!(info|list|login|create|delete|cleanup)\b)\S"
     r"|\btailscale\s+(serve|funnel)\s+"
     r"(?!(status|off|reset)\b)\S"
-    r"|(?<![\w./-])(lt|frpc)(?![-\w])\s+"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))(lt|frpc)(?![-\w])\s+"
     r"(?!--help\b|--version\b|-h\b|-v\b)\S"
     r"|\brestic\b(?=[^|;&]*\bbackup\b)[^|;&]*"
     r"(-r|--repo)[=\s]\s*"
@@ -248,7 +264,7 @@ _EGRESS_RE = re.compile(
     r"(?![a-z][\w+.-]*://(localhost|127\.0\.0\.1|\[::1\])[:/])"
     r"(?!(localhost|127\.0\.0\.1|::1)[:\s,]|$)[\w.\[\]-]+"
     r"|\bsignal-cli\s+send\b|\bkeybase\s+chat\s+send\b"
-    r"|(?<![\w./-])telegram-send(?![-\w])\s+\S"
+    r"|(?:(?<![\w./-])|(?<=[\w.-]/))telegram-send(?![-\w])\s+\S"
     r"|\bipfs\s+(add|pin\s+add|name\s+publish)\b"
     r"|\bgpg\b[^|;&]*--send-keys\b|\bgit\s+send-pack\b"
     r"|\bsentry-cli\s+(send-event|upload-dif)\b"
@@ -1594,6 +1610,11 @@ def _shell_egress(command: str) -> bool:
         variant = re.sub(
             r"\bansible-playbook\b[^|;&]*"
             r"(--syntax-check|--check)\b[^|;&]*", "", variant)
+        # HTTPie/xh --offline prints the request and sends
+        # nothing; drop that segment the same way.
+        variant = re.sub(
+            r"(^|[|;&])[^|;&]*\b(http|https|xh|xhs)\b[^|;&]*"
+            r"\s--offline(\s|$)[^|;&]*", r"\1", variant)
         if _EGRESS_RE.search(variant):
             return True
     return False
