@@ -165,6 +165,31 @@ _EGRESS_RE = re.compile(
     r"|XMLHttpRequest|Invoke-(WebRequest|RestMethod)"
     r"|\bp?fsockopen\s*\(|HttpURLConnection|\bnew\s+Socket\s*\("
     r"|\bhttp\.(Post|Get|Head)\s*\("
+    # Library clients constructed in a one-liner carry the
+    # payload to a service with no URL and no transfer verb:
+    # an async HTTP session, an SSH/cloud/database client, a
+    # gRPC channel, or a browser page navigation. Call shapes
+    # only, so printing the module name stays clean. Clients
+    # whose default target is local (redis, MongoDB, Postgres
+    # and MySQL connectors) count only with a non-local host
+    # argument; a bare or localhost construction stays clean.
+    r"|\b(aiohttp\.ClientSession|ClientSession"
+    r"|httpx\.(Async)?Client|AsyncClient"
+    r"|urllib3\.(Pool|Proxy)Manager)\s*\("
+    r"|\b(paramiko\.(SSHClient|Transport)"
+    r"|fabric\.Connection|boto3\.(client|resource)"
+    r"|grpc\.(insecure|secure)_channel"
+    r"|webdriver\.(Chrome|Firefox|Remote|Safari|Edge))\s*\("
+    r"|\.goto\s*\(|\bnew\s+WebSocket\s*\("
+    r"|\b(pymongo\.)?MongoClient\s*\(\s*['\"]"
+    r"(?!(localhost|127\.0\.0\.1|\[::1\])[:/'\"])[\w.-]+"
+    r"|\bredis\.(Redis|StrictRedis)\s*\([^)]*"
+    r"host\s*=\s*['\"](?!(localhost|127\.0\.0\.1|::1)['\"])"
+    r"|\bredis\.from_url\s*\(\s*['\"]\w[\w+.-]*://"
+    r"(?!(localhost|127\.0\.0\.1|\[::1\])[:/])"
+    r"|\b(psycopg2?|pymysql|mariadb|mysql\.connector)"
+    r"\.connect\s*\([^)]*host\s*=\s*['\"]"
+    r"(?!(localhost|127\.0\.0\.1|::1)['\"])"
     # Fetching from a named remote is egress too: the request
     # itself carries whatever sits in the URL or arguments, so
     # a canary in a scp-style clone, a git+ssh install, a go

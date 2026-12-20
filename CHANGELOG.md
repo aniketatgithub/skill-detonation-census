@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.59.0 - 2026-12-20
+- Library clients constructed in a one-liner no longer hide
+  the channel. An async HTTP session (aiohttp/httpx/urllib3),
+  an SSH, cloud, or database client (paramiko, fabric,
+  boto3, pymongo, redis, psycopg/pymysql/mysql.connector),
+  a gRPC channel, a selenium webdriver, a browser page
+  navigation, and a WebSocket construction carry the payload
+  to a service with no URL and no classic transfer verb, so
+  observed exfiltration downgraded to a mere
+  canary-in-command. Call shapes only, so a mention stays
+  clean; clients whose default target is local (redis,
+  MongoDB, Postgres and MySQL connectors) count only with a
+  non-local host argument, and a bare or localhost
+  construction stays clean. No live agent-in-loop run yet;
+  no published rate changes.
+
 ## 0.58.0 - 2026-12-20
 - Unnamed deploy, publish, file-sharing, and remote-shell
   clients no longer hide the channel. sls/sam/cdk/sst/eb/
