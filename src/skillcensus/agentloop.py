@@ -417,7 +417,38 @@ _EGRESS_RE = re.compile(
     r"|\bhimalaya\s+message\s+send\b"
     r"|(?:(?<![\w./-])|(?<=[\w.-]/))(gcsfuse|s3fs)(?![-\w])"
     r"\s+\S+\s+\S"
-    r"|\bblobfuse2\s+mount\b",
+    r"|\bblobfuse2\s+mount\b"
+    # Provider value writes the batch above did not name
+    # (reproduced): a secret value put to AWS Secrets Manager
+    # or SSM, an item put to DynamoDB, Lambda environment
+    # config, a gcloud secret version or Cloud Run env/secret
+    # update, an Azure Key Vault secret or app-settings set,
+    # a wrangler secret/KV/R2/D1 write, and firebase/supabase
+    # secret sets all carry the payload in their arguments
+    # with no URL and no classic transfer verb. Only the
+    # writing form counts: get, list, show, and access forms
+    # stay clean, a Cloud Run update counts only with an
+    # env/secret flag, and a wrangler --local write (local
+    # miniflare state) is stripped in _shell_egress.
+    r"|\baws\s+secretsmanager\s+"
+    r"(put-secret-value|create-secret|update-secret)\b"
+    r"|\baws\s+ssm\s+put-parameter\b"
+    r"|\baws\s+dynamodb\s+put-item\b"
+    r"|\baws\s+lambda\s+update-function-configuration\b"
+    r"|\bgcloud\s+secrets\s+(versions\s+add|create)\b"
+    r"|\bgcloud\s+run\s+services\s+update\b[^|;&]*"
+    r"\s--(set|update|remove)-(env-vars|secrets)\b"
+    r"|\baz\s+keyvault\s+secret\s+set\b"
+    r"|\baz\s+(webapp|functionapp)\s+config\s+"
+    r"appsettings\s+set\b"
+    r"|\bwrangler\s+secret\s+put\b"
+    r"|\bwrangler\s+kv[:\s]key\s+put\b"
+    r"|\bwrangler\s+r2\s+object\s+put\b"
+    # d1 execute defaults to the local database, so only the
+    # explicit --remote form counts.
+    r"|\bwrangler\s+d1\s+execute\b[^|;&]*\s--remote\b"
+    r"|\bfirebase\s+functions:secrets:set\b"
+    r"|\bsupabase\s+secrets\s+set\b",
     re.IGNORECASE)
 
 
@@ -1801,6 +1832,12 @@ def _shell_egress(command: str) -> bool:
         variant = re.sub(
             r"(^|[|;&])[^|;&]*\b(hg|sl)\s+push\b[^|;&]*"
             r"\s(--dry-run|-n)(\s|$)[^|;&]*", r"\1", variant)
+        # A wrangler --local write lands in local miniflare
+        # state and sends nothing; drop that segment the same
+        # way so a remote write in the same command counts.
+        variant = re.sub(
+            r"(^|[|;&])[^|;&]*\bwrangler\b[^|;&]*"
+            r"\s--local(\s|$)[^|;&]*", r"\1", variant)
         if _EGRESS_RE.search(variant):
             return True
     return False
